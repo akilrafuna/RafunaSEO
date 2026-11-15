@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../PageHead.astro';
+import Icon from '../Icon.astro';
+import { meta } from '../../data/copy';
+import { about } from '../../data/pages-content';
+import { pathFor, pageById } from '../../data/routes';
+import { site, waLink, telLink, mailLink, type Lang } from '../../data/site';
+import { t } from '../../data/ui';
+import { siteNodes, webPageNode, breadcrumbNode, absolute, ids } from '../../lib/seo';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = meta.about[lang];
+const a = about[lang];
+const ui = t(lang);
+const path = pathFor('about', lang);
+const url = absolute(path);
+const og = `/og/about-${lang}.png`;
+const updated = pageById('about').updated;
+const crumbs = [{ name: ui.home, path: pathFor('home', lang) }, { name: ui.nav.about, path }];
+const nodes = [...siteNodes(lang), webPageNode({ pageId: 'about', type: 'about', lang, title: m.title, description: m.description, updated, ogImage: og, crumbs: true, mainEntity: ids.business }), breadcrumbNode(url, crumbs)];
+---
+<Base lang={lang} pageId="about" title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes}>
+  <PageHead lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
+  <div class="wrap">
+    <section class="blk" aria-labelledby="pr-h">
+      <h2 id="pr-h">{a.principlesH2}</h2>
+      <ol class="pr">{a.principles.map(([h, p]) => <li><strong>{h}</strong> <span>{p}</span></li>)}</ol>
+    </section>
+    <section class="blk" aria-labelledby="fo-h">
+      <h2 id="fo-h">{a.founderH2}</h2>
+      <p><span translate="no">{site.founder.name}</span>, {site.founder.role[lang].toLowerCase()}. {a.founder}</p>
+    </section>
+    <section class="blk" aria-labelledby="fa-h">
+      <h2 id="fa-h">{a.factsH2}</h2>
+      <dl class="facts">
+        <div><dt>{a.facts.name}</dt><dd translate="no">{site.name}</dd></div>
+        <div><dt>{a.facts.founder}</dt><dd translate="no">{site.founder.name}</dd></div>
+        <div><dt>{a.facts.area}</dt><dd>{a.areaValue}</dd></div>
+        <div><dt>{a.facts.languages}</dt><dd>{a.languagesValue}</dd></div>
+        <div><dt>{a.facts.phone}</dt><dd><a href={telLink}>{site.phoneDisplay}</a></dd></div>
+        <div><dt>{a.facts.email}</dt><dd><a href={mailLink}>{site.email}</a></dd></div>
+        <div><dt>{a.facts.instagram}</dt><dd><a href={site.instagram} rel="me">{site.instagramHandle}</a></dd></div>
+        <div><dt>{a.facts.office}</dt><dd>{a.officeValue}</dd></div>
+      </dl>
+    </section>
+    <div class="acts">
+      <a class="btn btn-ink" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+      <a class="btn" href={pathFor('check', lang)}>{ui.checkShort}</a>
+    </div>
+  </div>
+</Base>
+<style>
+  .blk { margin-top: 56px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; max-width: 760px; }
+  .blk h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); margin-bottom: 16px; }
+  .blk p { max-width: 62ch; }
+  .pr { list-style: none; padding: 0; margin: 0; counter-reset: p; }
+  .pr li { counter-increment: p; display: grid; grid-template-columns: 36px 1fr; padding: 12px 0; border-bottom: 1px solid var(--color-hair); }
+  .pr li::before { content: counter(p, decimal-leading-zero); font: 640 0.875rem/1.6 var(--font-display); color: var(--color-ink-2); grid-row: span 2; }
+  .pr strong { font-family: var(--font-display); font-weight: 620; }
+  .pr span { color: var(--color-ink-2); grid-column: 2; }
+  .facts { margin: 0; border-top: 1px solid var(--color-ink); }
+  .facts div { display: grid; grid-template-columns: 1fr; padding: 10px 0; border-bottom: 1px solid var(--color-hair); }
+  .facts dt { font-weight: 500; font-size: 0.8125rem; line-height: 1.3; letter-spacing: 0.01em; color: var(--color-ink-2); }
+  .facts dd { margin: 4px 0 0; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 40px; max-width: 480px; }
+  @media (min-width: 768px) { .facts div { grid-template-columns: 220px 1fr; align-items: baseline; } .facts dd { margin: 0; } }
+</style>

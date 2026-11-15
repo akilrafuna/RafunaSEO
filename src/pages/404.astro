@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { pathFor } from '../data/routes';
+import { siteNodes } from '../lib/seo';
+const lines = [
+  { lang: 'sq' as const, h: 'Kjo faqe nuk është në hartë.', p: 'Adresa mund të jetë e vjetër ose e shkruar gabim.', a: 'Kthehuni në faqen kryesore' },
+  { lang: 'en' as const, h: 'This page is not on the map.', p: 'The address may be old or mistyped.', a: 'Back to the home page' },
+  { lang: 'de' as const, h: 'Diese Seite ist nicht auf der Karte.', p: 'Die Adresse ist vielleicht veraltet oder falsch geschrieben.', a: 'Zurück zur Startseite' },
+];
+---
+<Base lang="sq" pageId={null} title="404: Faqja nuk u gjet" description="Kjo faqe nuk ekziston. Kthehuni te faqja kryesore e Rafuna SEO." ogImage="/og/home-sq.png" ogAlt="Rafuna SEO" nodes={siteNodes('sq')} noindex actionBar={false}>
+  <div class="wrap nf">
+    <p class="label">404</p>
+    <Mark size={64} />
+    <h1>{lines[0].h}</h1>
+    {lines.map((l, i) => (
+      <div class="l" lang={l.lang}>
+        {i > 0 && <p class="h">{l.h}</p>}
+        <p>{l.p} <a href={pathFor('home', l.lang)}>{l.a}</a></p>
+      </div>
+    ))}
+  </div>
+</Base>
+<style>
+  .nf { padding-top: 48px; display: grid; gap: 18px; justify-items: start; }
+  h1 { font-size: clamp(2rem, 1.5rem + 3vw, 3.75rem); max-width: 16ch; }
+  .l { border-top: 1px solid var(--color-hair); padding-top: 12px; max-width: 60ch; }
+  .h { font: 620 1.25rem/1.2 var(--font-display); margin-bottom: 4px; }
+</style>

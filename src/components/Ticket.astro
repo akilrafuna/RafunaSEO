@@ -1,0 +1,21 @@
+---
+// Provenance ticket: the source and the date a claim was checked, with the link.
+import { sources } from '../data/sources';
+import { longDate } from '../lib/format';
+import { t } from '../data/ui';
+import type { Lang } from '../data/site';
+interface Props { lang: Lang; source: string }
+const { lang, source } = Astro.props;
+const s = sources[source];
+const ui = t(lang);
+---
+{s && (
+  <span class="ticket">
+    <b>{ui.source}:</b>
+    <a href={s.url} rel="noopener" target="_blank">{s.publisher}, “{s.title}”<span class="sr"> ({ui.externalNote})</span></a>
+    <span>{ui.checked} {longDate(s.checked, lang)}</span>
+  </span>
+)}
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

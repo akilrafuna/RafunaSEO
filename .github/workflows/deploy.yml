@@ -1,0 +1,45 @@
+# Builds the static Astro site and publishes it to GitHub Pages on every push to main,
+# and once a day so blog articles go live on their publish date (the build only includes
+# articles whose date has passed; see src/lib/blog.ts). No database involved.
+# One-time repo setting: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 06:10 UTC every day (07:10 or 08:10 in Kosovo)
+    - cron: "10 6 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Build with Astro
+        uses: withastro/action@v5
+        with:
+          package-manager: pnpm@12.16.1
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

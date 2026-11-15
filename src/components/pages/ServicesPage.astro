@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../PageHead.astro';
+import Icon from '../Icon.astro';
+import ServiceCards from '../ServiceCards.astro';
+import { services } from '../../data/services';
+import { meta } from '../../data/copy';
+import { pathFor, pageById } from '../../data/routes';
+import { t } from '../../data/ui';
+import { money } from '../../lib/format';
+import { siteNodes, webPageNode, breadcrumbNode, absolute } from '../../lib/seo';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = meta.services[lang];
+const ui = t(lang);
+const path = pathFor('services', lang);
+const url = absolute(path);
+const og = `/og/services-${lang}.png`;
+const updated = pageById('services').updated;
+const crumbs = [{ name: ui.home, path: pathFor('home', lang) }, { name: ui.nav.services, path }];
+const list = {
+  '@type': 'ItemList', '@id': `${url}#list`,
+  itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: absolute(pathFor(`service:${s.id}`, lang)), name: s.name[lang] })),
+};
+const nodes = [...siteNodes(lang), webPageNode({ pageId: 'services', type: 'services', lang, title: m.title, description: m.description, updated, ogImage: og, crumbs: true, mainEntity: `${url}#list` }), breadcrumbNode(url, crumbs), list];
+---
+<Base lang={lang} pageId="services" title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes}>
+  <PageHead lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
+  <div class="wrap">
+    <div class="cards"><ServiceCards lang={lang} level="h2" /></div>
+    <a class="rule-link more" href={pathFor('pricing', lang)}><span>{ui.nav.pricing}</span><Icon name="arrow" /></a>
+  </div>
+</Base>
+<style>
+  .cards { margin-top: 40px; }
+  .more { margin-top: 24px; }
+  .wrap { padding-bottom: var(--section); }
+</style>

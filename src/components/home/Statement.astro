@@ -1,0 +1,109 @@
+---
+// The #1 row of the climb card grows into a full-bleed ink field (clip-path from the row's own box,
+// scrubbed by scroll), and the statement inside lights up word by word.
+// Armed by script only; without JS or with reduced motion it is a plain ink section.
+import Icon from '../Icon.astro';
+import Mark from '../Mark.astro';
+import { story, type Seg } from '../../data/story';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = story[lang];
+const raw = s.statement as Seg[];
+
+// Build a flat list of tokens: words, chips, the marked phrase, and the spaces between them.
+// Punctuation right after a chip is glued to it, so no line can start with a comma.
+type Tok = { k: 'w'; t: string } | { k: 'sp' } | { k: 'chip'; chip: 'search' | 'phone' | 'pin'; text?: string; punct?: string } | { k: 'mk'; t: string };
+const toks: Tok[] = [];
+const pushSpace = () => { if (toks.length && toks[toks.length - 1].k !== 'sp') toks.push({ k: 'sp' }); };
+raw.forEach((seg) => {
+  if (typeof seg === 'string') {
+    let str = seg;
+    const prev = toks[toks.length - 1];
+    const m = str.match(/^([,.;:!?]+)/);
+    if (m && prev && prev.k === 'chip') { prev.punct = m[1]; str = str.slice(m[1].length); }
+    else pushSpace();
+    str.split(/\s+/).filter(Boolean).forEach((w, i) => { if (i > 0 || /^\s/.test(str)) pushSpace(); toks.push({ k: 'w', t: w }); });
+  } else if ('chip' in seg) {
+    pushSpace();
+    toks.push({ k: 'chip', chip: seg.chip, text: seg.text });
+  } else {
+    pushSpace();
+    toks.push({ k: 'mk', t: seg.mark });
+  }
+});
+---
+<section class="expand" data-expand aria-label={s.climb.you}>
+  <div class="pin">
+    <div class="field on-ink" data-field>
+      <p class="tag" aria-hidden="true"><Mark size={15} color="var(--color-orange)" /><span>{s.climb.you}</span></p>
+      <p class="st wrap" data-words>
+        {toks.map((tk) =>
+          tk.k === 'sp' ? ' '
+          : tk.k === 'w' ? <span class="w">{tk.t}</span>
+          : tk.k === 'mk' ? <span class="w mk">{tk.t}</span>
+          : (
+            <span class="nw">
+              <span class="w chip" data-chip={tk.chip}>
+                {tk.chip === 'search' && <><Icon name="search" size={18} /><span data-chip-q>{tk.text}</span></>}
+                {tk.chip === 'phone' && <Icon name="phone" size={20} />}
+              </span>{tk.punct && <span class="w">{tk.punct}</span>}
+            </span>
+          ),
+        )}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initExpand } from '../../scripts/expand';
+  initExpand();
+</script>
+
+<style>
+  .expand { position: relative; background: var(--color-ink); }
+  .pin { position: relative; }
+  .field {
+    position: relative; display: grid; align-content: center;
+    min-height: 100svh; padding: 96px 0;
+    background: var(--color-ink); color: var(--color-paper);
+  }
+  .tag { display: none; }
+  .st {
+    font-size: clamp(2rem, 1.2rem + 3.9vw, 4.6rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 580;
+    max-width: calc(22ch + 2 * var(--gutter)); margin: 0; box-sizing: border-box;
+  }
+  .w { transition: color 280ms linear; }
+  .nw { white-space: nowrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; vertical-align: 0.12em;
+    padding: 0.18em 0.55em 0.2em 0.42em; border-radius: 999px;
+    font-size: 0.42em; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap;
+    background: var(--color-ink-raised); color: var(--color-paper); border: 1px solid #23526a;
+  }
+  .chip :global(svg) { color: var(--color-teal-glow); }
+  .chip[data-chip='phone'] { padding: 0.32em; background: var(--color-orange); border-color: var(--color-orange); vertical-align: 0.06em; }
+  .chip[data-chip='phone'] :global(svg) { color: var(--color-ink-deep); }
+  .mk { color: var(--color-orange-soft); }
+
+  /* armed by the script: overlaps the end of the climb, transparent until the #1 row turns to ink */
+  .expand:global(.armed) { height: 260svh; margin-top: -100svh; z-index: 3; background: transparent; pointer-events: none; }
+  .expand:global(.armed) .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .expand:global(.armed) .field {
+    position: absolute; inset: 0; min-height: 0; padding: 0;
+    visibility: var(--vis, hidden);
+    clip-path: inset(var(--ct, 45%) var(--cr, 8%) var(--cb, 45%) var(--cl, 8%) round var(--ir, 4px));
+  }
+  .expand:global(.armed) .tag {
+    display: flex; align-items: center; gap: 6px;
+    position: absolute; left: var(--tl, 0); top: var(--tt, 0); height: var(--th, 0); padding-left: 13px;
+    font-weight: 600; font-size: var(--tf, 1rem); letter-spacing: -0.01em; color: var(--color-paper); opacity: var(--tag, 1);
+  }
+  .expand:global(.armed) .st { opacity: var(--st, 0); }
+  .expand:global(.dim) .w { color: #2f5366; }
+  .expand:global(.dim) .w.lit { color: var(--color-paper); }
+  .expand:global(.dim) .mk.lit { color: var(--color-orange-soft); }
+  .expand:global(.dim) .chip { color: var(--color-muted-ink); }
+  .expand:global(.dim) .chip.lit { color: var(--color-paper); }
+</style>

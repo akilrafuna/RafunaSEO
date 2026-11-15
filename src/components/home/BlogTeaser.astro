@@ -1,0 +1,47 @@
+---
+// The newest articles in this language, as plain rows. Renders nothing when there are none yet.
+import Icon from '../Icon.astro';
+import { story } from '../../data/story';
+import { postsIn, blogPath, topics } from '../../lib/blog';
+import { longDate } from '../../lib/format';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang; limit?: number; title?: string }
+const { lang, limit = 4, title } = Astro.props;
+const c = story[lang].blog;
+const posts = (await postsIn(lang)).slice(0, limit);
+---
+{posts.length > 0 && (
+  <section class="teaser wrap" aria-labelledby="blog-h">
+    <div class="head">
+      <h2 id="blog-h" class="h-lg">{title ?? c.h2}</h2>
+      <p class="lede">{c.intro}</p>
+    </div>
+    <ul class="list">
+      {posts.map((p) => (
+        <li>
+          <a href={p.path}>
+            <span class="t">{p.data.title}</span>
+            <span class="m"><span>{topics[p.data.topic].name[lang]}</span><span>{longDate(p.data.date.toISOString().slice(0, 10), lang)}</span><span>{p.minutes} {c.min}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="rule-link" href={blogPath(lang)}>{c.all}<Icon name="arrow" /></a>
+  </section>
+)}
+<style>
+  .teaser { padding-top: var(--section); }
+  .head { display: grid; gap: 16px; }
+  .list { list-style: none; margin: 40px 0 18px; padding: 0; border-top: 1px solid var(--color-ink); }
+  li { border-bottom: 1px solid var(--color-rule); }
+  a:not(.rule-link) { display: grid; gap: 8px; padding: 20px 0 22px; text-decoration: none; }
+  .t { font-weight: 600; font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.6rem); line-height: 1.2; letter-spacing: -0.02em; max-width: 36ch; transition: color 200ms; }
+  a:hover .t { text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 0.18em; text-decoration-thickness: 1.5px; }
+  .m { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.875rem; color: var(--color-muted); }
+  .m span:first-child { color: var(--color-teal-ink); font-weight: 550; }
+  @media (min-width: 900px) {
+    .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 48px; }
+    a:not(.rule-link) { grid-template-columns: 1fr auto; align-items: baseline; gap: 32px; padding: 26px 0; }
+    .m { justify-content: flex-end; }
+  }
+</style>

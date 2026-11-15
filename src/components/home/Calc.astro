@@ -1,0 +1,58 @@
+---
+// The calculator: the owner's own numbers, never market statistics. Hydrates when visible.
+import Calculator from './Calculator.tsx';
+import { story } from '../../data/story';
+import { home, leakDefaults } from '../../data/home';
+import { pathFor } from '../../data/routes';
+import { t } from '../../data/ui';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = story[lang].calc;
+const calc = home[lang].calc;
+const ui = t(lang);
+---
+<section class="calc" aria-labelledby="calc-h">
+  <div class="wrap inner">
+    <div class="head">
+      <h2 id="calc-h" class="h-lg">{s.h2}</h2>
+      <p class="lede">{s.intro}</p>
+    </div>
+    <div class="box">
+      <Calculator client:visible lang={lang} defaults={leakDefaults} copy={calc} checkHref={pathFor('check', lang)} checkLabel={ui.check} />
+      <noscript><p class="ns">{calc.noscript} {calc.disclaimer}</p></noscript>
+    </div>
+  </div>
+</section>
+<style>
+  .calc { margin-top: var(--section); background: var(--color-paper-2); padding: clamp(64px, 9vw, 120px) 0; }
+  .inner { display: grid; gap: 36px; }
+  .head { display: grid; gap: 16px; align-content: start; }
+  .box { min-height: 560px; }
+  .ns { padding: 18px; background: var(--color-paper-hi); border-radius: 4px; }
+
+  .calc :global(.calc-box) { display: grid; gap: 28px; padding: 20px; border-radius: 4px; background: var(--color-paper-hi); border: 1px solid var(--color-rule); }
+  .calc :global(.calc-fields) { display: grid; gap: 20px; }
+  .calc :global(.calc-row) { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .calc :global(.calc-row label) { font-size: 0.9375rem; line-height: 1.35; max-width: 28ch; }
+  .calc :global(.calc-num) { display: inline-flex; align-items: center; gap: 4px; border-bottom: 1.5px solid var(--color-ink); font-weight: 600; }
+  .calc :global(.calc-num input) { width: 5.2ch; border: 0; background: transparent; text-align: right; font-variant-numeric: tabular-nums; padding: 6px 0; font-weight: 600; -moz-appearance: textfield; appearance: textfield; }
+  .calc :global(.calc-num input::-webkit-inner-spin-button), .calc :global(.calc-num input::-webkit-outer-spin-button) { -webkit-appearance: none; margin: 0; }
+  .calc :global(.calc-out) { border-top: 1px solid var(--color-ink); padding-top: 16px; }
+  .calc :global(.calc-out-label) { color: var(--color-muted); }
+  .calc :global(.calc-result) { display: block; margin-top: 8px; font-weight: 640; font-size: clamp(2.75rem, 2rem + 4vw, 4.75rem); line-height: 1; letter-spacing: -0.045em; color: var(--color-orange-ink); }
+  .calc :global(.calc-formula) { margin-top: 14px; font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
+  .calc :global(.calc-formula b) { font-weight: 650; }
+  .calc :global(.sr-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .calc :global(.calc-legend), .calc :global(.calc-disclaimer), .calc :global(.calc-unknown) { margin-top: 6px; font-size: 0.875rem; color: var(--color-muted); max-width: 60ch; }
+  .calc :global(.calc-example) { margin-top: 12px; font-size: 0.8125rem; font-weight: 600; color: var(--color-orange-ink); }
+  .calc :global(.calc-cta) { margin-top: 20px; width: 100%; }
+  @media (min-width: 1024px) {
+    .inner { grid-template-columns: 0.8fr 1.2fr; gap: 64px; }
+    .head { position: sticky; top: 48px; }
+    .box { min-height: 0; }
+    .calc :global(.calc-box) { grid-template-columns: 1.05fr 1fr; padding: 32px; gap: 40px; }
+    .calc :global(.calc-out) { border-top: 0; border-left: 1px solid var(--color-rule); padding: 0 0 0 32px; }
+    .calc :global(.calc-cta) { width: auto; }
+  }
+</style>

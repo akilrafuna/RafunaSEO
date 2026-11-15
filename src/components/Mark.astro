@@ -1,0 +1,17 @@
+---
+// The Rafuna SEO mark (concept C, "Rruga"): a pin whose midline is a winding street.
+import { MARK, MARK_SMALL } from '../lib/mark';
+interface Props { size?: number; small?: boolean; class?: string; title?: string; color?: string }
+const { size = 28, small = false, class: cls, title, color = 'currentColor' } = Astro.props;
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="40 12 176 232"
+  width={Math.round(size * 176 / 232)}
+  height={size}
+  class={cls}
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+><path fill={color} fill-rule="evenodd" d={small ? MARK_SMALL : MARK} /></svg>

@@ -1,0 +1,99 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ActionBar from '../components/ActionBar.astro';
+import { site, type Lang } from '../data/site';
+import { alternatesFor, pathFor, type PageId } from '../data/routes';
+import { htmlLang, ogLocale, t } from '../data/ui';
+import { graph, absolute } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+  pageId: PageId | null; // null for 404
+  title: string;
+  description: string;
+  ogImage: string;
+  ogAlt: string;
+  nodes: unknown[];
+  noindex?: boolean;
+  actionBar?: boolean;
+  /** Pages outside the route table (blog articles) pass their own URL and language versions. */
+  path?: string;
+  langVersions?: { lang: Lang; path: string }[];
+  ogType?: 'website' | 'article';
+}
+const { lang, pageId, title, description, ogImage, ogAlt, nodes, noindex = false, actionBar = true, path, langVersions, ogType = 'website' } = Astro.props;
+
+// Brand suffix only when the title still fits ~60 characters.
+const suffix = ' | Rafuna SEO';
+const fullTitle = title.includes('Rafuna SEO') || title.length + suffix.length > 62 ? title : title + suffix;
+const canonical = path ? absolute(path) : pageId ? absolute(pathFor(pageId, lang)) : undefined;
+const alternates = langVersions ?? (pageId ? alternatesFor(pageId) : []);
+const xDefault = alternates.find((a) => a.lang === 'sq')?.path;
+const ogUrl = absolute(ogImage);
+const ui = t(lang);
+---
+<!doctype html>
+<html lang={htmlLang[lang]} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.length > 1 && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={absolute(a.path)} />)}
+    {alternates.length > 1 && xDefault && <link rel="alternate" hreflang="x-default" href={absolute(xDefault)} />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {alternates.filter((a) => a.lang !== lang).map((a) => <meta property="og:locale:alternate" content={ogLocale[a.lang]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#EEF2EF" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <Font cssVariable="--font-display" preload />
+
+    <script type="application/ld+json" set:html={JSON.stringify(graph(nodes))} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui.skip}</a>
+    <Header lang={lang} pageId={pageId} alternates={langVersions} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} pageId={pageId} alternates={langVersions} />
+    {actionBar && <ActionBar lang={lang} />}
+    <script>
+      // Lenis only for mouse and trackpad on larger screens, never for touch, never under reduced motion.
+      const fine = matchMedia('(pointer: fine) and (min-width: 1024px)').matches;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (fine && !still) {
+        const start = () =>
+          import('lenis').then(({ default: Lenis }) => {
+            const lenis = new Lenis({ smoothWheel: true, syncTouch: false, lerp: 0.12 });
+            const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
+            requestAnimationFrame(raf);
+          });
+        if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 });
+        else setTimeout(start, 1500);
+      }
+    </script>
+  </body>
+</html>

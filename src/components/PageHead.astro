@@ -1,0 +1,39 @@
+---
+// Inner page head: breadcrumbs, the single H1, the answer-first paragraph and the visible "updated" date.
+import Ticket from './Ticket.astro';
+import { longDate } from '../lib/format';
+import { t } from '../data/ui';
+import type { Lang } from '../data/site';
+interface Props { lang: Lang; crumbs: { name: string; path: string }[]; h1: string; answer: string; updated: string; source?: string }
+const { lang, crumbs, h1, answer, updated, source } = Astro.props;
+const ui = t(lang);
+---
+<div class="page-head wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      {crumbs.map((c, i) => (
+        <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+  <h1>{h1}</h1>
+  <p class="answer">{answer}</p>
+  <p class="meta">
+    <span>{ui.updated}: <time datetime={updated}>{longDate(updated, lang)}</time></span>
+  </p>
+  {source && <Ticket lang={lang} source={source} />}
+  <slot />
+</div>
+<style>
+  .page-head { padding-top: 28px; padding-bottom: 8px; }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 0; list-style: none; padding: 0; margin: 0 0 18px; }
+  .crumbs li { display: inline-flex; align-items: center; font-size: 0.875rem; color: var(--color-muted); }
+  .crumbs li + li::before { content: '/'; margin: 0 8px; color: var(--color-rule); }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 36px; color: var(--color-muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-orange); }
+  h1 { font-size: clamp(2.3rem, 1.45rem + 3.7vw, 4.6rem); line-height: 1; letter-spacing: -0.04em; max-width: 18ch; }
+  .answer { margin-top: 20px; max-width: 58ch; font-size: clamp(1.125rem, 1.03rem + 0.4vw, 1.375rem); line-height: 1.45; color: var(--color-muted); }
+  .meta { margin-top: 18px; font-size: 0.875rem; color: var(--color-muted); }
+  :global(.page-head .ticket) { margin-top: 14px; }
+  @media (min-width: 1024px) { .page-head { padding-top: 48px; } }
+</style>

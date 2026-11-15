@@ -1,0 +1,83 @@
+---
+// Proof, not promises: the site itself (lab scores anyone can re-run) and Rafuna Consulting,
+// disclosed as the founder's father's firm. No ranking claims until dated proof exists.
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { site, measured, type Lang } from '../../data/site';
+import { rcMeasured } from '../../data/rc-measured';
+import { home } from '../../data/home';
+import { pathFor } from '../../data/routes';
+import { longDate } from '../../lib/format';
+import { t } from '../../data/ui';
+import rcShot from '../../assets/work/rafuna-consulting-home-390.png';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = home[lang].proof;
+const ui = t(lang);
+const psi = (u: string) => `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(u)}&form_factor=mobile`;
+const scores = (m: { performance: number; accessibility: number; bestPractices: number; seo: number }) => [
+  ['Performance', m.performance], ['Accessibility', m.accessibility], ['Best Practices', m.bestPractices], ['SEO', m.seo],
+] as const;
+---
+<section class="proof wrap" aria-labelledby="proof-h">
+  <div class="head">
+    <h2 id="proof-h" class="h-lg">{c.h2}</h2>
+    <p class="lede">{c.intro}</p>
+  </div>
+
+  <div class="grid">
+    <article class="rc">
+      <a class="shot" href={pathFor('case:rafuna-consulting', lang)} tabindex="-1" aria-hidden="true">
+        <Image src={rcShot} alt="" widths={[300, 560]} sizes="(min-width: 900px) 280px, 46vw" loading="lazy" />
+      </a>
+      <div class="rc-txt">
+        <h3 class="h-md" translate="no">{c.rc}</h3>
+        <p>{c.rcText}</p>
+        {rcMeasured && <p class="line">{scores(rcMeasured).map(([k, v], i) => <>{i > 0 && ' · '}<b class="num">{v}</b> {k}</>)}</p>}
+        {rcMeasured && <p class="cap">{ui.labScore}, {longDate(rcMeasured.date, lang)} · <a href={psi('https://rafunaconsulting.com/')} rel="noopener" target="_blank">PageSpeed Insights<span class="sr"> ({ui.externalNote})</span></a></p>}
+        <div class="links">
+          <a class="rule-link" href={pathFor('case:rafuna-consulting', lang)}>{c.rcLink}<Icon name="arrow" /></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="me">
+      <h3 class="h-md">{c.thisPage}</h3>
+      <p>{c.thisPageText}</p>
+      {measured && <p class="line">{scores(measured).map(([k, v], i) => <>{i > 0 && ' · '}<b class="num">{v}</b> {k}</>)}</p>}
+      {measured && <p class="cap">{ui.labScore}, {longDate(measured.date, lang)}</p>}
+      <div class="links">
+        <a class="rule-link" href={psi(site.url + '/')} rel="noopener" target="_blank">{c.checkYourself}<span class="sr"> ({ui.externalNote})</span><Icon name="external" /></a>
+        <a class="rule-link" href="/llms.txt">{c.llms}<Icon name="arrow" /></a>
+      </div>
+      <div class="not">
+        <h4>{c.notClaim}</h4>
+        <p>{c.notClaimText}</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .proof { padding-top: var(--section); }
+  .head { display: grid; gap: 16px; max-width: 900px; }
+  .grid { display: grid; gap: 56px; margin-top: 48px; }
+  .rc { display: grid; gap: 24px; }
+  .shot { display: block; width: min(62%, 280px); border-radius: 4px; overflow: hidden; border: 1px solid var(--color-rule); }
+  .shot :global(img) { width: 100%; height: auto; }
+  .rc-txt p, .me > p { margin-top: 12px; max-width: 48ch; color: var(--color-muted); font-size: 1.0625rem; }
+  .line { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--color-ink); font-size: 0.9375rem; color: var(--color-muted); max-width: 52ch; }
+  .line b { font-weight: 650; color: var(--color-ink); }
+  .cap { margin-top: 10px; font-size: 0.8125rem; color: var(--color-muted); }
+  .cap a { color: var(--color-teal-ink); }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; }
+  .not { margin-top: 32px; padding: 18px 18px 20px; border-radius: 4px; background: var(--color-paper-2); }
+  .not h4 { font-size: 1.0625rem; }
+  .not p { margin-top: 6px; font-size: 0.9375rem; color: var(--color-muted); max-width: 52ch; }
+  @media (min-width: 900px) {
+    .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 48px; max-width: none; }
+    .grid { grid-template-columns: 1.25fr 1fr; gap: 64px; margin-top: 64px; }
+    .rc { grid-template-columns: 240px 1fr; gap: 36px; align-items: start; }
+    .shot { width: 100%; }
+  }
+</style>

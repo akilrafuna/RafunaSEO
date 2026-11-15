@@ -1,0 +1,94 @@
+---
+// The plans as cards: name, monthly price, what it is for, what is included, and a WhatsApp action
+// that asks about that plan. Prices stay machine-readable through the OfferCatalog in the JSON-LD.
+// `full` lists every inclusion (pricing page); otherwise the first four and a link to the rest.
+import Icon from './Icon.astro';
+import { plans, terms } from '../data/plans';
+import { story } from '../data/story';
+import { money } from '../lib/format';
+import { waLink, type Lang } from '../data/site';
+import { pathFor } from '../data/routes';
+interface Props { lang: Lang; full?: boolean; caption: string; hideCaption?: boolean; level?: 'h2' | 'h3' }
+const { lang, full = false, caption, hideCaption = false, level = 'h3' } = Astro.props;
+const H = level;
+const c = story[lang].pricing;
+const ask: Record<Lang, (n: string) => string> = {
+  sq: (n) => `Përshëndetje Rafuna SEO, dua të di më shumë për planin ${n}.`,
+  en: (n) => `Hello Rafuna SEO, I would like to know more about the ${n} plan.`,
+  de: (n) => `Hallo Rafuna SEO, ich möchte mehr über den Plan ${n} erfahren.`,
+};
+const moreLabel: Record<Lang, (n: number) => string> = {
+  sq: (n) => `edhe ${n} të tjera`,
+  en: (n) => `and ${n} more`,
+  de: (n) => `und ${n} weitere`,
+};
+---
+<div class="plans">
+  <p class:list={['cap', { sr: hideCaption }]}>{caption}</p>
+  <div class="grid">
+    {plans.map((p) => {
+      const inc = full ? p.includes[lang] : p.includes[lang].slice(0, 4);
+      const rest = p.includes[lang].length - inc.length;
+      return (
+        <article class:list={['plan', { feat: p.featured }]} aria-labelledby={`plan-${p.id}`}>
+          <H class="pn" id={`plan-${p.id}`}>{p.name[lang]}</H>
+          {p.featured && <p class="rec">{c.rec}</p>}
+          <p class="price">
+            {p.price ? <><b class="num">{money(p.price, lang)}</b><span>{c.month}</span></> : <b class="quote">{c.quote}</b>}
+          </p>
+          <p class="sum">{p.summary[lang]}</p>
+          <ul class="inc">
+            {inc.map((i) => <li><span class="tick"><Icon name="check" size={13} /></span>{i}</li>)}
+          </ul>
+          {rest > 0 && <a class="more" href={pathFor('pricing', lang)}>{moreLabel[lang](rest)}</a>}
+          <a class:list={['btn', { 'btn-go': p.featured }]} href={waLink(lang, ask[lang](p.name[lang]))}><Icon name="chat" />{c.choose}</a>
+        </article>
+      );
+    })}
+  </div>
+  <ul class="terms">
+    <li>{terms.text.minimum[lang]}</li>
+    <li>{terms.text.setup[lang]} <b class="num">{money(terms.setupFee, lang)}</b>, {terms.text.oneTime[lang]}.</li>
+    <li>{terms.text.website[lang]} <b class="num">{money(terms.websiteFrom, lang)}</b>, {terms.text.oneTime[lang]}.</li>
+  </ul>
+</div>
+<style>
+  .cap { margin-bottom: 14px; font-size: 0.875rem; color: var(--color-muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .plan {
+    display: flex; flex-direction: column; padding: 24px 22px 22px;
+    border: 1px solid var(--color-rule); border-radius: 4px; background: var(--color-paper-hi);
+  }
+  .pn { font-size: 1.625rem; line-height: 1.1; letter-spacing: -0.03em; }
+  .rec { margin-top: 4px; font-size: 0.875rem; font-weight: 600; color: var(--color-orange-ink); }
+  .price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; margin-top: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--color-rule); }
+  .price b { font-weight: 650; font-size: 2.75rem; line-height: 1; letter-spacing: -0.045em; }
+  .price .quote { font-size: 1.75rem; letter-spacing: -0.03em; }
+  .price span { font-size: 0.9375rem; color: var(--color-muted); white-space: nowrap; }
+  .sum { margin-top: 16px; font-size: 1rem; line-height: 1.45; color: var(--color-ink); }
+  .inc { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 9px; }
+  .inc li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 0.9375rem; line-height: 1.4; color: var(--color-muted); }
+  .tick { display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--color-paper-2); color: var(--color-ink); }
+  .more { margin-top: 10px; padding-left: 30px; font-size: 0.875rem; font-weight: 550; color: var(--color-teal-ink); }
+  .plan .btn { margin-top: auto; width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding: 10px 14px; font-size: 0.9375rem; }
+  .plan .inc + .btn, .plan .more + .btn { margin-top: 22px; }
+  .plan .btn { position: relative; }
+
+  .plan.feat { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .feat .rec { color: var(--color-orange-soft); }
+  .feat .price { border-bottom-color: var(--color-ink-raised); }
+  .feat .price span, .feat .inc li { color: var(--color-muted-ink); }
+  .feat .sum { color: var(--color-paper); }
+  .feat .tick { background: var(--color-orange); color: var(--color-ink-deep); }
+  .feat .more { color: var(--color-teal-glow); }
+
+  .terms { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; font-size: 0.9375rem; color: var(--color-muted); max-width: 72ch; }
+  .terms b { color: var(--color-ink); font-weight: 650; }
+
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1180px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+    .plan.feat { margin-top: -12px; padding-top: 36px; }
+  }
+</style>

@@ -1,0 +1,126 @@
+---
+import Mark from './Mark.astro';
+import Icon from './Icon.astro';
+import { LANGS, waLink, telLink, site, type Lang } from '../data/site';
+import { pathFor, type PageId } from '../data/routes';
+import { t, langName } from '../data/ui';
+interface Props { lang: Lang; pageId: PageId | null; alternates?: { lang: Lang; path: string }[] }
+const { lang, pageId, alternates } = Astro.props;
+const ui = t(lang);
+const nav = [
+  { id: 'services', label: ui.nav.services },
+  { id: 'pricing', label: ui.nav.pricing },
+  { id: 'blog', label: ui.nav.blog },
+  { id: 'case:rafuna-consulting', label: ui.nav.work },
+  { id: 'about', label: ui.nav.about },
+  { id: 'contact', label: ui.nav.contact },
+];
+const current = pageId;
+// A page can pass its own language alternates (blog articles exist in fewer languages).
+const langHref = (l: Lang) => {
+  if (alternates) return alternates.find((a) => a.lang === l)?.path ?? pathFor('blog', l);
+  return pageId ? pathFor(pageId, l) : pathFor('home', l);
+};
+---
+<header class="site-header">
+  <div class="bar wrap">
+    <a class="lockup" href={pathFor('home', lang)} aria-label={`${site.name}, ${ui.home}`}>
+      <Mark size={27} color="var(--color-orange)" />
+      <span class="word" translate="no">Rafuna <span>SEO</span></span>
+    </a>
+    <nav class="desk-nav" aria-label={ui.menu}>
+      {nav.map((n) => <a href={pathFor(n.id, lang)} aria-current={current === n.id || (n.id === 'blog' && current?.startsWith('post:')) ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="right">
+      <ul class="langs" aria-label={ui.language}>
+        {LANGS.map((l) => (
+          <li>
+            <a href={langHref(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>
+              {l.toUpperCase()}<span class="sr">, {langName[l]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn-go head-wa" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+      <a class="menu-btn" href="#site-nav" data-menu-open aria-label={ui.menu} aria-haspopup="dialog">
+        <Icon name="menu" size={24} />
+      </a>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label={ui.menu}>
+  <div class="menu-top wrap">
+    <a class="lockup" href={pathFor('home', lang)} aria-label={`${site.name}, ${ui.home}`}>
+      <Mark size={27} color="var(--color-orange)" />
+      <span class="word" translate="no">Rafuna <span>SEO</span></span>
+    </a>
+    <button class="menu-close" type="button" data-menu-close aria-label={ui.close}><Icon name="close" size={24} /></button>
+  </div>
+  <nav class="wrap menu-nav" aria-label={ui.menu}>
+    <a href={pathFor('home', lang)} aria-current={current === 'home' ? 'page' : undefined}>{ui.home}</a>
+    {nav.map((n) => <a href={pathFor(n.id, lang)} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a>)}
+    <a href={pathFor('check', lang)} aria-current={current === 'check' ? 'page' : undefined}>{ui.checkShort}</a>
+  </nav>
+  <div class="wrap menu-acts">
+    <a class="btn btn-go" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+    <a class="btn" href={telLink}><Icon name="phone" />{ui.call}</a>
+  </div>
+</dialog>
+
+<script>
+  // Progressive: without JS the menu button jumps to the footer navigation.
+  const dlg = document.getElementById('menu') as HTMLDialogElement | null;
+  document.querySelectorAll<HTMLElement>('[data-menu-open]').forEach((b) =>
+    b.addEventListener('click', (e) => {
+      if (!dlg || typeof dlg.showModal !== 'function') return;
+      e.preventDefault();
+      dlg.showModal();
+    }),
+  );
+  dlg?.querySelector('[data-menu-close]')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>
+
+<style>
+  .site-header { position: relative; z-index: 20; background: var(--color-paper); }
+  .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .lockup { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: var(--color-ink); }
+  .word { font-weight: 650; font-size: 1.125rem; letter-spacing: -0.025em; }
+  .word span { font-weight: 450; color: var(--color-muted); margin-left: 1px; }
+  .right { display: flex; align-items: center; gap: 4px; }
+  .langs { display: flex; list-style: none; margin: 0; padding: 0; }
+  .langs a {
+    display: grid; place-items: center; min-width: 38px; min-height: 44px;
+    font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.02em; text-decoration: none; color: var(--color-muted);
+  }
+  .langs a[aria-current='true'] { color: var(--color-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; text-decoration-color: var(--color-orange); }
+  .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-ink); margin-right: -10px; }
+  .desk-nav, .head-wa { display: none; }
+
+  .menu { margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; overscroll-behavior: contain; background: var(--color-paper); color: var(--color-ink); }
+  .menu::backdrop { background: color-mix(in oklch, var(--color-ink) 40%, transparent); }
+  .menu[open] { display: flex; flex-direction: column; animation: menu-in 300ms var(--ease-out-expo); }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-10px); } }
+  .menu-top { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; }
+  .menu-close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; background: none; border: 0; cursor: pointer; }
+  .menu-nav { display: flex; flex-direction: column; padding-block: 16px; }
+  .menu-nav a {
+    display: flex; align-items: center; min-height: 58px; border-bottom: 1px solid var(--color-rule);
+    font-weight: 600; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; text-decoration: none;
+  }
+  .menu-nav a[aria-current='page'] { color: var(--color-orange-ink); }
+  .menu-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+
+  @media (min-width: 1024px) {
+    .desk-nav { display: flex; gap: 2px; margin-left: auto; margin-right: 12px; }
+    .desk-nav a {
+      display: grid; place-items: center; min-height: 44px; padding: 0 11px;
+      font-weight: 500; font-size: 0.9375rem; text-decoration: none; color: var(--color-ink);
+    }
+    .desk-nav a:hover { text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 6px; }
+    .desk-nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; text-decoration-color: var(--color-orange); }
+    .head-wa { display: inline-flex; min-height: 44px; padding: 0 16px; font-size: 0.9375rem; margin-left: 10px; }
+    .menu-btn { display: none; }
+  }
+</style>

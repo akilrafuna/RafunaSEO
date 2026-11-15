@@ -1,0 +1,10 @@
+---
+// Article pages (sq). Paths come from the published articles in src/content/blog/sq/.
+import PostPage from '../../components/blog/PostPage.astro';
+import { postsIn } from '../../lib/blog';
+export async function getStaticPaths() {
+  return (await postsIn('sq')).map((p) => ({ params: { slug: p.slug }, props: { id: p.id } }));
+}
+const { id } = Astro.props;
+---
+<PostPage id={id} />

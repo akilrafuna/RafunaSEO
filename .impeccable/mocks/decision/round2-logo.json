@@ -1,0 +1,44 @@
+{
+  "title": "Rafuna SEO · choose the logo",
+  "question": "Three concepts for the mark: a map pin with a brain built into it. Greyscale on purpose; colour and the final wordmark come from the world you just picked. Each card shows the true 64/32/16 px sizes, the 16 px favicon cut, reversed and one-colour. Pick one, or steer.",
+  "options": [
+    {
+      "id": "logo-A",
+      "label": "A · Hemisferat",
+      "lineage": "brief seed 2: the head reads as the brain",
+      "thesis": "The pin’s head is the brain: two hemispheres split by the midline, one fold each.",
+      "palette": ["#141414", "#FFFFFF"],
+      "materials": ["solid pin", "three negative-space cuts"],
+      "viewport": "Bold and the most explicit pin-plus-brain read at a glance; the favicon cut keeps only the midline.",
+      "risk": "Can read as a fountain-pen nib or a helmet at some sizes.",
+      "comp": ".impeccable/mocks/decision/logo-A.png",
+      "board": ".impeccable/mocks/decision/logo-A-tests.png"
+    },
+    {
+      "id": "logo-B",
+      "label": "B · Rrudhat",
+      "lineage": "brief seed 1: brain in the negative space of a pin outline",
+      "thesis": "An open pin outline; the brain lives in the negative space: a midline and three asymmetric folds.",
+      "palette": ["#141414", "#FFFFFF"],
+      "materials": ["monoline outline", "one stroke weight"],
+      "viewport": "The lightest mark and the closest to the site’s line drawings; the favicon cut drops the folds.",
+      "risk": "The most literal of the three; at small sizes it can drift toward a stock brain icon.",
+      "comp": ".impeccable/mocks/decision/logo-B.png",
+      "board": ".impeccable/mocks/decision/logo-B-tests.png"
+    },
+    {
+      "id": "logo-C",
+      "label": "C · Rruga",
+      "kicker": "RECOMMENDED",
+      "lineage": "brief seed 3, reinvented: one continuous line that ends at the point",
+      "thesis": "One winding line splits the pin into two hemispheres: the brain’s midline drawn as a street that ends at your door.",
+      "palette": ["#141414", "#FFFFFF"],
+      "materials": ["solid pin", "one continuous negative-space line"],
+      "viewport": "Stands out most on the shelf test; the line draws itself as a route, which the signature moment reuses.",
+      "risk": "The brain reads quieter than the map: some will see a road or a river first.",
+      "comp": ".impeccable/mocks/decision/logo-C.png",
+      "board": ".impeccable/mocks/decision/logo-C-tests.png"
+    }
+  ],
+  "steer": true
+}

@@ -1,0 +1,49 @@
+---
+// Thumb-reachable WhatsApp / Call bar on phones. Appears once the first screen is behind you,
+// steps aside while you type in a form, and never covers content (the page reserves its height).
+import Icon from './Icon.astro';
+import { waLink, telLink, type Lang } from '../data/site';
+import { t } from '../data/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ui = t(lang);
+---
+<div class="action-bar" data-action-bar aria-hidden="true">
+  <a class="btn btn-go" href={waLink(lang)} tabindex="-1"><Icon name="chat" />{ui.whatsapp}</a>
+  <a class="btn" href={telLink} tabindex="-1"><Icon name="phone" />{ui.call}</a>
+</div>
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-action-bar]');
+  if (bar && matchMedia('(max-width: 1023px)').matches) {
+    const links = bar.querySelectorAll<HTMLAnchorElement>('a');
+    const set = (on: boolean) => {
+      bar.classList.toggle('on', on);
+      bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+      links.forEach((a) => (on ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+      document.body.classList.toggle('has-bar', on);
+    };
+    let pastFirst = false, quiet = false, typing = false;
+    const update = () => set(pastFirst && !quiet && !typing);
+    window.addEventListener('scroll', () => { pastFirst = window.scrollY > window.innerHeight * 0.85; update(); }, { passive: true });
+    // Quiet zones: anywhere that already shows these actions (hero, closing sheet, forms).
+    const io = new IntersectionObserver((es) => { quiet = es.some((e) => e.isIntersecting) || [...document.querySelectorAll('[data-quiet-bar]')].some((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }); update(); });
+    document.querySelectorAll('[data-quiet-bar]').forEach((el) => io.observe(el));
+    document.addEventListener('focusin', (e) => { const el = e.target as HTMLElement; typing = el.matches('input, textarea, select'); update(); });
+    document.addEventListener('focusout', () => { typing = false; update(); });
+  }
+</script>
+<style>
+  .action-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px;
+    padding: 8px var(--gutter) max(8px, env(safe-area-inset-bottom));
+    background: color-mix(in oklch, var(--color-paper) 95%, transparent);
+    border-top: 1px solid var(--color-rule);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 320ms var(--ease-out-expo), visibility 0s linear 320ms;
+  }
+  .action-bar.on { transform: none; visibility: visible; transition: transform 320ms var(--ease-out-expo), visibility 0s; }
+  :global(body.has-bar) { padding-bottom: 72px; }
+  @media (min-width: 1024px) { .action-bar { display: none; } }
+</style>

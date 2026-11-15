@@ -1,0 +1,178 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import Mark from '../Mark.astro';
+import Faq from '../Faq.astro';
+import PostList from './PostList.astro';
+import { allPosts, versionsOf, topics, topicPath, blogPath, dateIso } from '../../lib/blog';
+import { blogUi } from '../../data/blog-ui';
+import { siteNodes, postNodes, faqNode, blogNode, absolute } from '../../lib/seo';
+import { longDate } from '../../lib/format';
+import { waLink, site, type Lang } from '../../data/site';
+import { pathFor } from '../../data/routes';
+import { t, langName } from '../../data/ui';
+interface Props { id: string }
+const { id } = Astro.props;
+const posts = await allPosts();
+const post = posts.find((p) => p.id === id)!;
+const lang = post.lang as Lang;
+const b = blogUi[lang];
+const ui = t(lang);
+const d = post.data;
+const topic = topics[d.topic];
+const { Content, headings } = await render(post);
+const versions = await versionsOf(d.key);
+const others = versions.filter((v) => v.lang !== lang);
+const sameTopic = posts.filter((p) => p.lang === lang && p.id !== id && p.data.topic === d.topic);
+const related = (sameTopic.length >= 3 ? sameTopic : [...sameTopic, ...posts.filter((p) => p.lang === lang && p.id !== id && p.data.topic !== d.topic)]).slice(0, 3);
+const published = dateIso(d.date);
+const modified = dateIso(d.updated ?? d.date);
+const og = `/og/blog/${lang}-${post.slug}.png`;
+const crumbs = [
+  { name: ui.home, path: pathFor('home', lang) },
+  { name: 'Blog', path: blogPath(lang) },
+  { name: topic.name[lang], path: topicPath(lang, d.topic) },
+  { name: d.title, path: post.path },
+];
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const nodes = [
+  ...siteNodes(lang),
+  blogNode(lang, absolute(blogPath(lang)), b.title, b.description),
+  ...postNodes({ lang, path: post.path, title: d.title, description: d.description, published, modified, ogImage: og, blogPath: blogPath(lang), topicName: topic.name[lang], words, crumbs }),
+  ...(d.faq?.length ? [faqNode(absolute(post.path), d.faq)] : []),
+];
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base lang={lang} pageId={`post:${d.key}`} path={post.path} langVersions={versions} ogType="article" title={d.seoTitle ?? d.title} description={d.description} ogImage={og} ogAlt={d.title} nodes={nodes}>
+  <article class="post">
+    <header class="wrap ph">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          {crumbs.slice(0, -1).map((c) => <li><a href={c.path}>{c.name}</a></li>)}
+        </ol>
+      </nav>
+      <h1 class="h">{d.title}</h1>
+      <p class="lede">{d.description}</p>
+      <p class="meta">
+        <span class="by"><Mark size={16} color="var(--color-orange)" />{b.by} <b>{site.founder.name}</b></span>
+        {post.scheduled
+          ? <span class="sch">{b.scheduled} {longDate(published, lang)}</span>
+          : <span>{b.published} <time datetime={published}>{longDate(published, lang)}</time></span>}
+        {d.updated && <span>{b.updated} <time datetime={modified}>{longDate(modified, lang)}</time></span>}
+        <span>{post.minutes} {b.minRead}</span>
+      </p>
+    </header>
+
+    <div class="wrap body">
+      {toc.length > 2 && (
+        <aside class="toc" aria-label={b.onThisPage}>
+          <p class="toc-h">{b.onThisPage}</p>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </aside>
+      )}
+      <div class="main">
+        <div class="prose"><Content /></div>
+
+        {d.faq?.length && (
+          <section class="block" aria-labelledby="pfaq">
+            <h2 id="pfaq" class="bh">{b.faq}</h2>
+            <Faq lang={lang} items={d.faq} />
+          </section>
+        )}
+
+        {d.sources?.length && (
+          <section class="block" aria-labelledby="psrc">
+            <h2 id="psrc" class="bh">{b.sources}</h2>
+            <ol class="src">
+              {d.sources.map((s) => <li><a href={s.url} rel="noopener" target="_blank">{s.title}<span class="sr"> ({ui.externalNote})</span></a></li>)}
+            </ol>
+          </section>
+        )}
+
+        <aside class="author">
+          <Mark size={30} color="var(--color-orange)" />
+          <p>{b.author}</p>
+        </aside>
+
+        {others.length > 0 && (
+          <p class="langs">{b.otherLangs}: {others.map((o, i) => <>{i > 0 && ' · '}<a href={o.path} hreflang={o.lang} lang={o.lang}>{langName[o.lang]}</a></>)}</p>
+        )}
+      </div>
+    </div>
+
+    <aside class="cta on-ink" data-quiet-bar>
+      <div class="wrap cta-in">
+        <div>
+          <p class="cta-h">{b.ctaH}</p>
+          <p class="cta-t">{b.ctaText}</p>
+        </div>
+        <div class="acts">
+          <a class="btn btn-go" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+          <a class="btn" href={pathFor('check', lang)}>{b.ctaCheck}</a>
+        </div>
+      </div>
+    </aside>
+
+    {related.length > 0 && (
+      <section class="wrap rel" aria-labelledby="prel">
+        <h2 id="prel" class="h-md">{b.related}</h2>
+        <PostList lang={lang} posts={related} />
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .ph { padding-top: 28px; }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 0; list-style: none; margin: 0; padding: 0; font-size: 0.875rem; }
+  .crumbs li { display: inline-flex; align-items: center; color: var(--color-muted); }
+  .crumbs li + li::before { content: '/'; margin: 0 8px; color: var(--color-rule); }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 36px; color: var(--color-muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-orange); }
+  .h { margin-top: 18px; font-size: clamp(2.1rem, 1.4rem + 3vw, 3.9rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 20ch; }
+  .lede { margin-top: 18px; font-size: clamp(1.125rem, 1.03rem + 0.4vw, 1.375rem); line-height: 1.45; color: var(--color-muted); max-width: 52ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--color-rule); font-size: 0.875rem; color: var(--color-muted); max-width: 900px; }
+  .by { display: inline-flex; align-items: center; gap: 6px; }
+  .by b { color: var(--color-ink); font-weight: 600; }
+  .sch { color: var(--color-orange-ink); font-weight: 600; }
+
+  .body { display: grid; gap: 32px; margin-top: 40px; }
+  .main, .toc { min-width: 0; }
+  .toc { padding: 16px 18px; border-radius: 4px; background: var(--color-paper-2); }
+  .toc-h { font-size: 0.8125rem; font-weight: 600; }
+  .toc ol { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.9375rem; }
+  .toc a { color: var(--color-ink); text-decoration-color: var(--color-rule); }
+  .toc li::marker { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .prose :global(h2) { scroll-margin-top: 24px; }
+  .prose :global(table) { width: 100%; font-size: 0.9375rem; margin: 1.6em 0; }
+  .prose :global(th), .prose :global(td) { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--color-rule); vertical-align: top; }
+  .prose :global(th) { font-weight: 600; border-bottom-color: var(--color-ink); }
+  .prose :global(.table-wrap) { overflow-x: auto; }
+
+  .block { margin-top: 56px; }
+  .bh { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); margin-bottom: 18px; }
+  .src { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; font-size: 0.9375rem; }
+  .src a { color: var(--color-teal-ink); }
+  .author { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--color-ink); max-width: var(--measure); }
+  .author p { font-size: 0.9875rem; color: var(--color-muted); }
+  .langs { margin-top: 20px; font-size: 0.9375rem; color: var(--color-muted); }
+  .langs a { color: var(--color-teal-ink); }
+
+  .cta { margin-top: var(--section); background: var(--color-ink); color: var(--color-paper); padding: 56px 0; }
+  .cta-in { display: grid; gap: 24px; }
+  .cta-h { font-weight: 620; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); line-height: 1.05; letter-spacing: -0.035em; max-width: 20ch; }
+  .cta-t { margin-top: 12px; color: var(--color-muted-ink); max-width: 46ch; font-size: 1.0625rem; }
+  .acts { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; max-width: 460px; }
+  .rel { padding-top: 72px; }
+  .rel h2 { margin-bottom: 24px; }
+
+  @media (min-width: 1024px) {
+    .ph { padding-top: 40px; }
+    .body { grid-template-columns: 240px minmax(0, 1fr); gap: 72px; align-items: start; }
+    .toc { position: sticky; top: 24px; background: none; padding: 0; border-top: 1px solid var(--color-ink); border-radius: 0; padding-top: 14px; }
+    .main { grid-column: 2; }
+    .cta-in { grid-template-columns: 1.3fr 1fr; align-items: end; }
+    .acts { display: flex; justify-content: flex-end; max-width: none; }
+  }
+</style>

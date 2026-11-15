@@ -1,0 +1,312 @@
+---
+// Hero + the climb. One section: the hero copy and the steps scroll on the left (below on phones),
+// the search result card stays in view (sticky) and re-orders as each step becomes active.
+// State lives in data-state on the section; every row carries its slot per state as CSS vars,
+// so the motion is CSS transitions and the script only flips the state. Without JS: final state.
+// Each step carries a small drawing of the work it names (all labelled illustration via the card).
+import Icon from '../Icon.astro';
+import Mark from '../Mark.astro';
+import { story, climbRanks, climbCounts } from '../../data/story';
+import { waLink, telLink, site, type Lang } from '../../data/site';
+import { pathFor } from '../../data/routes';
+import { t } from '../../data/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = story[lang];
+const c = s.climb;
+const v = c.vis;
+const ui = t(lang);
+const q0 = c.queries[0];
+const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+// Slot (0-based) of every row in every state. Row 6 is "you".
+const ROWS = 7;
+const slots = climbRanks.map((rank) => {
+  const you = rank - 1;
+  const others = Array.from({ length: ROWS }, (_, i) => i).filter((i) => i !== you);
+  return [...others, you];
+});
+const rows = [...letters.map((l) => `${q0.name} ${l}`), c.you].map((name, i) => ({ name, you: i === ROWS - 1, slots: slots.map((st) => st[i]) }));
+const last = climbRanks.length - 1;
+const nf = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'de-DE');
+
+// A fixed, decorative QR-like pattern for the review card drawing (21 x 21 modules).
+const qr: string[] = [];
+const finder = (x: number, y: number) => {
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+    const edge = i === 0 || j === 0 || i === 6 || j === 6, core = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+    if (edge || core) qr.push(`M${x + i} ${y + j}h1v1h-1z`);
+  }
+};
+finder(0, 0); finder(14, 0); finder(0, 14);
+let seed = 7;
+for (let x = 0; x < 21; x++) for (let y = 0; y < 21; y++) {
+  if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) continue;
+  seed = (seed * 9301 + 49297) % 233280;
+  if (seed / 233280 > 0.52) qr.push(`M${x} ${y}h1v1h-1z`);
+}
+---
+<section class="climb" data-climb data-state={last} data-quiet-bar aria-labelledby="hero-h">
+  <div class="hero wrap-l">
+    <h1 id="hero-h" class="h1">
+      <span class="l">{s.hero.a}</span>
+      <span class="l">{s.hero.b}</span>
+      <span class="sub">{s.hero.sub}</span>
+    </h1>
+    <p class="lede">{s.hero.lede}</p>
+    <div class="acts">
+      <a class="btn btn-go" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+      <a class="btn" href={pathFor('check', lang)}>{s.hero.check}</a>
+    </div>
+    <p class="tel">{s.hero.or} <a href={telLink}>{site.phoneDisplay}</a></p>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <div class="card">
+      <div class="q">
+        <Icon name="search" size={18} />
+        <span class="qt" data-q>{q0.q}</span><i class="caret"></i>
+        <span class="illus">{c.illus}</span>
+      </div>
+      <div class="list">
+        <ol class="slots">{rows.map((_, i) => <li class="num">{i + 1}</li>)}</ol>
+        <div class="names" data-names data-queries={JSON.stringify(c.queries)}>
+          {rows.map((r, i) => (
+            <div
+              class:list={['row', { you: r.you }]}
+              data-you={r.you ? '' : undefined}
+              style={r.slots.map((val, k) => `--s${k}:${val}`).join(';')}
+            >
+              <span class="nm">{r.you && <Mark size={15} color="var(--color-orange)" />}<span data-nm={r.you ? undefined : letters[i]}>{r.name}</span></span>
+              <span class="meta"><span data-meta>{q0.meta}</span> · <b>{c.open}</b></span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="foot">
+        <span class="fl">{c.counter}</span>
+        <span class="count num" data-count data-counts={climbCounts.join(',')}>{nf.format(climbCounts[last])}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps wrap-l">
+    <h2 class="h2">{c.h2}</h2>
+    <ol class="list-steps">
+      <li class="step" data-step="0">
+        <p class="rk num" aria-hidden="true">#{climbRanks[0]}</p>
+        <div class="body">
+          <h3>{c.start.title}</h3>
+          <p>{c.start.text}</p>
+          <div class="vis v-fold" aria-hidden="true">
+            <div class="screen">
+              <span class="cap">{v.fold}</span>
+              {[1, 2, 3].map((n) => <div class="vr"><b class="num">{n}</b><span>{q0.name} {letters[n - 1]}</span></div>)}
+            </div>
+            <div class="below">
+              <span class="cap">{v.below}</span>
+              {[4, 5, 6].map((n) => <div class="vr dim"><b class="num">{n}</b><span>{q0.name} {letters[n - 1]}</span></div>)}
+              <div class="vr me"><b class="num">7</b><span>{c.you}</span></div>
+            </div>
+          </div>
+        </div>
+      </li>
+      {c.steps.map((st, i) => (
+        <li class="step" data-step={i + 1}>
+          <p class="rk num" aria-hidden="true">#{climbRanks[i + 1]}</p>
+          <div class="body">
+            <h3>{st.title}</h3>
+            <p>{st.text}</p>
+            {i === 0 && (
+              <ul class="vis v-checks" aria-hidden="true">
+                {v.checks.map((ch) => <li><span class="tick"><Icon name="check" size={14} /></span>{ch}</li>)}
+              </ul>
+            )}
+            {i === 1 && (
+              <div class="vis v-page" aria-hidden="true">
+                <p class="url">{v.page.url}</p>
+                <p class="ph">{v.page.h}</p>
+                {v.page.rows.map((r) => <p class="pr"><span>{r}</span><i></i></p>)}
+                <p class="pcta"><Icon name="chat" size={14} />{v.page.cta}</p>
+              </div>
+            )}
+            {i === 2 && (
+              <div class="vis v-qr" aria-hidden="true">
+                <svg viewBox="-1 -1 23 23" class="qr"><path d={qr.join('')} fill="currentColor" /></svg>
+                <div>
+                  <p class="qh"><Mark size={14} color="var(--color-orange)" />{v.qr}</p>
+                  <p class="qs">★★★★★</p>
+                  <p class="qn">{v.qrNote}</p>
+                </div>
+              </div>
+            )}
+            {i === 3 && (
+              <ul class="vis v-same" aria-hidden="true">
+                {v.places.map((p) => <li><span class="pl">{p}</span><span class="pv">{v.same}</span><span class="tick"><Icon name="check" size={14} /></span></li>)}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="note">{c.note}</p>
+  </div>
+</section>
+<script is:inline>document.querySelector('[data-climb]').dataset.state = '0';</script>
+
+<script>
+  import { initClimb } from '../../scripts/climb';
+  initClimb();
+</script>
+
+<style>
+  .climb {
+    --row: 50px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hero' 'stage' 'steps';
+    padding-bottom: 24px;
+  }
+  .wrap-l { padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
+
+  /* ---------- hero ---------- */
+  .hero { grid-area: hero; padding-top: clamp(20px, 5vw, 72px); padding-bottom: 28px; }
+  .h1 { font-size: clamp(2.5rem, 1.45rem + 4.6vw, 5.25rem); line-height: 0.98; letter-spacing: -0.042em; font-weight: 620; }
+  .h1 .l { display: block; }
+  .h1 .l + .l { color: var(--color-orange-ink); }
+  .h1 .sub { display: block; margin-top: 18px; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.2rem); font-weight: 550; letter-spacing: -0.01em; line-height: 1.3; color: var(--color-ink); }
+  .lede { margin-top: 14px; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3rem); line-height: 1.45; color: var(--color-muted); max-width: 40ch; }
+  .acts { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; margin-top: 24px; max-width: 460px; }
+  .tel { margin-top: 12px; font-size: 0.9375rem; color: var(--color-muted); }
+  .tel a { color: var(--color-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---------- stage + card ---------- */
+  .stage {
+    grid-area: stage; position: sticky; top: 0; z-index: 2;
+    padding: 10px max(var(--gutter), env(safe-area-inset-right)) 12px max(var(--gutter), env(safe-area-inset-left));
+    background: var(--color-paper);
+  }
+  .card {
+    position: relative; width: 100%; max-width: 520px; margin-inline: auto;
+    background: var(--color-paper-hi); border: 1px solid var(--color-rule); border-radius: 4px;
+    box-shadow: 0 1px 0 rgba(10, 46, 64, 0.04), 0 18px 40px -22px rgba(10, 46, 64, 0.35);
+    overflow: hidden;
+  }
+  .q { display: flex; align-items: center; gap: 10px; height: 46px; margin: 10px; padding: 0 14px; border-radius: 999px; background: var(--color-paper); color: var(--color-ink); font-weight: 500; font-size: 0.9375rem; white-space: nowrap; overflow: hidden; }
+  .q :global(svg) { color: var(--color-teal-ink); flex: none; }
+  .qt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .caret { width: 1.5px; height: 1.1em; margin-left: -8px; background: var(--color-teal); flex: none; opacity: 0; }
+  :global(.climb.typing) .caret { opacity: 1; }
+  .illus { margin-left: auto; padding-left: 8px; font-size: 0.75rem; font-weight: 500; color: var(--color-muted); }
+  .list { position: relative; display: grid; grid-template-columns: 34px 1fr; padding: 0 10px 0 0; }
+  .slots { list-style: none; margin: 0; padding: 0; }
+  .slots li { height: var(--row); display: grid; place-items: center; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+  .slots li:first-child { color: var(--color-ink); }
+  .names { position: relative; height: calc(var(--row) * 7); transition: opacity 260ms; }
+  :global(.climb.swap) .names .row:not(.you) .nm, :global(.climb.swap) .names .meta { opacity: 0; }
+  .row {
+    --slot: var(--s0);
+    position: absolute; left: 0; right: 0; top: 0; height: calc(var(--row) - 6px); margin-top: 3px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 12px;
+    border-radius: 4px; border: 1px solid transparent;
+    transform: translateY(calc(var(--slot) * var(--row)));
+    transition: transform 900ms cubic-bezier(0.2, 0.9, 0.25, 1), background-color 500ms, border-color 500ms;
+  }
+  .climb[data-state='1'] .row { --slot: var(--s1); }
+  .climb[data-state='2'] .row { --slot: var(--s2); }
+  .climb[data-state='3'] .row { --slot: var(--s3); }
+  .climb[data-state='4'] .row { --slot: var(--s4); }
+  .nm, .meta { transition: opacity 240ms; }
+  .nm { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.9875rem; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; }
+  .meta { font-size: 0.75rem; line-height: 1.2; color: var(--color-muted); white-space: nowrap; }
+  .meta b { font-weight: 500; color: var(--color-teal-ink); }
+  .row.you { background: var(--color-apricot); border-color: var(--color-orange); z-index: 1; }
+  .row.you .nm { color: var(--color-ink); }
+  :global(.row.landed) { animation: land 420ms var(--ease-out-expo); }
+  @keyframes land { 40% { box-shadow: 0 0 0 3px rgba(240, 112, 34, 0.35); } }
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 14px 14px; border-top: 1px solid var(--color-rule); }
+  .fl { font-size: 0.8125rem; line-height: 1.3; color: var(--color-muted); max-width: 18ch; }
+  .count { font-size: 2.8rem; line-height: 0.9; font-weight: 650; letter-spacing: -0.045em; color: var(--color-orange-ink); }
+  :global(.climb-dot) { position: absolute; left: 0; top: 0; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--color-ink); pointer-events: none; z-index: 3; }
+  :global(.climb-dot.mine) { background: var(--color-orange); }
+
+  /* ---------- steps ---------- */
+  .steps { grid-area: steps; position: relative; z-index: 1; }
+  .h2 { margin-top: 40px; font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem); max-width: 16ch; }
+  .list-steps { list-style: none; margin: 0; padding: 0; }
+  .step { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 8px; padding: 28px 0 0; min-height: 46svh; }
+  .rk { margin: 0; font-weight: 650; font-size: 2.6rem; line-height: 0.9; letter-spacing: -0.06em; color: #6e8894; transition: color 400ms; }
+  .step h3 { font-size: clamp(1.4rem, 1.2rem + 0.9vw, 2rem); letter-spacing: -0.025em; transition: color 400ms; }
+  .body > p { margin-top: 10px; max-width: 42ch; font-size: 1.0625rem; color: var(--color-muted); }
+  .step.on .rk { color: var(--color-orange-ink); }
+  :global(.climb:not(.armed)) .rk { color: var(--color-orange-ink); }
+  .step.on h3 { color: var(--color-ink); }
+  :global(.climb.armed) .step:not(.on) h3 { color: var(--color-muted); }
+  .note { margin: 24px 0 8px; padding-top: 14px; border-top: 1px solid var(--color-rule); max-width: 60ch; font-size: 0.875rem; line-height: 1.5; color: var(--color-muted); }
+
+  /* ---------- step drawings ---------- */
+  .vis { margin: 18px 0 0; max-width: 340px; font-size: 0.8125rem; transition: opacity 400ms; }
+  .cap { display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 500; color: var(--color-muted); }
+  .v-fold .screen { padding: 10px; border: 1.5px solid var(--color-ink); border-radius: 4px; background: var(--color-paper-hi); }
+  .v-fold .below { padding: 10px 10px 0; border-top: 1.5px dashed var(--color-rule); margin-top: 8px; }
+  .vr { display: grid; grid-template-columns: 18px 1fr; align-items: center; gap: 8px; height: 22px; }
+  .vr + .vr { margin-top: 4px; }
+  .vr b { font-weight: 600; color: var(--color-ink); }
+  .vr span { font-weight: 550; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vr.dim b, .vr.dim span { color: var(--color-muted); font-weight: 500; }
+  .vr.me span { font-weight: 600; color: var(--color-orange-ink); }
+  .vr.me b { color: var(--color-orange-ink); }
+  .v-checks { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .v-checks li, .v-same li { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--color-ink); }
+  .tick { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--color-orange); color: var(--color-ink-deep); }
+  .v-page { padding: 12px 14px; border: 1px solid var(--color-rule); border-radius: 4px; background: var(--color-paper-hi); }
+  .v-page .url { font-size: 0.75rem; color: var(--color-muted); }
+  .v-page .ph { margin-top: 4px; font-weight: 600; font-size: 0.9875rem; color: var(--color-teal-ink); }
+  .v-page .pr { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--color-ink); }
+  .v-page .pr span { flex: none; width: 9.5em; }
+  .v-page .pr i { flex: 1; height: 1px; background: var(--color-rule); }
+  .v-page .pcta { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 10px; border-radius: 4px; background: var(--color-orange); color: var(--color-ink-deep); font-weight: 600; }
+  .v-qr { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--color-rule); border-radius: 4px; background: var(--color-paper-hi); }
+  .qr { width: 92px; height: 92px; color: var(--color-ink); }
+  .qh { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--color-ink); line-height: 1.25; }
+  .qs { margin-top: 4px; color: var(--color-orange-ink); letter-spacing: 0.1em; }
+  .qn { margin-top: 4px; color: var(--color-muted); line-height: 1.35; }
+  .v-same { list-style: none; padding: 0; display: grid; gap: 6px; }
+  .v-same li { min-width: 0; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--color-rule); border-radius: 4px; background: var(--color-paper-hi); }
+  .v-same .pl { width: 6.5em; flex: none; font-weight: 600; }
+  .v-same .pv { flex: 1; min-width: 0; color: var(--color-muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  @media (max-height: 720px) and (max-width: 1023px) { .climb { --row: 43px; } .q { height: 40px; margin: 8px; } .count { font-size: 2.1rem; } .foot { padding: 8px 12px 10px; } }
+  /* phones: the band under the sticky card is short, so each step shows its heading and text only */
+  @media (max-width: 1023px) {
+    .vis { display: none; }
+    .step { min-height: 38svh; }
+  }
+
+  /* ---------- desktop: copy left, card right and sticky ---------- */
+  @media (min-width: 1024px) {
+    .climb {
+      --row: 60px;
+      max-width: 1360px; margin-inline: auto;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      grid-template-areas: 'hero stage' 'steps stage';
+      column-gap: clamp(32px, 4vw, 72px);
+      padding-bottom: 64px;
+    }
+    .hero { padding-top: clamp(48px, 7vh, 96px); padding-bottom: 0; }
+    .wrap-l { padding-right: 0; }
+    .stage { align-self: start; top: max(24px, calc(50vh - 330px)); padding: clamp(48px, 7vh, 96px) max(var(--gutter), env(safe-area-inset-right)) 0 0; background: transparent; }
+    .card { max-width: 540px; margin-inline: 0 0; }
+    .q { height: 50px; margin: 12px; font-size: 1rem; }
+    .list { grid-template-columns: 44px 1fr; padding-right: 12px; }
+    .nm { font-size: 1.0625rem; }
+    .meta { font-size: 0.8125rem; }
+    .count { font-size: 3.75rem; }
+    .acts { display: flex; max-width: none; }
+    .h2 { margin-top: 16vh; }
+    .step { grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; min-height: 64vh; padding-top: 48px; }
+    .rk { font-size: 6rem; }
+    .body > p { font-size: 1.1875rem; }
+    .vis { margin-top: 24px; max-width: 400px; font-size: 0.875rem; }
+  }
+</style>

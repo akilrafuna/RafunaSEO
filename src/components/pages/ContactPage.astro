@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../PageHead.astro';
+import Icon from '../Icon.astro';
+import { meta } from '../../data/copy';
+import { contact } from '../../data/pages-content';
+import { pathFor, pageById } from '../../data/routes';
+import { site, areaServed, waLink, telLink, mailLink, type Lang } from '../../data/site';
+import { t } from '../../data/ui';
+import { siteNodes, webPageNode, breadcrumbNode, absolute, ids } from '../../lib/seo';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = meta.contact[lang];
+const c = contact[lang];
+const ui = t(lang);
+const path = pathFor('contact', lang);
+const url = absolute(path);
+const og = `/og/contact-${lang}.png`;
+const updated = pageById('contact').updated;
+const crumbs = [{ name: ui.home, path: pathFor('home', lang) }, { name: ui.nav.contact, path }];
+const nodes = [...siteNodes(lang), webPageNode({ pageId: 'contact', type: 'contact', lang, title: m.title, description: m.description, updated, ogImage: og, crumbs: true, mainEntity: ids.business }), breadcrumbNode(url, crumbs)];
+const channels = [
+  { href: waLink(lang), icon: 'chat' as const, name: 'WhatsApp', value: site.phoneDisplay, text: c.whatsappText, primary: true },
+  { href: telLink, icon: 'phone' as const, name: ui.call, value: site.phoneDisplay, text: c.callText },
+  { href: mailLink, icon: 'mail' as const, name: 'Email', value: site.email, text: c.emailText },
+  { href: site.instagram, icon: 'camera' as const, name: 'Instagram', value: site.instagramHandle, text: c.instagramText },
+];
+---
+<Base lang={lang} pageId="contact" title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes}>
+  <PageHead lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
+  <div class="wrap" data-quiet-bar>
+    <section class="blk" aria-labelledby="ch-h">
+      <h2 id="ch-h">{c.channelsH2}</h2>
+      <ul class="channels">
+        {channels.map((ch) => (
+          <li class={ch.primary ? 'primary' : undefined}>
+            <a href={ch.href} rel={ch.icon === 'camera' ? 'me' : undefined}>
+              <Icon name={ch.icon} size={22} />
+              <span class="n">{ch.name}</span>
+              <span class="v num">{ch.value}</span>
+              <span class="t">{ch.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    {site.openingHours && (
+      <section class="blk"><h2>{c.hours}</h2>
+        <ul>{site.openingHours.map((h) => <li>{h.days.join(', ')}: {h.opens}–{h.closes}</li>)}</ul>
+      </section>
+    )}
+    <section class="blk" aria-labelledby="ar-h">
+      <h2 id="ar-h">{ui.serviceArea}</h2>
+      <p>{areaServed.cities.join(' · ')}</p>
+      <p class="muted">{areaServed.country[lang]} · {areaServed.diaspora.map((d) => d[lang]).join(' · ')}</p>
+      <p class="muted">{ui.noOffice}</p>
+    </section>
+    <section class="blk" aria-labelledby="bf-h">
+      <h2 id="bf-h">{c.beforeH2}</h2>
+      <ul class="before">{c.before.map((b) => <li>{b}</li>)}</ul>
+      <a class="rule-link" href={pathFor('check', lang)}><span>{ui.check}</span><Icon name="arrow" /></a>
+    </section>
+  </div>
+</Base>
+<style>
+  .blk { margin-top: 48px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; max-width: 760px; }
+  .blk h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); margin-bottom: 16px; }
+  .channels { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .channels a {
+    display: grid; grid-template-columns: 28px 1fr; grid-template-areas: 'i n' 'i v' 'i t'; column-gap: 12px; row-gap: 2px;
+    padding: 14px; border: 1.5px solid var(--color-ink); text-decoration: none; color: var(--color-ink); background: var(--color-film-hi);
+  }
+  .channels a :global(svg) { grid-area: i; margin-top: 2px; }
+  .channels .primary a { background: var(--color-ink); color: var(--color-film); }
+  .n { grid-area: n; font-weight: 500; font-size: 0.8125rem; line-height: 1.3; letter-spacing: 0.01em; }
+  .v { grid-area: v; font: 640 1.375rem/1.2 var(--font-display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .t { grid-area: t; font-size: 0.9375rem; opacity: 0.85; }
+  .muted { color: var(--color-ink-2); margin-top: 6px; }
+  .before { padding-left: 1.2em; margin: 0 0 16px; }
+  .before li { padding: 4px 0; }
+  @media (min-width: 768px) { .channels { grid-template-columns: 1fr 1fr; } }
+</style>

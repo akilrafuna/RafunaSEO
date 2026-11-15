@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../PageHead.astro';
+import { meta } from '../../data/copy';
+import { privacy } from '../../data/pages-content';
+import { pathFor, pageById } from '../../data/routes';
+import { t } from '../../data/ui';
+import { siteNodes, webPageNode, breadcrumbNode, absolute } from '../../lib/seo';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = meta.privacy[lang];
+const ui = t(lang);
+const path = pathFor('privacy', lang);
+const url = absolute(path);
+const og = `/og/home-${lang}.png`;
+const updated = pageById('privacy').updated;
+const crumbs = [{ name: ui.home, path: pathFor('home', lang) }, { name: ui.privacy, path }];
+const nodes = [...siteNodes(lang), webPageNode({ pageId: 'privacy', type: 'privacy', lang, title: m.title, description: m.description, updated, ogImage: og, crumbs: true }), breadcrumbNode(url, crumbs)];
+---
+<Base lang={lang} pageId="privacy" title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes}>
+  <PageHead lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
+  <div class="wrap">
+    {privacy[lang].map(([h, p]) => (
+      <section class="blk"><h2>{h}</h2><p>{p}</p></section>
+    ))}
+  </div>
+</Base>
+<style>
+  .blk { margin-top: 40px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; max-width: 720px; }
+  .blk h2 { font-size: 1.375rem; margin-bottom: 10px; }
+  .blk p { max-width: 62ch; }
+</style>

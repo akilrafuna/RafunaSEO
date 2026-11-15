@@ -1,0 +1,127 @@
+---
+// Three places customers search: drawn as small, honest interface fragments (labelled illustration),
+// one generous row each, separated by rules. No icon tiles.
+import Icon from '../Icon.astro';
+import Mark from '../Mark.astro';
+import { story } from '../../data/story';
+import { pathFor } from '../../data/routes';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = story[lang].channels;
+const u = c.ui;
+const illus = story[lang].climb.illus;
+---
+<section class="channels wrap" aria-labelledby="ch-h">
+  <div class="head">
+    <h2 id="ch-h" class="h-lg">{c.h2}</h2>
+    <p class="lede">{c.intro}</p>
+  </div>
+  <ol class="rows">
+    {c.items.map((it) => (
+      <li class="item">
+        <div class="txt">
+          <h3 class="h-md">{it.title}</h3>
+          <p>{it.text}</p>
+          <a class="rule-link" href={pathFor(`service:${it.service}`, lang)}>{c.more}<span class="sr">: {it.title}</span><Icon name="arrow" /></a>
+        </div>
+        <figure class="ui" aria-hidden="true">
+          {it.id === 'maps' && (
+            <div class="maps">
+              <svg class="map" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
+                <rect width="400" height="190" fill="#dfe8e4" />
+                <path d="M-10 132 C 80 120, 120 60, 210 70 S 330 40, 420 58" fill="none" stroke="#f7f9f7" stroke-width="14" />
+                <path d="M120 -10 C 130 60, 170 120, 160 200" fill="none" stroke="#f7f9f7" stroke-width="10" />
+                <path d="M260 -10 C 250 70, 300 130, 330 200" fill="none" stroke="#f7f9f7" stroke-width="8" />
+                <path d="M-10 40 L 420 24" fill="none" stroke="#f7f9f7" stroke-width="6" />
+                <circle cx="70" cy="70" r="7" fill="#7e959f" /><circle cx="300" cy="150" r="7" fill="#7e959f" /><circle cx="345" cy="78" r="7" fill="#7e959f" />
+              </svg>
+              <span class="pin"><Mark size={40} color="var(--color-orange)" /></span>
+              <div class="prof">
+                <p class="pn">{u.name}</p>
+                <p class="ps"><b>{u.status.split(' · ')[0]}</b> · {u.status.split(' · ')[1]}</p>
+                <div class="pb"><span><Icon name="phone" size={16} />{u.call}</span><span><Icon name="pin" size={16} />{u.route}</span><span><Icon name="external" size={16} />{u.web}</span></div>
+              </div>
+            </div>
+          )}
+          {it.id === 'search' && (
+            <div class="serp">
+              <p class="sq"><Icon name="search" size={16} />{story[lang].climb.query}</p>
+              <div class="res">
+                <p class="url"><span class="fav"><Mark size={12} color="var(--color-orange)" /></span>{u.url}</p>
+                <p class="ttl">{u.title}</p>
+                <p class="dsc">{u.desc}</p>
+              </div>
+              <div class="res other">
+                <p class="url"><span class="fav"></span>{u.url2}</p>
+                <p class="ttl">{u.title2}</p>
+                <p class="dsc">{u.desc2}</p>
+              </div>
+            </div>
+          )}
+          {it.id === 'ai' && (
+            <div class="chat">
+              <p class="bq">{u.q}</p>
+              <div class="ba">
+                <p>{u.a1}<b>{u.name}</b>{u.a2}</p>
+                <span class="src"><Mark size={11} color="var(--color-orange)" />{u.src}</span>
+              </div>
+            </div>
+          )}
+          <figcaption>{illus}</figcaption>
+        </figure>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .channels { padding-top: var(--section); }
+  .head { display: grid; gap: 16px; max-width: 900px; }
+  .rows { list-style: none; margin: 48px 0 0; padding: 0; }
+  .item { display: grid; gap: 24px; padding: 32px 0 40px; border-top: 1px solid var(--color-ink); }
+  .item:last-child { border-bottom: 1px solid var(--color-ink); }
+  .txt p { margin-top: 12px; max-width: 44ch; color: var(--color-muted); font-size: 1.0625rem; }
+  .txt .rule-link { margin-top: 10px; }
+  .ui { position: relative; margin: 0; border-radius: 4px; background: var(--color-paper-hi); border: 1px solid var(--color-rule); overflow: hidden; min-height: 230px; }
+  figcaption { position: absolute; right: 10px; bottom: 8px; font-size: 0.6875rem; color: var(--color-muted); }
+
+  /* maps */
+  .maps { position: relative; }
+  .map { width: 100%; height: 150px; display: block; }
+  .pin { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); }
+  .prof { padding: 14px 16px 30px; }
+  .pn { font-weight: 650; font-size: 1.125rem; letter-spacing: -0.015em; }
+  .ps { margin-top: 2px; font-size: 0.875rem; color: var(--color-muted); }
+  .ps b { color: var(--color-teal-ink); font-weight: 550; }
+  .pb { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .pb span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 4px; border: 1px solid var(--color-rule); font-size: 0.8125rem; font-weight: 550; color: var(--color-teal-ink); }
+  .pb span:first-child { background: var(--color-teal-ink); border-color: var(--color-teal-ink); color: var(--color-paper-hi); }
+
+  /* search */
+  .serp { padding: 14px 16px 30px; }
+  .sq { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--color-paper); font-size: 0.875rem; font-weight: 500; }
+  .sq :global(svg) { color: var(--color-teal-ink); }
+  .res { margin-top: 16px; }
+  .url { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--color-muted); }
+  .fav { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--color-paper); }
+  .ttl { margin-top: 6px; font-size: 1.125rem; line-height: 1.25; font-weight: 550; color: var(--color-teal-ink); letter-spacing: -0.01em; }
+  .dsc { margin-top: 4px; font-size: 0.875rem; line-height: 1.45; color: var(--color-muted); }
+  .res.other { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--color-paper-2); }
+  .res.other .ttl { color: var(--color-muted); font-size: 1rem; }
+  .res.other .fav { background: var(--color-paper-2); }
+
+  /* ai */
+  .chat { display: grid; gap: 12px; padding: 18px 16px 34px; }
+  .bq { justify-self: end; max-width: 85%; padding: 10px 14px; border-radius: 12px 12px 4px 12px; background: var(--color-ink); color: var(--color-paper); font-size: 0.9375rem; line-height: 1.4; }
+  .ba { max-width: 92%; padding: 12px 14px; border-radius: 12px 12px 12px 4px; background: var(--color-paper); font-size: 0.9375rem; line-height: 1.45; }
+  .ba b { font-weight: 600; background: var(--color-apricot); padding: 0 3px; border-radius: 3px; }
+  .src { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--color-orange); font-size: 0.8125rem; font-weight: 550; color: var(--color-orange-ink); }
+
+  @media (min-width: 900px) {
+    .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 48px; max-width: none; }
+    .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; padding: 48px 0; }
+    .ui { min-height: 260px; }
+    .map { height: 170px; }
+  }
+</style>

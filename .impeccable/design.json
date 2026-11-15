@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-15T22:01:15.229Z",
+  "title": "Design System: Rafuna SEO",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Pale Paper",
+        "canonical": "#eef2ef",
+        "tonalRamp": [
+          "#090c0a",
+          "#232624",
+          "#404341",
+          "#5f6260",
+          "#808381",
+          "#a2a6a3",
+          "#c6cac7",
+          "#ecf0ed"
+        ],
+        "oklch": "oklch(95.7% 0.006 153.8)"
+      },
+      "paper-hi": {
+        "role": "neutral",
+        "displayName": "Raised Paper",
+        "canonical": "#f7f9f7",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#242524",
+          "#414241",
+          "#606260",
+          "#818381",
+          "#a4a5a4",
+          "#c8cac8",
+          "#edefed"
+        ],
+        "oklch": "oklch(98.0% 0.003 145.5)"
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Recessed Paper",
+        "canonical": "#e3e9e5",
+        "tonalRamp": [
+          "#080c0a",
+          "#222623",
+          "#3f4340",
+          "#5e635f",
+          "#7e8480",
+          "#a1a7a3",
+          "#c5cbc7",
+          "#eaf0ec"
+        ],
+        "oklch": "oklch(92.8% 0.008 157.1)"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule Grey",
+        "canonical": "#c3cfca",
+        "tonalRamp": [
+          "#050d0a",
+          "#1e2724",
+          "#3b4541",
+          "#596460",
+          "#7a8581",
+          "#9da8a3",
+          "#c0ccc7",
+          "#e5f2ed"
+        ],
+        "oklch": "oklch(84.4% 0.015 169.2)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Petrol Ink",
+        "canonical": "#0a2e40",
+        "tonalRamp": [
+          "#000d1d",
+          "#04293a",
+          "#24465a",
+          "#43667b",
+          "#64889d",
+          "#86abc1",
+          "#a9cfe6",
+          "#cef5ff"
+        ],
+        "oklch": "oklch(28.6% 0.052 234.8)"
+      },
+      "ink-deep": {
+        "role": "neutral",
+        "displayName": "Deep Petrol",
+        "canonical": "#061d29",
+        "tonalRamp": [
+          "#000d18",
+          "#112834",
+          "#2e4553",
+          "#4d6573",
+          "#6d8696",
+          "#8fa9b9",
+          "#b3cede",
+          "#d7f3ff"
+        ],
+        "oklch": "oklch(21.9% 0.037 234.4)"
+      },
+      "ink-raised": {
+        "role": "neutral",
+        "displayName": "Raised Petrol",
+        "canonical": "#0f3a50",
+        "tonalRamp": [
+          "#000d20",
+          "#00293e",
+          "#1d475d",
+          "#3e677f",
+          "#5e88a2",
+          "#80acc6",
+          "#a4d0eb",
+          "#c8f6ff"
+        ],
+        "oklch": "oklch(33.1% 0.060 235.4)"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#4a6573",
+        "tonalRamp": [
+          "#000d18",
+          "#0e2835",
+          "#2c4653",
+          "#4b6674",
+          "#6b8796",
+          "#8daab9",
+          "#b1cede",
+          "#d5f4ff"
+        ],
+        "oklch": "oklch(49.1% 0.039 231.1)"
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Mist Muted",
+        "canonical": "#a9bec7",
+        "tonalRamp": [
+          "#010d14",
+          "#17282f",
+          "#33454d",
+          "#52656d",
+          "#72868e",
+          "#94a9b2",
+          "#b8cdd6",
+          "#ddf3fc"
+        ],
+        "oklch": "oklch(78.8% 0.026 225.4)"
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Search Teal",
+        "canonical": "#1596bb",
+        "tonalRamp": [
+          "#000e1a",
+          "#002b40",
+          "#004b66",
+          "#006d91",
+          "#0290b5",
+          "#43b4da",
+          "#6cd9ff",
+          "#a8fdff"
+        ],
+        "oklch": "oklch(62.7% 0.114 224.2)"
+      },
+      "teal-ink": {
+        "role": "secondary",
+        "displayName": "Deep Teal Ink",
+        "canonical": "#0b6380",
+        "tonalRamp": [
+          "#000e1e",
+          "#002b3f",
+          "#004a66",
+          "#186a88",
+          "#418dab",
+          "#66b0d0",
+          "#8ad5f6",
+          "#affbff"
+        ],
+        "oklch": "oklch(46.7% 0.087 227.5)"
+      },
+      "teal-glow": {
+        "role": "secondary",
+        "displayName": "Glow Teal",
+        "canonical": "#3fb4d8",
+        "tonalRamp": [
+          "#000f1a",
+          "#002b3c",
+          "#004b65",
+          "#006e90",
+          "#0091b3",
+          "#40b4d9",
+          "#6adaff",
+          "#a7fdff"
+        ],
+        "oklch": "oklch(72.0% 0.114 222.5)"
+      },
+      "orange": {
+        "role": "primary",
+        "displayName": "Signal Orange",
+        "canonical": "#f07022",
+        "tonalRamp": [
+          "#220000",
+          "#510000",
+          "#850000",
+          "#ac3000",
+          "#d45600",
+          "#fc7b31",
+          "#ffb48e",
+          "#ffe6d5"
+        ],
+        "oklch": "oklch(68.8% 0.178 46.6)"
+      },
+      "orange-ink": {
+        "role": "primary",
+        "displayName": "Burnt Orange Ink",
+        "canonical": "#a64a0e",
+        "tonalRamp": [
+          "#210000",
+          "#500000",
+          "#781e00",
+          "#9d4200",
+          "#c36430",
+          "#ea8855",
+          "#ffb38a",
+          "#ffe6d4"
+        ],
+        "oklch": "oklch(52.0% 0.138 46.9)"
+      },
+      "orange-soft": {
+        "role": "primary",
+        "displayName": "Soft Orange",
+        "canonical": "#f58a4b",
+        "tonalRamp": [
+          "#220000",
+          "#4f0000",
+          "#7c1800",
+          "#a13e00",
+          "#c8611a",
+          "#ef8545",
+          "#ffb488",
+          "#ffe6d3"
+        ],
+        "oklch": "oklch(73.8% 0.151 49.2)"
+      },
+      "apricot": {
+        "role": "primary",
+        "displayName": "Apricot Highlighter",
+        "canonical": "#fce3d2",
+        "tonalRamp": [
+          "#160700",
+          "#322013",
+          "#513d2f",
+          "#715c4e",
+          "#947d6e",
+          "#b7a090",
+          "#dcc4b3",
+          "#ffe9d8"
+        ],
+        "oklch": "oklch(93.2% 0.036 56.5)"
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Error Red",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#210000",
+          "#500000",
+          "#830000",
+          "#b0221b",
+          "#d84c3f",
+          "#ff7161",
+          "#ffafa2",
+          "#ffe5df"
+        ],
+        "oklch": "oklch(50.1% 0.178 28.7)"
+      }
+    },
+    "deprecatedAliases": [
+      {
+        "name": "--color-film",
+        "mapsTo": "paper"
+      },
+      {
+        "name": "--color-film-hi",
+        "mapsTo": "paper-hi"
+      },
+      {
+        "name": "--color-film-lo",
+        "mapsTo": "paper-2"
+      },
+      {
+        "name": "--color-ink-2",
+        "mapsTo": "muted"
+      },
+      {
+        "name": "--color-hair",
+        "mapsTo": "rule"
+      },
+      {
+        "name": "--color-brass",
+        "mapsTo": "orange"
+      },
+      {
+        "name": "--color-brass-ink",
+        "mapsTo": "orange-ink"
+      }
+    ],
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Closing heading and section-opening heads on ink/orange fields."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section H2s."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Mid-level heads; H3/H4 tighten to -0.015em, 1.15."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Supporting sentence under heads, muted, max 46ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; reading column 1.7 line-height at 68ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions, footer heads, source notes; sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lifted-result-card",
+        "value": "0 1px 0 rgba(10, 46, 64, 0.04), 0 18px 40px -22px rgba(10, 46, 64, 0.35)",
+        "purpose": "The climb's search-result card only; the single lifted object."
+      },
+      {
+        "name": "landing-pulse",
+        "value": "0 0 0 3px rgba(240, 112, 34, 0.35)",
+        "purpose": "Transient ring at 40% of a 420ms keyframe when the 'you' row lands on a rank."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Arrow nudges, menu entrance, FAQ toggle, row landing pulse."
+      },
+      {
+        "name": "ease-out-quart",
+        "value": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "purpose": "Button state transitions (200ms)."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Symmetric transitions."
+      },
+      {
+        "name": "climb-reorder",
+        "value": "transform 900ms cubic-bezier(0.2, 0.9, 0.25, 1)",
+        "purpose": "Result rows moving between rank slots per scroll state."
+      },
+      {
+        "name": "customer-dots",
+        "value": "950ms cubic-bezier(0.35, 0.6, 0.25, 1)",
+        "purpose": "Per-state burst of customer dots flying into the top rows."
+      },
+      {
+        "name": "close-marquee",
+        "value": "80s linear infinite",
+        "purpose": "City-name marquee in the orange close; stops under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "All transitions and animations collapse; climb and expand scripts do not arm. Lenis only for (pointer: fine) and (min-width: 1024px)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "cards-2up",
+        "value": "700px"
+      },
+      {
+        "name": "gutter-tablet",
+        "value": "768px"
+      },
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "cards-wide",
+        "value": "1180px"
+      },
+      {
+        "name": "gutter-desktop",
+        "value": "1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Go Button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "Primary action (WhatsApp): orange fill, deep-petrol text.",
+      "html": "<a class=\"ds-btn-go\" href=\"#\">Na shkruani në WhatsApp</a>",
+      "css": ".ds-btn-go{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:52px;padding:0 1.25rem;border-radius:4px;font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:600;font-size:1rem;letter-spacing:-.005em;line-height:1;border:1.5px solid var(--color-orange,#f07022);background:var(--color-orange,#f07022);color:var(--color-ink-deep,#061d29);text-decoration:none;cursor:pointer;transition:background-color 200ms cubic-bezier(.25,1,.5,1),border-color 200ms cubic-bezier(.25,1,.5,1),transform 200ms cubic-bezier(.25,1,.5,1)}.ds-btn-go:hover{background:#f27d34;border-color:#f27d34}.ds-btn-go:active{transform:translateY(1px)}.ds-btn-go:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default secondary action: ink outline on paper.",
+      "html": "<a class=\"ds-btn-o\" href=\"#\">Kontroll falas</a>",
+      "css": ".ds-btn-o{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 1.25rem;border-radius:4px;font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:600;font-size:1rem;line-height:1;border:1.5px solid var(--color-ink,#0a2e40);color:var(--color-ink,#0a2e40);background:transparent;text-decoration:none;transition:background-color 200ms cubic-bezier(.25,1,.5,1),transform 200ms cubic-bezier(.25,1,.5,1)}.ds-btn-o:hover{background:var(--color-paper-hi,#f7f9f7)}.ds-btn-o:active{transform:translateY(1px)}.ds-btn-o:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Solid ink action, used beside the go button on orange and in plan cards.",
+      "html": "<a class=\"ds-btn-ink\" href=\"#\">Telefononi</a>",
+      "css": ".ds-btn-ink{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 1.25rem;border-radius:4px;font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:600;font-size:1rem;line-height:1;border:1.5px solid var(--color-ink,#0a2e40);background:var(--color-ink,#0a2e40);color:var(--color-paper,#eef2ef);text-decoration:none;transition:background-color 200ms cubic-bezier(.25,1,.5,1)}.ds-btn-ink:hover{background:var(--color-ink-raised,#0f3a50)}.ds-btn-ink:active{transform:translateY(1px)}.ds-btn-ink:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
+    },
+    {
+      "name": "Rule Link",
+      "kind": "custom",
+      "description": "Quiet text action with an orange underline and an arrow that slides on hover.",
+      "html": "<a class=\"ds-rule-link\" href=\"#\">Shiko çmimet <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-rule-link{display:inline-flex;align-items:center;gap:.6rem;min-height:48px;font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:600;font-size:1rem;color:var(--color-ink,#0a2e40);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.3em;text-decoration-color:var(--color-orange,#f07022)}.ds-rule-link svg{width:20px;height:20px;transition:transform 240ms cubic-bezier(.16,1,.3,1)}.ds-rule-link:hover svg{transform:translateX(4px)}.ds-rule-link:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
+    },
+    {
+      "name": "Search Bar",
+      "kind": "input",
+      "refersTo": "search-bar",
+      "description": "Pill query bar from the climb card; a depicted interface fragment, not a site search.",
+      "html": "<div class=\"ds-q\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4\"/></svg><span>dentist në Prishtinë</span></div>",
+      "css": ".ds-q{display:flex;align-items:center;gap:10px;height:46px;max-width:420px;padding:0 14px;border-radius:999px;background:var(--color-paper,#eef2ef);color:var(--color-ink,#0a2e40);font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:500;font-size:.9375rem}.ds-q svg{color:var(--color-teal-ink,#0b6380);flex:none}"
+    },
+    {
+      "name": "Topic Chip",
+      "kind": "chip",
+      "refersTo": "chip-topic",
+      "description": "Blog topic filter chip.",
+      "html": "<a class=\"ds-chip\" href=\"#\">Google Maps</a>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--color-rule,#c3cfca);background:var(--color-paper-hi,#f7f9f7);color:var(--color-ink,#0a2e40);font-family:var(--font-display,Archivo,Arial,sans-serif);font-size:.9375rem;font-weight:500;text-decoration:none;transition:border-color 200ms}.ds-chip:hover{border-color:var(--color-ink,#0a2e40)}.ds-chip:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
+    },
+    {
+      "name": "Service Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Owner-requested service card: raised paper, rule border, the whole card is the link.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-t\"><a href=\"#\">Google Business Profile</a></h3><p class=\"ds-card-d\">Profili në Maps, i plotë dhe i verifikuar.</p><p class=\"ds-card-p\">nga <b>150 €</b></p><span class=\"ds-card-go\">Më shumë</span></div>",
+      "css": ".ds-card{position:relative;display:flex;flex-direction:column;min-height:220px;max-width:280px;padding:22px 22px 20px;border:1px solid var(--color-rule,#c3cfca);border-radius:4px;background:var(--color-paper-hi,#f7f9f7);color:var(--color-ink,#0a2e40);font-family:var(--font-display,Archivo,Arial,sans-serif);transition:border-color 200ms}.ds-card:hover{border-color:var(--color-ink,#0a2e40)}.ds-card:has(a:focus-visible){outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}.ds-card-t{margin:0;font-size:1.375rem;font-weight:600;line-height:1.15;letter-spacing:-.025em}.ds-card-t a{color:inherit;text-decoration:none}.ds-card-t a::after{content:'';position:absolute;inset:0}.ds-card-t a:focus-visible{outline:none}.ds-card-d{margin:10px 0 0;font-size:.9875rem;line-height:1.45;color:var(--color-muted,#4a6573)}.ds-card-p{margin:auto 0 0;padding-top:18px;font-size:.875rem;color:var(--color-muted,#4a6573)}.ds-card-p b{font-weight:650;font-size:1.5rem;letter-spacing:-.035em;color:var(--color-ink,#0a2e40);font-variant-numeric:tabular-nums}.ds-card-go{margin-top:12px;padding-top:12px;border-top:1px solid var(--color-rule,#c3cfca);font-size:.9375rem;font-weight:600}"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "description": "Paper header nav; current page and language marked by an orange underline.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Shërbimet</a><a href=\"#\">Çmimet</a><a href=\"#\">Blogu</a><a href=\"#\">Kontakt</a></nav>",
+      "css": ".ds-nav{display:flex;gap:2px;background:var(--color-paper,#eef2ef);font-family:var(--font-display,Archivo,Arial,sans-serif)}.ds-nav a{display:grid;place-items:center;min-height:44px;padding:0 11px;font-weight:500;font-size:.9375rem;color:var(--color-ink,#0a2e40);text-decoration:none}.ds-nav a:hover{text-decoration:underline;text-decoration-color:var(--color-orange,#f07022);text-underline-offset:6px}.ds-nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;text-decoration-color:var(--color-orange,#f07022)}.ds-nav a:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
+    },
+    {
+      "name": "Climb Result Card",
+      "kind": "custom",
+      "refersTo": "result-row-you",
+      "description": "Signature: the one lifted card, rank gutter, apricot 'you' row with orange border, tabular clients counter.",
+      "html": "<div class=\"ds-climb\"><ol class=\"ds-rows\"><li><b>1</b><span>Klinika Dentare Arbëri<small>4.8 · 312 vlerësime</small></span></li><li class=\"you\"><b>2</b><span>Biznesi juaj<small>4.9 · 128 vlerësime</small></span></li><li><b>3</b><span>Dental Studio K<small>4.6 · 90 vlerësime</small></span></li></ol><div class=\"ds-foot\"><span>Klientë nga Google (ilustrim)</span><strong>+38</strong></div></div>",
+      "css": ".ds-climb{max-width:420px;background:var(--color-paper-hi,#f7f9f7);border:1px solid var(--color-rule,#c3cfca);border-radius:4px;box-shadow:0 1px 0 rgba(10,46,64,.04),0 18px 40px -22px rgba(10,46,64,.35);font-family:var(--font-display,Archivo,Arial,sans-serif);color:var(--color-ink,#0a2e40);overflow:hidden}.ds-rows{list-style:none;margin:0;padding:6px 10px 6px 0}.ds-rows li{display:grid;grid-template-columns:34px 1fr;align-items:center;height:50px}.ds-rows b{text-align:center;font-size:.875rem;font-weight:600;color:var(--color-muted,#4a6573);font-variant-numeric:tabular-nums}.ds-rows li:first-child b{color:var(--color-ink,#0a2e40)}.ds-rows span{display:flex;flex-direction:column;justify-content:center;gap:2px;height:44px;padding:0 12px;border:1px solid transparent;border-radius:4px;font-weight:600;font-size:.9875rem;letter-spacing:-.01em;transition:background-color 500ms,border-color 500ms}.ds-rows small{font-size:.75rem;font-weight:400;color:var(--color-muted,#4a6573)}.ds-rows li.you span{background:var(--color-apricot,#fce3d2);border-color:var(--color-orange,#f07022)}.ds-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:12px 14px 14px;border-top:1px solid var(--color-rule,#c3cfca);font-size:.8125rem;color:var(--color-muted,#4a6573)}.ds-foot strong{font-size:2.8rem;line-height:.9;font-weight:650;letter-spacing:-.045em;color:var(--color-orange-ink,#a64a0e);font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Climbing Result",
+    "overview": "The whole site is a search result list seen up close: a pale paper ground, petrol ink type, teal for anything that belongs to the search interface, and signal orange for exactly two meanings, \"you\" (the business that climbs) and \"act now\". The signature is a pinned results card on the home page where \"Biznesi juaj\" moves from #7 to #1 as the reader scrolls, customer dots stream into the top rows, and the #1 row then grows (clip-path) into a full-bleed ink field carrying a word-by-word statement. Everything else is calm: generous ruled rows, large tight headlines, plenty of paper.\n\nIt is a sister brand of Rafuna Consulting by owner decision: same paper, ink, teal and orange family, with orange used more freely. The ground is light on purpose, because the reader is a business owner on a mid-range Android phone, often outdoors. One face (Archivo at normal width) does all the work; hierarchy comes from size, weight and tight tracking, not from a second family. The rejected predecessor was a cadastral map world; nothing from it carries over except legacy variable names (see Colors).\n\nDensity is low and rhythmic: sections separated by a fluid section gap, content in ruled lists rather than tiles, a 4px corner everywhere a rectangle appears. Depth is flat; the single lifted object is the climb's result card.",
+    "keyCharacteristics": [
+      "Light paper ground, petrol ink text, full ink fields for the statement and the featured plan, a full orange field at the close.",
+      "Orange means \"you\" or \"action\"; teal means search UI and links.",
+      "One family, Archivo at normal width, set large and tight; tabular numerals for ranks, prices and counts.",
+      "1px rules (ink to open a list, rule-grey between rows) instead of boxes and shadows.",
+      "4px corners; pills only for interface fragments (search bars, topic chips, inline statement chips).",
+      "One scroll-driven signature, everything static under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Two Meanings Rule",
+        "body": "Orange means \"you\" or \"act\". It never decorates a heading, a divider or a background band, with the single exception of the drenched close field.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fill/Ink Split Rule",
+        "body": "Every accent has a fill tone and a text tone. Orange fill (orange) never carries orange text on paper; use orange-ink on paper and orange-soft on ink. Teal text on paper is always teal-ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Orange Field Rule",
+        "body": "A page gets at most one full orange field, and it is the close.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Archivo at normal width for everything. No second face, no expanded widths, no system display fallback as a design choice.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Anything that is a rank, price, count or formula uses tabular lining numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels are small, medium weight, sentence case with near-zero tracking. No uppercase tracked labels above headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lifted Object Rule",
+        "body": "Only the climb's result card casts a shadow. Every other card, panel and button is flat with a 1px border or a tonal fill.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use orange fill with deep-petrol text for the one primary action per view (WhatsApp), and orange-ink or orange-soft when orange must be text.",
+      "Do keep every rectangle at 4px corners; use pills only for search bars and chips that are pills in the interface they depict.",
+      "Do separate content with 1px rules: an ink rule to open a list, rule-grey between rows.",
+      "Do set ranks, prices and counts in tabular numerals at 600-650 with tight negative tracking.",
+      "Do attach a source note (source and date) to every claim, and label illustrative numbers \"ilustrim\".",
+      "Do keep tap targets at least 44px and buttons at 52px.",
+      "Do make every motion optional: static and complete under prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't add shadows to cards, buttons or panels; the climb's result card is the only lifted object.",
+      "Don't use orange for decoration, headings, or section bands other than the single close field.",
+      "Don't introduce a second typeface or an expanded width of Archivo.",
+      "Don't put uppercase, letter-spaced labels (kickers, eyebrows) above headings.",
+      "Don't use icon tiles or icon-card rows; icons are inline SVG at text size inside buttons, chips and illustrations.",
+      "Don't use rule-grey for text; it fails contrast and is for hairlines only.",
+      "Don't build new code on the deprecated aliases (film, brass, hair, ink-2)."
+    ]
+  }
+}

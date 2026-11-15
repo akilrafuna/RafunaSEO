@@ -1,0 +1,34 @@
+---
+// Every page of the site, in sq (root), en and de, generated from the route table in src/data/routes.ts.
+import HomePage from '../components/pages/HomePage.astro';
+import ServicesPage from '../components/pages/ServicesPage.astro';
+import ServicePage from '../components/pages/ServicePage.astro';
+import PricingPage from '../components/pages/PricingPage.astro';
+import CasePage from '../components/pages/CasePage.astro';
+import GuidePage from '../components/pages/GuidePage.astro';
+import AboutPage from '../components/pages/AboutPage.astro';
+import ContactPage from '../components/pages/ContactPage.astro';
+import CheckPage from '../components/pages/CheckPage.astro';
+import PrivacyPage from '../components/pages/PrivacyPage.astro';
+import BlogPage from '../components/blog/BlogPage.astro';
+import { allRoutes } from '../data/routes';
+
+export function getStaticPaths() {
+  return allRoutes.map((r) => ({
+    params: { slug: r.href === '/' ? undefined : r.href.replace(/^\/|\/$/g, '') },
+    props: { type: r.type, lang: r.lang, serviceId: r.serviceId },
+  }));
+}
+const { type, lang, serviceId } = Astro.props;
+---
+{type === 'home' && <HomePage lang={lang} />}
+{type === 'services' && <ServicesPage lang={lang} />}
+{type === 'service' && serviceId && <ServicePage lang={lang} serviceId={serviceId} />}
+{type === 'pricing' && <PricingPage lang={lang} />}
+{type === 'case' && <CasePage lang={lang} />}
+{type === 'guide' && <GuidePage lang={lang} />}
+{type === 'about' && <AboutPage lang={lang} />}
+{type === 'contact' && <ContactPage lang={lang} />}
+{type === 'check' && <CheckPage lang={lang} />}
+{type === 'privacy' && <PrivacyPage lang={lang} />}
+{type === 'blog' && <BlogPage lang={lang} />}

@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import Climb from '../home/Climb.astro';
+import Statement from '../home/Statement.astro';
+import Channels from '../home/Channels.astro';
+import Calc from '../home/Calc.astro';
+import Process from '../home/Process.astro';
+import Proof from '../home/Proof.astro';
+import BlogTeaser from '../home/BlogTeaser.astro';
+import Close from '../home/Close.astro';
+import PlanTable from '../PlanTable.astro';
+import ServiceCards from '../ServiceCards.astro';
+import { story } from '../../data/story';
+import Faq from '../Faq.astro';
+import Icon from '../Icon.astro';
+import { meta, homeFaq } from '../../data/copy';
+import { home } from '../../data/home';
+import { pathFor, pageById } from '../../data/routes';
+import { siteNodes, webPageNode, faqNode, absolute } from '../../lib/seo';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = meta.home[lang];
+const c = home[lang];
+const st = story[lang];
+const og = `/og/home-${lang}.png`;
+const url = absolute(pathFor('home', lang));
+const nodes = [
+  ...siteNodes(lang, { catalog: true }),
+  webPageNode({ pageId: 'home', type: 'home', lang, title: m.title, description: m.description, updated: pageById('home').updated, ogImage: og, crumbs: false, mainEntity: absolute('/#business') }),
+  faqNode(url, homeFaq[lang]),
+];
+---
+<Base lang={lang} pageId="home" title={m.title} description={m.description} ogImage={og} ogAlt={`${m.h1} ${m.h1Sub}`} nodes={nodes}>
+  <Climb lang={lang} />
+  <Statement lang={lang} />
+  <Channels lang={lang} />
+  <section class="wrap services" aria-labelledby="svc-h">
+    <div class="head">
+      <h2 id="svc-h" class="h-lg">{st.services.h2}</h2>
+      <p class="lede">{st.services.intro}</p>
+    </div>
+    <ServiceCards lang={lang} />
+  </section>
+  <Calc lang={lang} />
+  <section class="wrap pricing" aria-labelledby="price-h">
+    <div class="head">
+      <h2 id="price-h" class="h-lg">{st.pricing.h2}</h2>
+      <p class="lede">{st.pricing.intro}</p>
+    </div>
+    <PlanTable lang={lang} caption={st.pricing.h2} hideCaption />
+    <a class="rule-link more" href={pathFor('pricing', lang)}>{st.pricing.all}<Icon name="arrow" /></a>
+  </section>
+  <Process lang={lang} />
+  <Proof lang={lang} />
+  <BlogTeaser lang={lang} />
+  <section class="wrap faq" aria-labelledby="faq-h">
+    <h2 id="faq-h" class="h-lg">{c.faq.h2}</h2>
+    <p class="answer">{m.answer}</p>
+    <Faq lang={lang} items={homeFaq[lang]} />
+  </section>
+  <Close lang={lang} />
+</Base>
+<style>
+  .pricing, .faq, .services { padding-top: var(--section); }
+  .head { display: grid; gap: 16px; margin-bottom: 36px; }
+  .more { margin-top: 18px; }
+  .answer { margin: 16px 0 32px; max-width: 64ch; color: var(--color-muted); font-size: 1.0625rem; }
+  @media (min-width: 900px) {
+    .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 48px; margin-bottom: 48px; }
+    .faq { display: grid; grid-template-columns: 0.8fr 1.2fr; column-gap: 64px; align-items: start; }
+    .faq .answer { grid-column: 1; margin: 16px 0 0; }
+    .faq :global(.faq) { grid-column: 2; grid-row: 1 / span 2; }
+  }
+</style>

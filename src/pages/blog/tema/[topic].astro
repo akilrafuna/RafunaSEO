@@ -1,0 +1,11 @@
+---
+// Topic hubs (sq).
+import BlogPage from '../../../components/blog/BlogPage.astro';
+import { topics, topicOrder, postsIn } from '../../../lib/blog';
+export async function getStaticPaths() {
+  const posts = await postsIn('sq');
+  return topicOrder.filter((t) => posts.some((p) => p.data.topic === t)).map((t) => ({ params: { topic: topics[t].slug['sq'] }, props: { t } }));
+}
+const { t } = Astro.props;
+---
+<BlogPage lang="sq" topic={t} />

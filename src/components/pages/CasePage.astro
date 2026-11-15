@@ -1,0 +1,107 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../PageHead.astro';
+import Icon from '../Icon.astro';
+import { meta } from '../../data/copy';
+import { caseStudy } from '../../data/pages-content';
+import { rcMeasured } from '../../data/rc-measured';
+import { pathFor, pageById } from '../../data/routes';
+import { waLink, type Lang } from '../../data/site';
+import { t } from '../../data/ui';
+import { longDate, decimal } from '../../lib/format';
+import { siteNodes, webPageNode, breadcrumbNode, caseNode, absolute } from '../../lib/seo';
+import shot from '../../assets/work/rafuna-consulting-home-390.png';
+import card from '../../assets/work/rafuna-consulting-review-card.png';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const id = 'case:rafuna-consulting';
+const m = meta[id][lang];
+const c = caseStudy[lang];
+const ui = t(lang);
+const path = pathFor(id, lang);
+const url = absolute(path);
+const og = `/og/case-rafuna-consulting-${lang}.png`;
+const updated = pageById(id).updated;
+const crumbs = [{ name: ui.home, path: pathFor('home', lang) }, { name: ui.nav.work, path }];
+const psi = `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(caseStudy.url)}&form_factor=mobile`;
+const nodes = [...siteNodes(lang), webPageNode({ pageId: id, type: 'case', lang, title: m.title, description: m.description, updated, ogImage: og, crumbs: true, mainEntity: `${url}#work` }), breadcrumbNode(url, crumbs), caseNode(lang, url, m.h1, m.answer, updated)];
+const rows = [['Performance', rcMeasured.performance], ['Accessibility', rcMeasured.accessibility], ['Best Practices', rcMeasured.bestPractices], ['SEO', rcMeasured.seo]];
+---
+<Base lang={lang} pageId={id} title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes}>
+  <PageHead lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
+  <div class="wrap grid">
+    <div class="main">
+      <section class="blk"><h2>{c.disclosureH2}</h2><p>{c.disclosure}</p></section>
+      <section class="blk"><h2>{c.jobH2}</h2><p>{c.job}</p></section>
+      <section class="blk">
+        <h2>{c.didH2}</h2>
+        <ol class="did">{c.did.map((d) => <li>{d}</li>)}</ol>
+      </section>
+      <section class="blk">
+        <h2>{c.stackH2}</h2>
+        <ul class="stack">{caseStudy.stack.map((s) => <li translate="no">{s}</li>)}</ul>
+      </section>
+      <section class="blk">
+        <h2>{c.measuredH2}</h2>
+        <p>{c.measuredText}</p>
+        <table class="scores">
+          <caption class="label">{rcMeasured.tool}, {longDate(rcMeasured.date, lang)}</caption>
+          <tbody>
+            {rows.map(([k, v]) => <tr><th scope="row">{k}</th><td class="num">{v}</td></tr>)}
+            <tr><th scope="row">LCP</th><td class="num">{decimal(rcMeasured.lcp, lang)}&nbsp;s</td></tr>
+            <tr><th scope="row">CLS</th><td class="num">{decimal(rcMeasured.cls, lang, 3)}</td></tr>
+          </tbody>
+        </table>
+        <a class="rule-link" href={psi} target="_blank" rel="noopener"><span>PageSpeed Insights</span><Icon name="external" /></a>
+      </section>
+      <section class="blk"><h2>{c.beforeH2}</h2><p>{c.before}</p></section>
+      <section class="blk"><h2>{c.rankingsH2}</h2><p>{c.rankings}</p></section>
+      <section class="blk">
+        <h2>{c.linksH2}</h2>
+        <ul class="links">
+          <li><a class="rule-link" href={caseStudy.url} target="_blank" rel="noopener"><span>{c.openSite}: rafunaconsulting.com</span><Icon name="external" /></a></li>
+          <li><a class="rule-link" href={caseStudy.llms} target="_blank" rel="noopener"><span>{c.openLlms}</span><Icon name="external" /></a></li>
+        </ul>
+      </section>
+      <div class="acts">
+        <a class="btn btn-ink" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+        <a class="btn" href={pathFor('check', lang)}>{ui.checkShort}</a>
+      </div>
+    </div>
+    <aside class="media">
+      <figure>
+        <Picture src={shot} formats={['avif', 'webp']} widths={[390, 780]} sizes="(min-width: 1024px) 360px, 78vw" alt={c.screenshotAlt} loading="lazy" decoding="async" />
+        <figcaption class="label">rafunaconsulting.com · {longDate(rcMeasured.date, lang)}</figcaption>
+      </figure>
+      <figure>
+        <Picture src={card} formats={['avif', 'webp']} widths={[525, 1050]} sizes="(min-width: 1024px) 360px, 90vw" alt={c.cardAlt} loading="lazy" decoding="async" />
+        <figcaption class="label">QR · Google Maps</figcaption>
+      </figure>
+    </aside>
+  </div>
+</Base>
+<style>
+  .grid { display: grid; gap: 40px; }
+  .blk { margin-top: 48px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; max-width: 720px; }
+  .blk h2 { font-size: clamp(1.375rem, 1.15rem + 1.1vw, 2rem); margin-bottom: 12px; }
+  .blk p { max-width: 62ch; }
+  .did { padding-left: 1.4em; margin: 0; }
+  .did li { padding: 6px 0; }
+  .stack { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .stack li { border: 1px solid var(--color-ink); padding: 4px 8px; font: 550 0.875rem/1.3 var(--font-display); }
+  .scores { width: 100%; max-width: 420px; margin: 14px 0 6px; border-top: 1px solid var(--color-ink); }
+  .scores caption { text-align: left; caption-side: top; padding-bottom: 6px; color: var(--color-ink-2); }
+  .scores th, .scores td { padding: 7px 0; border-bottom: 1px solid var(--color-hair); text-align: left; font: 500 0.9375rem/1.35 var(--font-display); }
+  .scores td { text-align: right; font-weight: 650; }
+  .links { list-style: none; padding: 0; margin: 0; max-width: 480px; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 40px; max-width: 480px; }
+  .media { display: grid; gap: 28px; align-content: start; }
+  .media figure { margin: 0; }
+  .media :global(img) { width: 100%; height: auto; border: 1px solid var(--color-ink); }
+  .media figcaption { margin-top: 8px; color: var(--color-ink-2); }
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; }
+    .media { position: sticky; top: 24px; margin-top: 48px; }
+  }
+</style>

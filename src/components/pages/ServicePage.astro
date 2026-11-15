@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../PageHead.astro';
+import Faq from '../Faq.astro';
+import Icon from '../Icon.astro';
+import { serviceById, services, type Service } from '../../data/services';
+import { plans } from '../../data/plans';
+import { pathFor } from '../../data/routes';
+import { waLink, type Lang } from '../../data/site';
+import { t } from '../../data/ui';
+import { money } from '../../lib/format';
+import { siteNodes, webPageNode, serviceNode, faqNode, breadcrumbNode, absolute } from '../../lib/seo';
+interface Props { lang: Lang; serviceId: Service['id'] }
+const { lang, serviceId } = Astro.props;
+const s = serviceById(serviceId);
+const ui = t(lang);
+const id = `service:${s.id}`;
+const path = pathFor(id, lang);
+const url = absolute(path);
+const og = `/og/service-${s.id}-${lang}.png`;
+const crumbs = [
+  { name: ui.home, path: pathFor('home', lang) },
+  { name: ui.nav.services, path: pathFor('services', lang) },
+  { name: s.name[lang], path },
+];
+const plan = plans.find((p) => p.id === s.price.plan);
+const others = services.filter((o) => o.id !== s.id);
+const nodes = [
+  ...siteNodes(lang),
+  webPageNode({ pageId: id, type: 'service', lang, title: s.title[lang], description: s.description[lang], updated: s.updated, ogImage: og, crumbs: true, mainEntity: `${url}#service` }),
+  breadcrumbNode(url, crumbs), serviceNode(s, lang), faqNode(url, s.faq[lang]),
+];
+---
+<Base lang={lang} pageId={id} title={s.title[lang]} description={s.description[lang]} ogImage={og} ogAlt={s.h1[lang]} nodes={nodes}>
+  <PageHead lang={lang} crumbs={crumbs} h1={s.h1[lang]} answer={s.answer[lang]} updated={s.updated} source={s.answerSource}>
+    <div class="acts">
+      <a class="btn btn-ink" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+      <a class="btn" href={pathFor('check', lang)}>{ui.checkShort}</a>
+    </div>
+  </PageHead>
+
+  <div class="wrap body">
+    <section aria-labelledby="inc-h" class="blk">
+      <h2 id="inc-h">{ui.included}</h2>
+      <ul class="inc">{s.includes[lang].map((i) => <li>{i}</li>)}</ul>
+    </section>
+    <section aria-labelledby="who-h" class="blk">
+      <h2 id="who-h">{ui.forWhom}</h2>
+      <p>{s.forWhom[lang]}</p>
+    </section>
+    <section aria-labelledby="time-h" class="blk">
+      <h2 id="time-h">{ui.timeline}</h2>
+      <p>{s.timeline[lang]}</p>
+    </section>
+    <section aria-labelledby="price-h" class="blk price">
+      <h2 id="price-h">{ui.price}</h2>
+      <p class="big"><span class="label">{ui.from}</span> <b class="num">{money(s.price.from, lang)}</b> <span>{s.price.oneTime ? ui.oneTime : ui.perMonth}</span></p>
+      {plan && <p>{ui.planLabel} <a href={pathFor("pricing", lang)}>{plan.name[lang]}</a>: {plan.summary[lang]}</p>}
+    </section>
+    <section aria-labelledby="faq-h" class="blk">
+      <h2 id="faq-h">{ui.faq}</h2>
+      <Faq lang={lang} items={s.faq[lang]} />
+    </section>
+    <nav class="blk others" aria-label={ui.allServices}>
+      <h2>{ui.allServices}</h2>
+      <ul>{others.map((o) => <li><a class="rule-link" href={pathFor(`service:${o.id}`, lang)}><span>{o.name[lang]}</span><Icon name="arrow" /></a></li>)}</ul>
+    </nav>
+  </div>
+</Base>
+<style>
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; max-width: 480px; }
+  .body { display: grid; gap: 0; }
+  .blk { margin-top: 56px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; max-width: 760px; }
+  .blk h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); margin-bottom: 14px; }
+  .blk p { max-width: 62ch; }
+  .inc { list-style: none; padding: 0; margin: 0; }
+  .inc li { position: relative; padding: 10px 0 10px 22px; border-bottom: 1px solid var(--color-hair); }
+  .inc li::before { content: ''; position: absolute; left: 0; top: 1.15em; width: 10px; height: 1.5px; background: var(--color-orange); }
+  .big { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .big b { font: 650 2.25rem/1 var(--font-display); color: var(--color-brass-ink); }
+  .others ul { list-style: none; padding: 0; margin: 0; max-width: 520px; }
+</style>
