@@ -37,7 +37,7 @@ const nodes = [
   <Channels lang={lang} />
   <section class="wrap services" aria-labelledby="svc-h">
     <div class="head">
-      <h2 id="svc-h" class="h-lg">{st.services.h2}</h2>
+      <h2 id="svc-h" class="h-lg" data-rise>{st.services.h2}</h2>
       <p class="lede">{st.services.intro}</p>
     </div>
     <ServiceCards lang={lang} />
@@ -45,7 +45,7 @@ const nodes = [
   <Calc lang={lang} />
   <section class="wrap pricing" aria-labelledby="price-h">
     <div class="head">
-      <h2 id="price-h" class="h-lg">{st.pricing.h2}</h2>
+      <h2 id="price-h" class="h-lg" data-rise>{st.pricing.h2}</h2>
       <p class="lede">{st.pricing.intro}</p>
     </div>
     <PlanTable lang={lang} caption={st.pricing.h2} hideCaption />
@@ -55,7 +55,7 @@ const nodes = [
   <Proof lang={lang} />
   <BlogTeaser lang={lang} />
   <section class="wrap faq" aria-labelledby="faq-h">
-    <h2 id="faq-h" class="h-lg">{c.faq.h2}</h2>
+    <h2 id="faq-h" class="h-lg" data-rise>{c.faq.h2}</h2>
     <p class="answer">{m.answer}</p>
     <Faq lang={lang} items={homeFaq[lang]} />
   </section>

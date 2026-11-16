@@ -21,7 +21,7 @@ const scores = (m: { performance: number; accessibility: number; bestPractices: 
 ---
 <section class="proof wrap" aria-labelledby="proof-h">
   <div class="head">
-    <h2 id="proof-h" class="h-lg">{c.h2}</h2>
+    <h2 id="proof-h" class="h-lg" data-rise>{c.h2}</h2>
     <p class="lede">{c.intro}</p>
   </div>
 
@@ -65,6 +65,14 @@ const scores = (m: { performance: number; accessibility: number; bestPractices: 
   .rc { display: grid; gap: 24px; }
   .shot { display: block; width: min(62%, 280px); border-radius: 4px; overflow: hidden; border: 1px solid var(--color-rule); }
   .shot :global(img) { width: 100%; height: auto; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .shot { animation: open linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+      .shot :global(img) { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    }
+  }
+  @keyframes open { from { clip-path: inset(14% 10% 14% 10% round 4px); } to { clip-path: inset(0 0 0 0 round 4px); } }
+  @keyframes settle { from { transform: scale(1.12); } to { transform: none; } }
   .rc-txt p, .me > p { margin-top: 12px; max-width: 48ch; color: var(--color-muted); font-size: 1.0625rem; }
   .line { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--color-ink); font-size: 0.9375rem; color: var(--color-muted); max-width: 52ch; }
   .line b { font-weight: 650; color: var(--color-ink); }

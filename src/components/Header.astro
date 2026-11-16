@@ -83,7 +83,10 @@ const langHref = (l: Lang) => {
 </script>
 
 <style>
-  .site-header { position: relative; z-index: 20; background: var(--color-paper); }
+  /* sticky: hides while scrolling down, returns on scroll up (scripts/motion.ts sets the classes on <html>) */
+  .site-header { position: sticky; top: 0; z-index: 20; background: var(--color-paper); transition: transform 420ms var(--ease-out-expo), box-shadow 200ms; }
+  :global(.head-hidden) .site-header { transform: translateY(-100%); }
+  :global(.head-scrolled) .site-header { box-shadow: inset 0 -1px 0 var(--color-rule); }
   .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .lockup { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: var(--color-ink); }
   .word { font-weight: 650; font-size: 1.125rem; letter-spacing: -0.025em; }
@@ -118,8 +121,10 @@ const langHref = (l: Lang) => {
       display: grid; place-items: center; min-height: 44px; padding: 0 11px;
       font-weight: 500; font-size: 0.9375rem; text-decoration: none; color: var(--color-ink);
     }
-    .desk-nav a:hover { text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 6px; }
-    .desk-nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; text-decoration-color: var(--color-orange); }
+    .desk-nav a { position: relative; }
+    .desk-nav a::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 8px; height: 1.5px; background: var(--color-orange); transform: scaleX(0); transform-origin: right; transition: transform 380ms var(--ease-out-expo); }
+    .desk-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+    .desk-nav a[aria-current='page']::after { transform: scaleX(1); }
     .head-wa { display: inline-flex; min-height: 44px; padding: 0 16px; font-size: 0.9375rem; margin-left: 10px; }
     .menu-btn { display: none; }
   }

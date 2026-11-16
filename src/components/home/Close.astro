@@ -13,12 +13,12 @@ const places = [...areaServed.cities, ...areaServed.diaspora.map((d) => d[lang])
 ---
 <section class="close" aria-labelledby="close-h" data-quiet-bar>
   <div class="marquee" aria-hidden="true">
-    <div class="track">
+    <div class="track" data-marquee>
       {[0, 1].map(() => <span class="run">{places.map((p) => <><span>{p}</span><i></i></>)}</span>)}
     </div>
   </div>
   <div class="wrap body">
-    <h2 id="close-h" class="h-xl">{c.h2}</h2>
+    <h2 id="close-h" class="h-xl" data-rise>{c.h2}</h2>
     <div class="side">
       <p>{c.text}</p>
       <div class="acts">

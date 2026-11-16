@@ -150,14 +150,23 @@
     text-decoration: none; cursor: pointer; white-space: nowrap;
     transition: background-color 200ms var(--ease-out-quart), color 200ms var(--ease-out-quart), border-color 200ms var(--ease-out-quart), transform 200ms var(--ease-out-quart);
   }
-  .btn:hover { background: var(--color-paper-hi); }
+  /* outline buttons fill from the bottom on hover */
+  .btn:not(.btn-go):not(.btn-ink) {
+    background-image: linear-gradient(var(--color-ink), var(--color-ink)); background-repeat: no-repeat;
+    background-position: 50% 100%; background-size: 100% 0%;
+    transition: background-size 380ms var(--ease-out-expo), color 220ms var(--ease-out-quart), border-color 200ms, transform 200ms var(--ease-out-quart);
+  }
+  .btn:not(.btn-go):not(.btn-ink):hover { background-size: 100% 100%; color: var(--color-paper); }
+  .btn svg { transition: transform 300ms var(--ease-out-expo); }
+  .btn:hover svg { transform: translateX(2px); }
   .btn:active { transform: translateY(1px); }
   .btn-go { background: var(--color-orange); border-color: var(--color-orange); color: var(--color-ink-deep); }
   .btn-go:hover { background: #f27d34; border-color: #f27d34; }
   .btn-ink { background: var(--color-ink); color: var(--color-paper); }
   .btn-ink:hover { background: var(--color-ink-raised); }
   .on-ink .btn:not(.btn-go) { border-color: var(--color-paper); color: var(--color-paper); }
-  .on-ink .btn:not(.btn-go):hover { background: var(--color-ink-raised); }
+  .on-ink .btn:not(.btn-go):not(.btn-ink) { background-image: linear-gradient(var(--color-paper), var(--color-paper)); }
+  .on-ink .btn:not(.btn-go):not(.btn-ink):hover { color: var(--color-ink); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn svg { width: 19px; height: 19px; flex: none; }
 
@@ -202,6 +211,29 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
+/* ---------- site-wide motion (scripts/motion.ts); content is visible without it ---------- */
+@layer components {
+  /* headings rise word by word out of a mask */
+  .rise-ready .rw { display: inline-block; overflow: clip; overflow-clip-margin: 0.2em; padding: 0.1em 0 0.12em; margin: -0.1em 0 -0.12em; vertical-align: top; }
+  .rise-ready .rw > span { display: inline-block; transform: translateY(108%); transition: transform 900ms var(--ease-out-expo); transition-delay: calc(var(--i, 0) * 55ms); }
+  .rise-ready.in .rw > span { transform: none; }
+
+  /* FAQ and other details open smoothly where the browser can animate to auto height */
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height 420ms var(--ease-out-expo), content-visibility 420ms allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+}
+
+/* page to page: a short cross-fade with a small rise, in browsers that support it */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out 200ms var(--ease-out-quart) both; }
+::view-transition-new(root) { animation: vt-in 420ms var(--ease-out-expo) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

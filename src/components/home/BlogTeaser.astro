@@ -13,14 +13,14 @@ const posts = (await postsIn(lang)).slice(0, limit);
 {posts.length > 0 && (
   <section class="teaser wrap" aria-labelledby="blog-h">
     <div class="head">
-      <h2 id="blog-h" class="h-lg">{title ?? c.h2}</h2>
+      <h2 id="blog-h" class="h-lg" data-rise>{title ?? c.h2}</h2>
       <p class="lede">{c.intro}</p>
     </div>
     <ul class="list">
       {posts.map((p) => (
         <li>
           <a href={p.path}>
-            <span class="t">{p.data.title}</span>
+            <span class="t">{p.data.title}<Icon name="arrow" size={22} /></span>
             <span class="m"><span>{topics[p.data.topic].name[lang]}</span><span>{longDate(p.data.date.toISOString().slice(0, 10), lang)}</span><span>{p.minutes} {c.min}</span></span>
           </a>
         </li>
@@ -34,9 +34,15 @@ const posts = (await postsIn(lang)).slice(0, limit);
   .head { display: grid; gap: 16px; }
   .list { list-style: none; margin: 40px 0 18px; padding: 0; border-top: 1px solid var(--color-ink); }
   li { border-bottom: 1px solid var(--color-rule); }
-  a:not(.rule-link) { display: grid; gap: 8px; padding: 20px 0 22px; text-decoration: none; }
-  .t { font-weight: 600; font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.6rem); line-height: 1.2; letter-spacing: -0.02em; max-width: 36ch; transition: color 200ms; }
-  a:hover .t { text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 0.18em; text-decoration-thickness: 1.5px; }
+  a:not(.rule-link) { position: relative; display: grid; gap: 8px; padding: 20px 0 22px; text-decoration: none; isolation: isolate; }
+  a:not(.rule-link)::before { content: ''; position: absolute; inset: 0 calc(-1 * min(var(--gutter), 20px)); z-index: -1; background: var(--color-paper-hi); transform: scaleX(0); transform-origin: left; transition: transform 520ms var(--ease-out-expo); }
+  .t { display: inline-flex; align-items: baseline; gap: 10px; font-weight: 600; font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.6rem); line-height: 1.2; letter-spacing: -0.02em; max-width: 36ch; transition: transform 520ms var(--ease-out-expo); }
+  .t :global(svg) { flex: none; align-self: center; color: var(--color-orange-ink); opacity: 0; transform: translateX(-8px); transition: opacity 200ms, transform 420ms var(--ease-out-expo); }
+  @media (hover: hover) {
+    a:not(.rule-link):hover::before { transform: scaleX(1); }
+    a:not(.rule-link):hover .t { transform: translateX(10px); }
+    a:not(.rule-link):hover .t :global(svg) { opacity: 1; transform: none; }
+  }
   .m { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.875rem; color: var(--color-muted); }
   .m span:first-child { color: var(--color-teal-ink); font-weight: 550; }
   @media (min-width: 900px) {

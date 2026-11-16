@@ -25,7 +25,7 @@ const moreLabel: Record<Lang, (n: number) => string> = {
 ---
 <div class="plans">
   <p class:list={['cap', { sr: hideCaption }]}>{caption}</p>
-  <div class="grid">
+  <div class="grid" data-play>
     {plans.map((p) => {
       const inc = full ? p.includes[lang] : p.includes[lang].slice(0, 4);
       const rest = p.includes[lang].length - inc.length;
@@ -91,4 +91,10 @@ const moreLabel: Record<Lang, (n: number) => string> = {
     .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
     .plan.feat { margin-top: -12px; padding-top: 36px; }
   }
+  /* the cards arrive as a list once the grid is in view (scripts/motion.ts) */
+  .will-play > :global(*) { opacity: 0; transform: translateY(28px); }
+  .play > :global(*) { opacity: 1; transform: none; transition: opacity 500ms, transform 900ms var(--ease-out-expo); }
+  .play:not(.played) > :global(:nth-child(2)) { transition-delay: 90ms; }
+  .play:not(.played) > :global(:nth-child(3)) { transition-delay: 180ms; }
+  .play:not(.played) > :global(:nth-child(4)) { transition-delay: 270ms; }
 </style>

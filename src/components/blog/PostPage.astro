@@ -45,6 +45,7 @@ const nodes = [
 const toc = headings.filter((h) => h.depth === 2);
 ---
 <Base lang={lang} pageId={`post:${d.key}`} path={post.path} langVersions={versions} ogType="article" title={d.seoTitle ?? d.title} description={d.description} ogImage={og} ogAlt={d.title} nodes={nodes}>
+  <div class="readbar" aria-hidden="true"></div>
   <article class="post">
     <header class="wrap ph">
       <nav class="crumbs" aria-label="Breadcrumb">
@@ -175,4 +176,10 @@ const toc = headings.filter((h) => h.depth === 2);
     .cta-in { grid-template-columns: 1.3fr 1fr; align-items: end; }
     .acts { display: flex; justify-content: flex-end; max-width: none; }
   }
+  /* reading progress: a thin orange line along the top edge (CSS scroll timeline where supported) */
+  .readbar { display: none; }
+  @supports (animation-timeline: scroll()) {
+    .readbar { display: block; position: fixed; left: 0; top: 0; z-index: 30; width: 100%; height: 3px; background: var(--color-orange); transform-origin: left; transform: scaleX(0); animation: read linear both; animation-timeline: scroll(root); pointer-events: none; }
+  }
+  @keyframes read { to { transform: scaleX(1); } }
 </style>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-15T22:01:15.229Z",
+  "generatedAt": "2026-11-16T15:27:09.961Z",
   "title": "Design System: Rafuna SEO",
   "extensions": {
     "colorMeta": {
@@ -275,6 +275,227 @@
           "#ffe5df"
         ],
         "oklch": "oklch(50.1% 0.178 28.7)"
+      },
+      "illus-white": {
+        "role": "tertiary",
+        "displayName": "Results-page White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "oklch": "oklch(100.0% 0.000 0)",
+        "scope": "illustration-only"
+      },
+      "g-blue": {
+        "role": "tertiary",
+        "displayName": "Google Blue",
+        "canonical": "#4285f4",
+        "tonalRamp": [
+          "#000825",
+          "#001f56",
+          "#01388d",
+          "#1156c1",
+          "#3678e6",
+          "#629dfe",
+          "#a2c5ff",
+          "#e6effe"
+        ],
+        "oklch": "oklch(63.0% 0.180 260.0)",
+        "scope": "illustration-only"
+      },
+      "g-red": {
+        "role": "tertiary",
+        "displayName": "Google Red",
+        "canonical": "#ea4335",
+        "tonalRamp": [
+          "#1f0000",
+          "#4b0000",
+          "#7d0000",
+          "#b20202",
+          "#dd3529",
+          "#fe6554",
+          "#feac9f",
+          "#fee9e5"
+        ],
+        "oklch": "oklch(62.6% 0.206 29.1)",
+        "scope": "illustration-only"
+      },
+      "g-yellow": {
+        "role": "tertiary",
+        "displayName": "Google Yellow",
+        "canonical": "#fbbc05",
+        "tonalRamp": [
+          "#110a00",
+          "#302101",
+          "#533b00",
+          "#775801",
+          "#9f7604",
+          "#c89509",
+          "#f7b902",
+          "#ffecc9"
+        ],
+        "oklch": "oklch(83.0% 0.170 84.0)",
+        "scope": "illustration-only"
+      },
+      "g-green": {
+        "role": "tertiary",
+        "displayName": "Google Green",
+        "canonical": "#34a853",
+        "tonalRamp": [
+          "#001002",
+          "#002d0d",
+          "#034e1d",
+          "#03712d",
+          "#199642",
+          "#48b963",
+          "#72e088",
+          "#c8ffd0"
+        ],
+        "oklch": "oklch(64.8% 0.160 148.5)",
+        "scope": "illustration-only"
+      },
+      "g-link": {
+        "role": "tertiary",
+        "displayName": "Google Tab Blue",
+        "canonical": "#1558d6",
+        "tonalRamp": [
+          "#000729",
+          "#001d5c",
+          "#003496",
+          "#0c50ce",
+          "#3174f4",
+          "#669cfe",
+          "#a5c5fe",
+          "#e6effe"
+        ],
+        "oklch": "oklch(50.4% 0.204 261.7)",
+        "scope": "illustration-only"
+      },
+      "illus-line": {
+        "role": "tertiary",
+        "displayName": "Interface Hairline",
+        "canonical": "#dfe5e1",
+        "tonalRamp": [
+          "#090c0a",
+          "#212522",
+          "#3c413e",
+          "#5a5f5c",
+          "#7a7f7b",
+          "#9ba09c",
+          "#c0c6c2",
+          "#eaf0ec"
+        ],
+        "oklch": "oklch(91.6% 0.008 157.1)",
+        "scope": "illustration-only"
+      },
+      "illus-divider": {
+        "role": "tertiary",
+        "displayName": "Interface Divider",
+        "canonical": "#e6ebe8",
+        "tonalRamp": [
+          "#090c0a",
+          "#212523",
+          "#3d413e",
+          "#5a5f5c",
+          "#7a7f7c",
+          "#9ba09d",
+          "#c0c5c2",
+          "#ebf0ed"
+        ],
+        "oklch": "oklch(93.5% 0.007 160.1)",
+        "scope": "illustration-only"
+      },
+      "map-land": {
+        "role": "tertiary",
+        "displayName": "Map Land",
+        "canonical": "#e8eee9",
+        "tonalRamp": [
+          "#090c09",
+          "#212522",
+          "#3c413d",
+          "#5a5f5b",
+          "#7a7f7a",
+          "#9ba09b",
+          "#c0c6c1",
+          "#eaf0eb"
+        ],
+        "oklch": "oklch(94.3% 0.009 150.7)",
+        "scope": "illustration-only"
+      },
+      "map-land-alt": {
+        "role": "tertiary",
+        "displayName": "Map Land (Maps scene)",
+        "canonical": "#dfe8e4",
+        "tonalRamp": [
+          "#070d0a",
+          "#1f2623",
+          "#3a423f",
+          "#58605c",
+          "#777f7c",
+          "#98a19d",
+          "#bec6c3",
+          "#e8f1ed"
+        ],
+        "oklch": "oklch(92.3% 0.011 167.8)",
+        "scope": "illustration-only"
+      },
+      "map-water": {
+        "role": "tertiary",
+        "displayName": "Map Water",
+        "canonical": "#c9e2ec",
+        "tonalRamp": [
+          "#000e14",
+          "#13272f",
+          "#2e434c",
+          "#4c626a",
+          "#6b828b",
+          "#8ba3ac",
+          "#b0c9d3",
+          "#daf3fe"
+        ],
+        "oklch": "oklch(89.7% 0.030 223.8)",
+        "scope": "illustration-only"
+      },
+      "map-pin": {
+        "role": "tertiary",
+        "displayName": "Map Pin",
+        "canonical": "#8a9ea7",
+        "tonalRamp": [
+          "#010d14",
+          "#16272e",
+          "#31434a",
+          "#4e6169",
+          "#6e8189",
+          "#8ea2ab",
+          "#b3c8d1",
+          "#ddf3fc"
+        ],
+        "oklch": "oklch(68.7% 0.026 226.7)",
+        "scope": "illustration-only"
+      },
+      "map-pin-alt": {
+        "role": "tertiary",
+        "displayName": "Map Pin (Maps scene)",
+        "canonical": "#7e959f",
+        "tonalRamp": [
+          "#000d14",
+          "#13272f",
+          "#2f434c",
+          "#4c616b",
+          "#6b818b",
+          "#8ba3ad",
+          "#b1c9d3",
+          "#daf3fe"
+        ],
+        "oklch": "oklch(65.5% 0.030 226.0)",
+        "scope": "illustration-only"
       }
     },
     "deprecatedAliases": [
@@ -335,9 +556,19 @@
     },
     "shadows": [
       {
-        "name": "lifted-result-card",
-        "value": "0 1px 0 rgba(10, 46, 64, 0.04), 0 18px 40px -22px rgba(10, 46, 64, 0.35)",
-        "purpose": "The climb's search-result card only; the single lifted object."
+        "name": "lifted-browser-window",
+        "value": "0 1px 0 rgba(10, 46, 64, 0.04), 0 22px 48px -24px rgba(10, 46, 64, 0.38)",
+        "purpose": "The climb's browser window only; the single lifted object."
+      },
+      {
+        "name": "search-pill",
+        "value": "0 1px 4px rgba(10, 46, 64, 0.12)",
+        "purpose": "Google-style search pill inside illustrations (climb window, search scene). Depicted interface, not elevation."
+      },
+      {
+        "name": "header-hairline",
+        "value": "inset 0 -1px 0 var(--color-rule)",
+        "purpose": "1px rule under the sticky header once scrolled; a rule, not a lift."
       },
       {
         "name": "landing-pulse",
@@ -349,12 +580,12 @@
       {
         "name": "ease-out-expo",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Arrow nudges, menu entrance, FAQ toggle, row landing pulse."
+        "purpose": "Most arrivals, sweeps and reveals: word rise, scenes, hover wipes, header slide, nav underline, menu, FAQ, landing pulse."
       },
       {
         "name": "ease-out-quart",
         "value": "cubic-bezier(0.25, 1, 0.5, 1)",
-        "purpose": "Button state transitions (200ms)."
+        "purpose": "Button state colours (200ms) and the view-transition exit."
       },
       {
         "name": "ease-in-out",
@@ -367,22 +598,111 @@
         "purpose": "Result rows moving between rank slots per scroll state."
       },
       {
+        "name": "climb-features",
+        "value": "700ms ease-out-expo (arrive)",
+        "purpose": "'You' row gains profile, website button, rating, directions via cumulative s1..s4 classes."
+      },
+      {
+        "name": "climb-counter",
+        "value": "1100ms cubic ease-out (rAF tween)",
+        "purpose": "Counter on the ink annotation strip follows the rank."
+      },
+      {
+        "name": "climb-window-in",
+        "value": "650ms ease-out-expo, 28px rise",
+        "purpose": "Browser window arrives once on load."
+      },
+      {
+        "name": "climb-query",
+        "value": "34ms per character typed, 18ms delete, 620ms loading line",
+        "purpose": "Query cycles through business types every 4.2s while in view; updates tab and address bar."
+      },
+      {
         "name": "customer-dots",
-        "value": "950ms cubic-bezier(0.35, 0.6, 0.25, 1)",
-        "purpose": "Per-state burst of customer dots flying into the top rows."
+        "value": "950ms cubic-bezier(0.35, 0.6, 0.25, 1), 130ms stagger",
+        "purpose": "Per-state burst of five dots flying into the top rows."
+      },
+      {
+        "name": "climb-rail",
+        "value": "scroll-linked --p (scaleY)",
+        "purpose": "Orange rail beside the climb step numerals fills with scroll."
+      },
+      {
+        "name": "rise",
+        "value": "translateY(108%) to 0, 900ms ease-out-expo, 55ms stagger (max 10)",
+        "purpose": "[data-rise] plain-text headings rise word by word from a mask in view (rootMargin -12% bottom); aria-label kept; undone on machine translation."
+      },
+      {
+        "name": "play",
+        "value": "IntersectionObserver threshold 0, rootMargin 0 0 -15% 0",
+        "purpose": "[data-play] scenes and lists play once in view; immediately if already on screen; stagger delays dropped after 2.6s."
+      },
+      {
+        "name": "list-arrival",
+        "value": "28px rise, 900ms ease-out-expo, 70-90ms stagger",
+        "purpose": "Service cards and plan cards arrive."
+      },
+      {
+        "name": "stack",
+        "value": "--cover 0-1: scale(1 - cover*0.06), ink-deep overlay cover*0.12",
+        "purpose": "[data-stack] sticky channel panels recede as the next covers them."
+      },
+      {
+        "name": "smart-header",
+        "value": "translateY(-100%), 420ms ease-out-expo",
+        "purpose": "Hides on scroll down, returns on scroll up; hidden inside the climb below 1024px wide or 760px tall and during the pinned statement."
+      },
+      {
+        "name": "button-fill",
+        "value": "background-size 380ms ease-out-expo",
+        "purpose": "Outline buttons fill ink (paper on ink fields) from the bottom on hover."
+      },
+      {
+        "name": "card-wipe",
+        "value": "clip-path 520ms ease-out-expo",
+        "purpose": "Service cards fill ink from the bottom on hover."
+      },
+      {
+        "name": "row-sweep",
+        "value": "scaleX 520ms ease-out-expo",
+        "purpose": "Raised-paper band sweeps in behind blog teaser and post list rows on hover."
+      },
+      {
+        "name": "nav-underline",
+        "value": "scaleX 380ms ease-out-expo",
+        "purpose": "Orange desktop nav underline draws in on hover."
+      },
+      {
+        "name": "details-open",
+        "value": "height 420ms ease-out-expo (interpolate-size)",
+        "purpose": "Smooth <details> opening where supported."
+      },
+      {
+        "name": "scroll-timelines",
+        "value": "animation-timeline: view() / scroll(root)",
+        "purpose": "Process rail and lit numerals, proof frame clip-path open, blog reading-progress line."
+      },
+      {
+        "name": "view-transition",
+        "value": "out 200ms ease-out-quart, in 420ms ease-out-expo with 14px rise",
+        "purpose": "Cross-document page transitions."
       },
       {
         "name": "close-marquee",
-        "value": "80s linear infinite",
-        "purpose": "City-name marquee in the orange close; stops under reduced motion."
+        "value": "80s linear infinite; playbackRate follows scroll velocity (-8 to 8)",
+        "purpose": "City-name marquee in the orange close."
       },
       {
         "name": "reduced-motion",
         "value": "prefers-reduced-motion: reduce",
-        "purpose": "All transitions and animations collapse; climb and expand scripts do not arm. Lenis only for (pointer: fine) and (min-width: 1024px)."
+        "purpose": "Rise, play, marquee, window entrance and view transitions off; transitions/animations collapse to 0.01ms; climb typing, dots, counter tween and expand do not run; scroll timelines not attached. Stack --cover scale and header behaviour stay (scroll-position only). Lenis only for (pointer: fine) and (min-width: 1024px)."
       }
     ],
     "breakpoints": [
+      {
+        "name": "climb-narrow",
+        "value": "420px"
+      },
       {
         "name": "cards-2up",
         "value": "700px"
@@ -406,6 +726,50 @@
       {
         "name": "gutter-desktop",
         "value": "1200px"
+      },
+      {
+        "name": "climb-map",
+        "value": "(min-width: 1024px) and (min-height: 861px)"
+      }
+    ],
+    "documentedExceptions": [
+      {
+        "kind": "radius",
+        "value": "10px",
+        "token": "rounded.window",
+        "where": "The climb's browser window (Climb.astro .win).",
+        "why": "Copies the depicted browser; owner-pinned 2026-11-16."
+      },
+      {
+        "kind": "radius",
+        "value": "8px 8px 0 0",
+        "where": "The active browser tab (Climb.astro .tab).",
+        "why": "Depicted interface."
+      },
+      {
+        "kind": "radius",
+        "value": "6px",
+        "token": "rounded.row",
+        "where": "Local-pack result rows in the climb window (Climb.astro .row).",
+        "why": "Depicted Google interface."
+      },
+      {
+        "kind": "radius",
+        "value": "12px with one 4px tail corner",
+        "where": "Chat bubbles in the AI channel scene.",
+        "why": "Depicted chat interface."
+      },
+      {
+        "kind": "color",
+        "value": "#fff, #4285f4, #ea4335, #fbbc05, #34a853, #1558d6, #dfe5e1, #e6ebe8, #e8eee9, #dfe8e4, #c9e2ec, #8a9ea7, #7e959f",
+        "where": "Inside illustration frames only (climb window, channel scenes).",
+        "why": "Colours of the depicted Google / Maps interfaces, recorded as tertiary illustration-only tokens; never for page chrome."
+      },
+      {
+        "kind": "shadow",
+        "value": "0 1px 4px rgba(10, 46, 64, 0.12)",
+        "where": "Google-style search pills inside illustrations.",
+        "why": "Part of the depicted interface; allowed by The One Lifted Object Rule."
       }
     ]
   },
@@ -422,9 +786,9 @@
       "name": "Outline Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Default secondary action: ink outline on paper.",
+      "description": "Default secondary action: ink outline on paper; ink fills up from the bottom on hover.",
       "html": "<a class=\"ds-btn-o\" href=\"#\">Kontroll falas</a>",
-      "css": ".ds-btn-o{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 1.25rem;border-radius:4px;font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:600;font-size:1rem;line-height:1;border:1.5px solid var(--color-ink,#0a2e40);color:var(--color-ink,#0a2e40);background:transparent;text-decoration:none;transition:background-color 200ms cubic-bezier(.25,1,.5,1),transform 200ms cubic-bezier(.25,1,.5,1)}.ds-btn-o:hover{background:var(--color-paper-hi,#f7f9f7)}.ds-btn-o:active{transform:translateY(1px)}.ds-btn-o:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
+      "css": ".ds-btn-o{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 1.25rem;border-radius:4px;font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:600;font-size:1rem;line-height:1;border:1.5px solid var(--color-ink,#0a2e40);color:var(--color-ink,#0a2e40);background:transparent linear-gradient(var(--color-ink,#0a2e40),var(--color-ink,#0a2e40)) no-repeat 50% 100%/100% 0%;text-decoration:none;transition:background-size 380ms cubic-bezier(.16,1,.3,1),color 220ms cubic-bezier(.25,1,.5,1),transform 200ms cubic-bezier(.25,1,.5,1)}.ds-btn-o:hover{background-size:100% 100%;color:var(--color-paper,#eef2ef)}.ds-btn-o:active{transform:translateY(1px)}.ds-btn-o:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
     },
     {
       "name": "Ink Button",
@@ -445,9 +809,9 @@
       "name": "Search Bar",
       "kind": "input",
       "refersTo": "search-bar",
-      "description": "Pill query bar from the climb card; a depicted interface fragment, not a site search.",
+      "description": "Google-style search pill inside the climb's browser window; a depicted interface fragment with its small interface shadow, not a site search.",
       "html": "<div class=\"ds-q\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4\"/></svg><span>dentist në Prishtinë</span></div>",
-      "css": ".ds-q{display:flex;align-items:center;gap:10px;height:46px;max-width:420px;padding:0 14px;border-radius:999px;background:var(--color-paper,#eef2ef);color:var(--color-ink,#0a2e40);font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:500;font-size:.9375rem}.ds-q svg{color:var(--color-teal-ink,#0b6380);flex:none}"
+      "css": ".ds-q{display:flex;align-items:center;gap:8px;height:44px;max-width:420px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #dfe5e1;box-shadow:0 1px 4px rgba(10,46,64,.12);color:var(--color-ink,#0a2e40);font-family:var(--font-display,Archivo,Arial,sans-serif);font-weight:500;font-size:1rem}.ds-q svg{color:#4285f4;flex:none;order:2;margin-left:auto}"
     },
     {
       "name": "Topic Chip",
@@ -461,36 +825,36 @@
       "name": "Service Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Owner-requested service card: raised paper, rule border, the whole card is the link.",
+      "description": "Owner-requested service card: raised paper, rule border, the whole card is the link; ink wipes up from the bottom on hover.",
       "html": "<div class=\"ds-card\"><h3 class=\"ds-card-t\"><a href=\"#\">Google Business Profile</a></h3><p class=\"ds-card-d\">Profili në Maps, i plotë dhe i verifikuar.</p><p class=\"ds-card-p\">nga <b>150 €</b></p><span class=\"ds-card-go\">Më shumë</span></div>",
-      "css": ".ds-card{position:relative;display:flex;flex-direction:column;min-height:220px;max-width:280px;padding:22px 22px 20px;border:1px solid var(--color-rule,#c3cfca);border-radius:4px;background:var(--color-paper-hi,#f7f9f7);color:var(--color-ink,#0a2e40);font-family:var(--font-display,Archivo,Arial,sans-serif);transition:border-color 200ms}.ds-card:hover{border-color:var(--color-ink,#0a2e40)}.ds-card:has(a:focus-visible){outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}.ds-card-t{margin:0;font-size:1.375rem;font-weight:600;line-height:1.15;letter-spacing:-.025em}.ds-card-t a{color:inherit;text-decoration:none}.ds-card-t a::after{content:'';position:absolute;inset:0}.ds-card-t a:focus-visible{outline:none}.ds-card-d{margin:10px 0 0;font-size:.9875rem;line-height:1.45;color:var(--color-muted,#4a6573)}.ds-card-p{margin:auto 0 0;padding-top:18px;font-size:.875rem;color:var(--color-muted,#4a6573)}.ds-card-p b{font-weight:650;font-size:1.5rem;letter-spacing:-.035em;color:var(--color-ink,#0a2e40);font-variant-numeric:tabular-nums}.ds-card-go{margin-top:12px;padding-top:12px;border-top:1px solid var(--color-rule,#c3cfca);font-size:.9375rem;font-weight:600}"
+      "css": ".ds-card{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:220px;max-width:280px;padding:22px 22px 20px;border:1px solid var(--color-rule,#c3cfca);border-radius:4px;background:var(--color-paper-hi,#f7f9f7);color:var(--color-ink,#0a2e40);font-family:var(--font-display,Archivo,Arial,sans-serif);transition:border-color 200ms}.ds-card:hover{border-color:var(--color-ink,#0a2e40)}.ds-card::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:4px;background:var(--color-ink,#0a2e40);clip-path:inset(100% 0 0 0);transition:clip-path 520ms cubic-bezier(.16,1,.3,1)}.ds-card:hover::before{clip-path:inset(0 0 0 0)}.ds-card:hover .ds-card-t,.ds-card:hover .ds-card-p b,.ds-card:hover .ds-card-go{transition:color 260ms;color:var(--color-paper,#eef2ef)}.ds-card:hover .ds-card-d,.ds-card:hover .ds-card-p{transition:color 260ms;color:var(--color-muted-ink,#a9bec7)}.ds-card:hover .ds-card-go{transition:color 260ms;border-top-color:var(--color-ink-raised,#0f3a50)}.ds-card:has(a:focus-visible){outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}.ds-card-t{transition:color 260ms;margin:0;font-size:1.375rem;font-weight:600;line-height:1.15;letter-spacing:-.025em}.ds-card-t a{color:inherit;text-decoration:none}.ds-card-t a::after{content:'';position:absolute;inset:0}.ds-card-t a:focus-visible{outline:none}.ds-card-d{transition:color 260ms;margin:10px 0 0;font-size:.9875rem;line-height:1.45;color:var(--color-muted,#4a6573)}.ds-card-p{transition:color 260ms;margin:auto 0 0;padding-top:18px;font-size:.875rem;color:var(--color-muted,#4a6573)}.ds-card-p b{font-weight:650;font-size:1.5rem;letter-spacing:-.035em;color:var(--color-ink,#0a2e40);font-variant-numeric:tabular-nums}.ds-card-go{transition:color 260ms;margin-top:12px;padding-top:12px;border-top:1px solid var(--color-rule,#c3cfca);font-size:.9375rem;font-weight:600}"
     },
     {
       "name": "Header Navigation",
       "kind": "nav",
-      "description": "Paper header nav; current page and language marked by an orange underline.",
+      "description": "Paper header nav; orange underline draws in on hover and stays on the current page.",
       "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Shërbimet</a><a href=\"#\">Çmimet</a><a href=\"#\">Blogu</a><a href=\"#\">Kontakt</a></nav>",
-      "css": ".ds-nav{display:flex;gap:2px;background:var(--color-paper,#eef2ef);font-family:var(--font-display,Archivo,Arial,sans-serif)}.ds-nav a{display:grid;place-items:center;min-height:44px;padding:0 11px;font-weight:500;font-size:.9375rem;color:var(--color-ink,#0a2e40);text-decoration:none}.ds-nav a:hover{text-decoration:underline;text-decoration-color:var(--color-orange,#f07022);text-underline-offset:6px}.ds-nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;text-decoration-color:var(--color-orange,#f07022)}.ds-nav a:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
+      "css": ".ds-nav{display:flex;gap:2px;background:var(--color-paper,#eef2ef);font-family:var(--font-display,Archivo,Arial,sans-serif)}.ds-nav a{position:relative;display:grid;place-items:center;min-height:44px;padding:0 11px;font-weight:500;font-size:.9375rem;color:var(--color-ink,#0a2e40);text-decoration:none}.ds-nav a::after{content:'';position:absolute;left:11px;right:11px;bottom:8px;height:1.5px;background:var(--color-orange,#f07022);transform:scaleX(0);transform-origin:right;transition:transform 380ms cubic-bezier(.16,1,.3,1)}.ds-nav a:hover::after{transform:scaleX(1);transform-origin:left}.ds-nav a[aria-current=page]::after{transform:scaleX(1)}.ds-nav a:focus-visible{outline:2px solid var(--color-teal-ink,#0b6380);outline-offset:3px}"
     },
     {
-      "name": "Climb Result Card",
+      "name": "Climb Browser Window",
       "kind": "custom",
-      "refersTo": "result-row-you",
-      "description": "Signature: the one lifted card, rank gutter, apricot 'you' row with orange border, tabular clients counter.",
-      "html": "<div class=\"ds-climb\"><ol class=\"ds-rows\"><li><b>1</b><span>Klinika Dentare Arbëri<small>4.8 · 312 vlerësime</small></span></li><li class=\"you\"><b>2</b><span>Biznesi juaj<small>4.9 · 128 vlerësime</small></span></li><li><b>3</b><span>Dental Studio K<small>4.6 · 90 vlerësime</small></span></li></ol><div class=\"ds-foot\"><span>Klientë nga Google (ilustrim)</span><strong>+38</strong></div></div>",
-      "css": ".ds-climb{max-width:420px;background:var(--color-paper-hi,#f7f9f7);border:1px solid var(--color-rule,#c3cfca);border-radius:4px;box-shadow:0 1px 0 rgba(10,46,64,.04),0 18px 40px -22px rgba(10,46,64,.35);font-family:var(--font-display,Archivo,Arial,sans-serif);color:var(--color-ink,#0a2e40);overflow:hidden}.ds-rows{list-style:none;margin:0;padding:6px 10px 6px 0}.ds-rows li{display:grid;grid-template-columns:34px 1fr;align-items:center;height:50px}.ds-rows b{text-align:center;font-size:.875rem;font-weight:600;color:var(--color-muted,#4a6573);font-variant-numeric:tabular-nums}.ds-rows li:first-child b{color:var(--color-ink,#0a2e40)}.ds-rows span{display:flex;flex-direction:column;justify-content:center;gap:2px;height:44px;padding:0 12px;border:1px solid transparent;border-radius:4px;font-weight:600;font-size:.9875rem;letter-spacing:-.01em;transition:background-color 500ms,border-color 500ms}.ds-rows small{font-size:.75rem;font-weight:400;color:var(--color-muted,#4a6573)}.ds-rows li.you span{background:var(--color-apricot,#fce3d2);border-color:var(--color-orange,#f07022)}.ds-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:12px 14px 14px;border-top:1px solid var(--color-rule,#c3cfca);font-size:.8125rem;color:var(--color-muted,#4a6573)}.ds-foot strong{font-size:2.8rem;line-height:.9;font-weight:650;letter-spacing:-.045em;color:var(--color-orange-ink,#a64a0e);font-variant-numeric:tabular-nums}"
+      "refersTo": "browser-window",
+      "description": "Signature: the one lifted object. A browser window (10px) with address bar, a white Google results page (SVG wordmark in Google colours, search pill), local-pack rows (6px) with rating, category, open label and round buttons; the apricot 'you' row with an orange border; an ink annotation strip with 'Ilustrim' and the tabular orange-soft counter.",
+      "html": "<div class=\"ds-win\"><div class=\"ds-bar\"><span class=\"ds-addr\">google.com/search?q=dentist+Prishtinë</span></div><div class=\"ds-page\"><div class=\"ds-gh\"><svg class=\"ds-glogo\" viewBox=\"0 0 74 24\"><text x=\"0\" y=\"18.5\"><tspan fill=\"#4285f4\">G</tspan><tspan fill=\"#ea4335\">o</tspan><tspan fill=\"#fbbc05\">o</tspan><tspan fill=\"#4285f4\">g</tspan><tspan fill=\"#34a853\">l</tspan><tspan fill=\"#ea4335\">e</tspan></text></svg><div class=\"ds-q2\">dentist në Prishtinë</div></div><ol class=\"ds-rows\"><li><b>1</b><span class=\"r\"><span class=\"nm\">Biznesi juaj</span><small>4,9 ★ (128) · Dentist · <em>Hapur</em></small><i></i><i></i></span></li><li><b>2</b><span class=\"o\"><span class=\"nm\">Dentist A</span><small>4,8 ★ (212) · Dentist · <em>Hapur</em></small><i></i><i></i></span></li></ol></div><div class=\"ds-foot\"><span>Klientë nga Google<small>Ilustrim</small></span><strong>1.240</strong></div></div>",
+      "css": ".ds-win{max-width:520px;border:1px solid var(--color-rule,#c3cfca);border-radius:10px;overflow:hidden;background:var(--color-paper-2,#e3e9e5);box-shadow:0 1px 0 rgba(10,46,64,.04),0 22px 48px -24px rgba(10,46,64,.38);font-family:var(--font-display,Archivo,Arial,sans-serif);color:var(--color-ink,#0a2e40)}.ds-bar{display:flex;align-items:center;height:40px;padding:0 8px;background:#fff;border-bottom:1px solid var(--color-paper-2,#e3e9e5)}.ds-addr{flex:1;display:flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--color-paper,#eef2ef);font-size:.8125rem;white-space:nowrap;overflow:hidden}.ds-page{background:#fff;padding-bottom:6px}.ds-gh{display:flex;align-items:center;gap:12px;padding:12px 12px 6px}.ds-glogo{width:64px;height:20px;overflow:visible}.ds-glogo text{font-family:var(--font-display,Archivo,Arial,sans-serif);font-size:22px;font-weight:600}.ds-q2{flex:1;display:flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid #dfe5e1;box-shadow:0 1px 4px rgba(10,46,64,.12);font-weight:500;font-size:.9375rem}.ds-rows{list-style:none;margin:0;padding:4px 8px 0 0}.ds-rows li{display:grid;grid-template-columns:30px 1fr;align-items:center;height:56px}.ds-rows b{text-align:center;font-size:.8125rem;font-weight:600;color:var(--color-muted,#4a6573);font-variant-numeric:tabular-nums}.ds-rows li:first-child b{color:var(--color-ink,#0a2e40)}.ds-rows .r,.ds-rows .o{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:auto auto;column-gap:6px;align-items:center;height:52px;padding:0 8px 0 10px;border:1px solid transparent;border-radius:6px;background:#fff}.ds-rows .r{background:var(--color-apricot,#fce3d2);border-color:var(--color-orange,#f07022)}.ds-rows .nm{font-weight:600;font-size:1rem;letter-spacing:-.01em}.ds-rows small{grid-row:2;font-size:.75rem;color:var(--color-muted,#4a6573)}.ds-rows em{font-style:normal;font-weight:500;color:var(--color-teal-ink,#0b6380)}.ds-rows i{grid-row:1/3;width:28px;height:28px;border-radius:50%;border:1px solid #dfe5e1;background:#fff}.ds-rows .r i{border-color:var(--color-orange,#f07022)}.ds-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--color-ink,#0a2e40);color:var(--color-paper,#eef2ef);font-size:.8125rem}.ds-foot span{display:flex;flex-direction:column;gap:2px}.ds-foot small{font-size:.6875rem;color:var(--color-muted-ink,#a9bec7)}.ds-foot strong{font-size:2.4rem;line-height:.9;font-weight:650;letter-spacing:-.045em;color:var(--color-orange-soft,#f58a4b);font-variant-numeric:tabular-nums}"
     }
   ],
   "narrative": {
     "northStar": "The Climbing Result",
-    "overview": "The whole site is a search result list seen up close: a pale paper ground, petrol ink type, teal for anything that belongs to the search interface, and signal orange for exactly two meanings, \"you\" (the business that climbs) and \"act now\". The signature is a pinned results card on the home page where \"Biznesi juaj\" moves from #7 to #1 as the reader scrolls, customer dots stream into the top rows, and the #1 row then grows (clip-path) into a full-bleed ink field carrying a word-by-word statement. Everything else is calm: generous ruled rows, large tight headlines, plenty of paper.\n\nIt is a sister brand of Rafuna Consulting by owner decision: same paper, ink, teal and orange family, with orange used more freely. The ground is light on purpose, because the reader is a business owner on a mid-range Android phone, often outdoors. One face (Archivo at normal width) does all the work; hierarchy comes from size, weight and tight tracking, not from a second family. The rejected predecessor was a cadastral map world; nothing from it carries over except legacy variable names (see Colors).\n\nDensity is low and rhythmic: sections separated by a fluid section gap, content in ruled lists rather than tiles, a 4px corner everywhere a rectangle appears. Depth is flat; the single lifted object is the climb's result card.",
+    "overview": "The whole site is a search result list seen up close: a pale paper ground, petrol ink type, teal for anything that belongs to the search interface, and signal orange for exactly two meanings, \"you\" (the business that climbs) and \"act now\". The signature is a pinned browser window on the home page showing a Google results page where \"Biznesi juaj\" moves from #7 to #1 as the reader scrolls and gains a complete profile, a website button, reviews and directions on the way up; customer dots stream into the top rows, and the #1 row then grows (clip-path) into a full-bleed ink field carrying a word-by-word statement. Around it, the site moves like an agency site rather than a blog: headings rise out of a mask, the channel panels stack as you scroll, small interface scenes play once in view, and rails fill with scroll. The layout itself stays calm: generous ruled rows, large tight headlines, plenty of paper.\n\nIt is a sister brand of Rafuna Consulting by owner decision: same paper, ink, teal and orange family, with orange used more freely. The ground is light on purpose, because the reader is a business owner on a mid-range Android phone, often outdoors. One face (Archivo at normal width) does all the work; hierarchy comes from size, weight and tight tracking, not from a second family. The rejected predecessor was a cadastral map world; nothing from it carries over except legacy variable names (see Colors).\n\nDensity is low and rhythmic: sections separated by a fluid section gap, content in ruled lists rather than tiles, a 4px corner everywhere a rectangle appears. Depth is flat; the single lifted object is the climb's browser window.",
     "keyCharacteristics": [
       "Light paper ground, petrol ink text, full ink fields for the statement and the featured plan, a full orange field at the close.",
       "Orange means \"you\" or \"action\"; teal means search UI and links.",
       "One family, Archivo at normal width, set large and tight; tabular numerals for ranks, prices and counts.",
       "1px rules (ink to open a list, rule-grey between rows) instead of boxes and shadows.",
       "4px corners; pills only for interface fragments (search bars, topic chips, inline statement chips).",
-      "One scroll-driven signature, everything static under reduced motion."
+      "Scroll is the motion engine: one pinned signature (the climb), stacking channel panels, scroll-filled rails and frames, plus once-in-view heading rises and interface scenes; under reduced motion everything that plays on its own stops and the page is complete and static."
     ],
     "rules": [
       {
@@ -506,6 +870,11 @@
       {
         "name": "The One Orange Field Rule",
         "body": "A page gets at most one full orange field, and it is the close.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inside-the-Frame Rule",
+        "body": "Tertiary colours live only inside an illustration frame labelled \"ilustrim\". If a colour is needed outside a frame, it comes from the brand palette.",
         "section": "colors"
       },
       {
@@ -525,26 +894,28 @@
       },
       {
         "name": "The One Lifted Object Rule",
-        "body": "Only the climb's result card casts a shadow. Every other card, panel and button is flat with a 1px border or a tonal fill.",
+        "body": "Only the climb's browser window casts a shadow. Google-style search pills inside illustrations may carry their small interface shadow because the real interface does. Every other card, panel and button is flat with a 1px border or a tonal fill; stacked panels recede by scale and overlay, never by shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
       "Do use orange fill with deep-petrol text for the one primary action per view (WhatsApp), and orange-ink or orange-soft when orange must be text.",
-      "Do keep every rectangle at 4px corners; use pills only for search bars and chips that are pills in the interface they depict.",
+      "Do keep every rectangle at 4px corners; use pills only for search bars and chips that are pills in the interface they depict. Inside illustrations, copy the depicted interface (10px window, 6px result rows).",
       "Do separate content with 1px rules: an ink rule to open a list, rule-grey between rows.",
       "Do set ranks, prices and counts in tabular numerals at 600-650 with tight negative tracking.",
       "Do attach a source note (source and date) to every claim, and label illustrative numbers \"ilustrim\".",
       "Do keep tap targets at least 44px and buttons at 52px.",
-      "Do make every motion optional: static and complete under prefers-reduced-motion."
+      "Do make every motion optional: static and complete under prefers-reduced-motion, and never leave content invisible waiting for a scene to play.",
+      "Do tie motion to scroll position or arrival in view (rise, play, stack, rails)."
     ],
     "donts": [
-      "Don't add shadows to cards, buttons or panels; the climb's result card is the only lifted object.",
+      "Don't add shadows to cards, buttons or panels; the climb's browser window is the only lifted object (search pills inside illustrations keep their small interface shadow).",
       "Don't use orange for decoration, headings, or section bands other than the single close field.",
       "Don't introduce a second typeface or an expanded width of Archivo.",
       "Don't put uppercase, letter-spaced labels (kickers, eyebrows) above headings.",
       "Don't use icon tiles or icon-card rows; icons are inline SVG at text size inside buttons, chips and illustrations.",
       "Don't use rule-grey for text; it fails contrast and is for hairlines only.",
+      "Don't use the tertiary illustration colours (Google colours, results-page white, map tones) outside an illustration frame.",
       "Don't build new code on the deprecated aliases (film, brass, hair, ink-2)."
     ]
   }

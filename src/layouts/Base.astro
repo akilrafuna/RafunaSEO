@@ -81,6 +81,9 @@ const ui = t(lang);
     <Footer lang={lang} pageId={pageId} alternates={langVersions} />
     {actionBar && <ActionBar lang={lang} />}
     <script>
+      import '../scripts/motion';
+    </script>
+    <script>
       // Lenis only for mouse and trackpad on larger screens, never for touch, never under reduced motion.
       const fine = matchMedia('(pointer: fine) and (min-width: 1024px)').matches;
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -51,6 +51,7 @@ export const story = {
         qr: 'Na vlerësoni në Google Maps', qrNote: 'Kartela në tavolinë, linku në WhatsApp',
         places: ['Google', 'Bing', 'Apple Maps', 'Facebook'], same: 'Biznesi juaj · +383 44 …',
       },
+      serp: { tab: 'Kërkim me Google', tabs: ['Të gjitha', 'Harta', 'Imazhe', 'Lajme'], none: 'Pa vlerësime', incomplete: 'Profil i paplotë', rating: '4,9', reviews: '37', site: 'Faqja', route: 'Drejtimet' },
       note: 'Ilustrim me emra dhe numra shembull. Renditja varet nga konkurrenca dhe nga koha, dhe askush nuk mund ta garantojë vendin e parë. Ne punojmë për t’ju afruar sa më shumë.',
     },
     statement: [
@@ -124,6 +125,7 @@ export const story = {
         qr: 'Review us on Google Maps', qrNote: 'A card on the table, the link on WhatsApp',
         places: ['Google', 'Bing', 'Apple Maps', 'Facebook'], same: 'Your business · +383 44 …',
       },
+      serp: { tab: 'Google Search', tabs: ['All', 'Maps', 'Images', 'News'], none: 'No reviews', incomplete: 'Incomplete profile', rating: '4.9', reviews: '37', site: 'Website', route: 'Directions' },
       note: 'Illustration with example names and numbers. Rankings depend on competition and time, and nobody can guarantee first place. We work to bring you as close as possible.',
     },
     statement: [
@@ -197,6 +199,7 @@ export const story = {
         qr: 'Bewerten Sie uns auf Google Maps', qrNote: 'Karte auf dem Tisch, Link per WhatsApp',
         places: ['Google', 'Bing', 'Apple Maps', 'Facebook'], same: 'Ihr Unternehmen · +383 44 …',
       },
+      serp: { tab: 'Google Suche', tabs: ['Alle', 'Maps', 'Bilder', 'News'], none: 'Keine Rezensionen', incomplete: 'Profil unvollständig', rating: '4,9', reviews: '37', site: 'Website', route: 'Route' },
       note: 'Illustration mit Beispielnamen und -zahlen. Rankings hängen von Wettbewerb und Zeit ab, und niemand kann Platz eins garantieren. Wir arbeiten daran, Sie so nah wie möglich heranzubringen.',
     },
     statement: [

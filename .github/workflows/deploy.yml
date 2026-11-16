@@ -24,6 +24,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # While rafunaseo.com is not connected, the site is served from akilrafuna.github.io/RafunaSEO/,
+      # so every link and URL is built for that address (scripts/rebase.mjs).
+      # Once the custom domain works (Settings -> Pages -> Custom domain): delete these two lines and push.
+      SITE_URL: https://akilrafuna.github.io
+      BASE_PATH: /RafunaSEO
     steps:
       - name: Checkout
         uses: actions/checkout@v5

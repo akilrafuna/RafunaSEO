@@ -5,7 +5,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://rafunaseo.com',
+  // Until rafunaseo.com is connected the site is served from akilrafuna.github.io/RafunaSEO/;
+  // the deploy workflow sets SITE_URL and BASE_PATH for that (see scripts/rebase.mjs). Locally: the real domain.
+  site: process.env.SITE_URL || 'https://rafunaseo.com',
+  base: process.env.BASE_PATH || '/',
   output: 'static',
   trailingSlash: 'always',
   build: {

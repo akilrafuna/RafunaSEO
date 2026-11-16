@@ -10,6 +10,7 @@
   - `AAAA` records for `@`: 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153
   - `CNAME` for `www`: `<your-github-username>.github.io`
 - [ ] GitHub repo → Settings → Pages → **Custom domain: rafunaseo.com** → Save → wait for the DNS check → tick **Enforce HTTPS**.
+- [ ] **Same day:** in `.github/workflows/deploy.yml` delete the two lines `SITE_URL: https://akilrafuna.github.io` and `BASE_PATH: /RafunaSEO`, then push. Until the domain works, those lines build every link for `akilrafuna.github.io/RafunaSEO/` (see `scripts/rebase.mjs`); once the domain is connected they would break the links there.
 - [ ] Optional but recommended: in GitHub (Settings → Pages) verify the domain for your account, so nobody else can claim it.
 
 ## 2. The blog: set the launch date

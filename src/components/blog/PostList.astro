@@ -28,9 +28,14 @@ const H = h;
 <style>
   .plist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-ink); }
   li { border-bottom: 1px solid var(--color-rule); }
-  a { display: grid; gap: 8px; padding: 18px 0 20px; text-decoration: none; }
-  .t { font-weight: 600; font-size: clamp(1.125rem, 1.02rem + 0.5vw, 1.4rem); line-height: 1.22; letter-spacing: -0.02em; max-width: 40ch; }
-  a:hover .t { text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 0.18em; text-decoration-thickness: 1.5px; }
+  a { position: relative; display: grid; gap: 8px; padding: 18px 0 20px; text-decoration: none; isolation: isolate; }
+  /* hover: a raised-paper sweep from the left and the title nudges right */
+  a::before { content: ''; position: absolute; inset: 0 calc(-1 * min(var(--gutter), 20px)); z-index: -1; background: var(--color-paper-hi); transform: scaleX(0); transform-origin: left; transition: transform 520ms var(--ease-out-expo); }
+  .t { font-weight: 600; font-size: clamp(1.125rem, 1.02rem + 0.5vw, 1.4rem); line-height: 1.22; letter-spacing: -0.02em; max-width: 40ch; transition: transform 520ms var(--ease-out-expo); }
+  @media (hover: hover) {
+    a:hover::before { transform: scaleX(1); }
+    a:hover .t { transform: translateX(8px); text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 0.18em; text-decoration-thickness: 1.5px; }
+  }
   .d { color: var(--color-muted); font-size: 0.9875rem; max-width: 62ch; }
   .m { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8125rem; color: var(--color-muted); }
   .tp { color: var(--color-teal-ink); font-weight: 550; }

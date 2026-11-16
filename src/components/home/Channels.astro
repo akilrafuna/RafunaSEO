@@ -1,6 +1,9 @@
 ---
-// Three places customers search: drawn as small, honest interface fragments (labelled illustration),
-// one generous row each, separated by rules. No icon tiles.
+// Three places customers search, as panels that stack while you scroll: each one slides over the last,
+// and the one underneath recedes a little (scripts/motion.ts sets --cover). Each panel carries a small,
+// honest interface fragment (labelled illustration) that plays its own short scene once it is in view:
+// the pin drops on the map, the query types and your result arrives first, the AI answer comes in with your name.
+// Without JS, under reduced motion or on short screens: plain rows with the final frame of each scene.
 import Icon from '../Icon.astro';
 import Mark from '../Mark.astro';
 import { story } from '../../data/story';
@@ -11,21 +14,22 @@ const { lang } = Astro.props;
 const c = story[lang].channels;
 const u = c.ui;
 const illus = story[lang].climb.illus;
+const query = story[lang].climb.query;
 ---
 <section class="channels wrap" aria-labelledby="ch-h">
   <div class="head">
-    <h2 id="ch-h" class="h-lg">{c.h2}</h2>
+    <h2 id="ch-h" class="h-lg" data-rise>{c.h2}</h2>
     <p class="lede">{c.intro}</p>
   </div>
-  <ol class="rows">
-    {c.items.map((it) => (
-      <li class="item">
+  <ol class="rows" data-stack>
+    {c.items.map((it, i) => (
+      <li class:list={['item', `k-${it.id}`, { 'on-ink': it.id === 'search' }]} data-stack-item style={`--k:${i}`}>
         <div class="txt">
-          <h3 class="h-md">{it.title}</h3>
-          <p>{it.text}</p>
+          <h3 class="t">{it.title}</h3>
+          <p class="d">{it.text}</p>
           <a class="rule-link" href={pathFor(`service:${it.service}`, lang)}>{c.more}<span class="sr">: {it.title}</span><Icon name="arrow" /></a>
         </div>
-        <figure class="ui" aria-hidden="true">
+        <figure class="ui" aria-hidden="true" data-play>
           {it.id === 'maps' && (
             <div class="maps">
               <svg class="map" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
@@ -34,9 +38,10 @@ const illus = story[lang].climb.illus;
                 <path d="M120 -10 C 130 60, 170 120, 160 200" fill="none" stroke="#f7f9f7" stroke-width="10" />
                 <path d="M260 -10 C 250 70, 300 130, 330 200" fill="none" stroke="#f7f9f7" stroke-width="8" />
                 <path d="M-10 40 L 420 24" fill="none" stroke="#f7f9f7" stroke-width="6" />
-                <circle cx="70" cy="70" r="7" fill="#7e959f" /><circle cx="300" cy="150" r="7" fill="#7e959f" /><circle cx="345" cy="78" r="7" fill="#7e959f" />
+                <circle class="dot" cx="70" cy="70" r="7" fill="#7e959f" /><circle class="dot" cx="300" cy="150" r="7" fill="#7e959f" /><circle class="dot" cx="345" cy="78" r="7" fill="#7e959f" /><circle class="dot" cx="40" cy="160" r="7" fill="#7e959f" />
               </svg>
-              <span class="pin"><Mark size={40} color="var(--color-orange)" /></span>
+              <span class="ring"></span>
+              <span class="pin"><Mark size={44} color="var(--color-orange)" /></span>
               <div class="prof">
                 <p class="pn">{u.name}</p>
                 <p class="ps"><b>{u.status.split(' · ')[0]}</b> · {u.status.split(' · ')[1]}</p>
@@ -46,8 +51,8 @@ const illus = story[lang].climb.illus;
           )}
           {it.id === 'search' && (
             <div class="serp">
-              <p class="sq"><Icon name="search" size={16} />{story[lang].climb.query}</p>
-              <div class="res">
+              <p class="sq"><Icon name="search" size={16} /><span class="tq">{query}</span></p>
+              <div class="res mine">
                 <p class="url"><span class="fav"><Mark size={12} color="var(--color-orange)" /></span>{u.url}</p>
                 <p class="ttl">{u.title}</p>
                 <p class="dsc">{u.desc}</p>
@@ -62,6 +67,7 @@ const illus = story[lang].climb.illus;
           {it.id === 'ai' && (
             <div class="chat">
               <p class="bq">{u.q}</p>
+              <span class="typing"><i></i><i></i><i></i></span>
               <div class="ba">
                 <p>{u.a1}<b>{u.name}</b>{u.a2}</p>
                 <span class="src"><Mark size={11} color="var(--color-orange)" />{u.src}</span>
@@ -78,18 +84,30 @@ const illus = story[lang].climb.illus;
 <style>
   .channels { padding-top: var(--section); }
   .head { display: grid; gap: 16px; max-width: 900px; }
-  .rows { list-style: none; margin: 48px 0 0; padding: 0; }
-  .item { display: grid; gap: 24px; padding: 32px 0 40px; border-top: 1px solid var(--color-ink); }
-  .item:last-child { border-bottom: 1px solid var(--color-ink); }
-  .txt p { margin-top: 12px; max-width: 44ch; color: var(--color-muted); font-size: 1.0625rem; }
-  .txt .rule-link { margin-top: 10px; }
-  .ui { position: relative; margin: 0; border-radius: 4px; background: var(--color-paper-hi); border: 1px solid var(--color-rule); overflow: hidden; min-height: 230px; }
+  .rows { list-style: none; margin: 48px 0 0; padding: 0; display: grid; gap: 16px; }
+  .item {
+    --cover: 0;
+    position: relative; display: grid; gap: 24px; padding: 24px 20px 22px;
+    border-radius: 4px; border: 1px solid var(--color-rule); background: var(--color-paper-hi);
+    transform-origin: 50% 0; transform: scale(calc(1 - var(--cover) * 0.06));
+  }
+  .item::after { content: ''; position: absolute; inset: -1px; border-radius: 4px; background: var(--color-ink-deep); opacity: calc(var(--cover) * 0.12); pointer-events: none; }
+  .item.k-search { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .item.k-ai { background: var(--color-paper-2); }
+  .t { font-size: clamp(2.1rem, 1.35rem + 3.2vw, 4rem); line-height: 1; letter-spacing: -0.04em; }
+  .d { margin-top: 14px; max-width: 40ch; color: var(--color-muted); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.45; }
+  .on-ink .d { color: var(--color-muted-ink); }
+  .txt .rule-link { margin-top: 12px; }
+  .on-ink .rule-link { color: var(--color-paper); }
+  .ui { position: relative; margin: 0; border-radius: 4px; background: #fff; border: 1px solid var(--color-rule); overflow: hidden; min-height: 240px; color: var(--color-ink); }
+  .on-ink .ui { border-color: var(--color-ink-raised); }
   figcaption { position: absolute; right: 10px; bottom: 8px; font-size: 0.6875rem; color: var(--color-muted); }
 
   /* maps */
   .maps { position: relative; }
-  .map { width: 100%; height: 150px; display: block; }
-  .pin { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); }
+  .map { width: 100%; height: 160px; display: block; }
+  .pin { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); }
+  .ring { position: absolute; left: 50%; top: 62px; width: 48px; height: 18px; margin-left: -24px; border-radius: 50%; border: 2px solid var(--color-orange); opacity: 0; }
   .prof { padding: 14px 16px 30px; }
   .pn { font-weight: 650; font-size: 1.125rem; letter-spacing: -0.015em; }
   .ps { margin-top: 2px; font-size: 0.875rem; color: var(--color-muted); }
@@ -99,29 +117,78 @@ const illus = story[lang].climb.illus;
   .pb span:first-child { background: var(--color-teal-ink); border-color: var(--color-teal-ink); color: var(--color-paper-hi); }
 
   /* search */
-  .serp { padding: 14px 16px 30px; }
-  .sq { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--color-paper); font-size: 0.875rem; font-weight: 500; }
-  .sq :global(svg) { color: var(--color-teal-ink); }
-  .res { margin-top: 16px; }
+  .serp { padding: 16px 16px 30px; }
+  .sq { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid #dfe5e1; box-shadow: 0 1px 4px rgba(10, 46, 64, 0.12); font-size: 0.9375rem; font-weight: 500; }
+  .sq :global(svg) { color: var(--color-teal-ink); flex: none; }
+  .tq { white-space: nowrap; }
+  .res { margin-top: 16px; padding: 10px 12px; margin-inline: -12px; border-radius: 4px; }
   .url { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--color-muted); }
   .fav { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--color-paper); }
-  .ttl { margin-top: 6px; font-size: 1.125rem; line-height: 1.25; font-weight: 550; color: var(--color-teal-ink); letter-spacing: -0.01em; }
+  .ttl { margin-top: 6px; font-size: 1.1875rem; line-height: 1.25; font-weight: 550; color: var(--color-teal-ink); letter-spacing: -0.01em; }
   .dsc { margin-top: 4px; font-size: 0.875rem; line-height: 1.45; color: var(--color-muted); }
-  .res.other { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--color-paper-2); }
+  .res.other { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--color-paper-2); border-radius: 0; }
   .res.other .ttl { color: var(--color-muted); font-size: 1rem; }
   .res.other .fav { background: var(--color-paper-2); }
 
   /* ai */
   .chat { display: grid; gap: 12px; padding: 18px 16px 34px; }
+  .chat > .typing, .chat > .ba { grid-row: 2; grid-column: 1; }
   .bq { justify-self: end; max-width: 85%; padding: 10px 14px; border-radius: 12px 12px 4px 12px; background: var(--color-ink); color: var(--color-paper); font-size: 0.9375rem; line-height: 1.4; }
+  .typing { display: none; }
   .ba { max-width: 92%; padding: 12px 14px; border-radius: 12px 12px 12px 4px; background: var(--color-paper); font-size: 0.9375rem; line-height: 1.45; }
   .ba b { font-weight: 600; background: var(--color-apricot); padding: 0 3px; border-radius: 3px; }
   .src { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--color-orange); font-size: 0.8125rem; font-weight: 550; color: var(--color-orange-ink); }
 
+  /* ---------- the scenes (only when scripts/motion.ts armed the figure) ---------- */
+  .will-play .pin { transform: translate(-50%, -46px); opacity: 0; }
+  .will-play .dot { transform: scale(0); transform-box: fill-box; transform-origin: center; }
+  .will-play .prof > * { opacity: 0; transform: translateY(10px); }
+  .play .dot { transform: scale(1); transition: transform 600ms var(--ease-out-expo); }
+  .play .dot:nth-of-type(2) { transition-delay: 80ms; } .play .dot:nth-of-type(3) { transition-delay: 160ms; } .play .dot:nth-of-type(4) { transition-delay: 240ms; }
+  .play .pin { transform: translateX(-50%); opacity: 1; transition: transform 900ms var(--ease-out-expo) 300ms, opacity 200ms 300ms; }
+  .play .ring { animation: ring 1100ms var(--ease-out-expo) 900ms both; }
+  @keyframes ring { 0% { opacity: 0.9; transform: scale(0.3); } 100% { opacity: 0; transform: scale(2.4); } }
+  .play .prof > * { opacity: 1; transform: none; transition: opacity 500ms, transform 700ms var(--ease-out-expo); }
+  .play .prof > :nth-child(1) { transition-delay: 700ms; } .play .prof > :nth-child(2) { transition-delay: 800ms; } .play .prof > :nth-child(3) { transition-delay: 900ms; }
+
+  .will-play .tq { clip-path: inset(0 100% 0 0); }
+  .will-play .res { opacity: 0; transform: translateY(14px); }
+  .play .tq { clip-path: inset(0 0 0 0); transition: clip-path 1000ms steps(20) 200ms; }
+  .play .res { opacity: 1; transform: none; transition: opacity 400ms 1350ms, transform 800ms var(--ease-out-expo) 1350ms; }
+  .play .res.other { transition-delay: 1500ms; }
+  .play .res.mine { animation: flash 1400ms ease-out 1900ms; }
+  @keyframes flash { 0%, 30% { background: var(--color-apricot); } 100% { background: transparent; } }
+
+  .will-play .bq { opacity: 0; transform: translateY(12px); }
+  .will-play .ba { opacity: 0; transform: translateY(12px); }
+  .will-play .src { opacity: 0; transform: scale(0.8); }
+  .will-play .typing { display: inline-flex; gap: 4px; align-self: start; padding: 12px 14px; border-radius: 12px 12px 12px 4px; background: var(--color-paper); }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-muted); animation: bob 900ms ease-in-out infinite; }
+  .typing i:nth-child(2) { animation-delay: 120ms; } .typing i:nth-child(3) { animation-delay: 240ms; }
+  .play .typing i { animation-iteration-count: 2; }
+  @keyframes bob { 50% { transform: translateY(-3px); opacity: 0.5; } }
+  .play .bq { opacity: 1; transform: none; transition: opacity 400ms 150ms, transform 700ms var(--ease-out-expo) 150ms; }
+  .play .typing { animation: typing 1500ms linear both; }
+  @keyframes typing { 0%, 30% { opacity: 0; } 36%, 90% { opacity: 1; } 100% { opacity: 0; } }
+  .play .ba { opacity: 1; transform: none; transition: opacity 500ms 1400ms, transform 800ms var(--ease-out-expo) 1400ms; }
+  .play .src { opacity: 1; transform: none; transition: opacity 300ms 2000ms, transform 600ms var(--ease-out-expo) 2000ms; }
+
   @media (min-width: 900px) {
     .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 48px; max-width: none; }
-    .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; padding: 48px 0; }
-    .ui { min-height: 260px; }
-    .map { height: 170px; }
+    .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding: 48px 48px; min-height: 480px; }
+    .txt { align-self: stretch; display: flex; flex-direction: column; }
+    .txt .rule-link { margin-top: auto; align-self: flex-start; }
+    .d { margin-bottom: 28px; }
+    .ui { min-height: 300px; }
+    .map { height: 190px; }
+  }
+  /* the stack: only where a whole panel fits on the screen */
+  @media (min-height: 700px) {
+    .rows { gap: 0; }
+    .item { position: sticky; top: calc(16px + var(--k) * 14px); margin-bottom: 18vh; }
+    .item:last-child { margin-bottom: 0; }
+  }
+  @media (min-height: 700px) and (min-width: 900px) {
+    .item { top: calc(max(24px, 50vh - 290px) + var(--k) * 18px); margin-bottom: 30vh; }
   }
 </style>

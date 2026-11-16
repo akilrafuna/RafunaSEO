@@ -1,34 +1,60 @@
 ---
-// How we work: four steps in order (the numbers carry the sequence).
+// How we work: four steps in order (the numbers carry the sequence), on an ink field.
+// A rail runs through the numbers and fills orange as the section scrolls past, lighting each number in turn
+// (CSS scroll-driven animation where supported; elsewhere, and under reduced motion, it is simply full and lit).
 import { home } from '../../data/home';
 import type { Lang } from '../../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = home[lang].process;
 ---
-<section class="process wrap" aria-labelledby="proc-h">
-  <h2 id="proc-h" class="h-lg">{c.h2}</h2>
-  <ol>
-    {c.steps.map((s, i) => (
-      <li>
-        <span class="n num" aria-hidden="true">{i + 1}</span>
-        <h3>{s.title}</h3>
-        <p>{s.text}</p>
-      </li>
-    ))}
-  </ol>
+<section class="process on-ink" aria-labelledby="proc-h">
+  <div class="wrap">
+    <h2 id="proc-h" class="h-lg" data-rise>{c.h2}</h2>
+    <ol>
+      {c.steps.map((s, i) => (
+        <li style={`--n:${i}`}>
+          <span class="n num" aria-hidden="true">{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
 </section>
 <style>
-  .process { padding-top: var(--section); }
-  ol { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 0; counter-reset: none; }
-  li { display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; padding: 22px 0 26px; border-top: 1px solid var(--color-rule); }
-  li:first-child { border-top-color: var(--color-ink); }
-  .n { grid-row: span 2; font-weight: 600; font-size: 2.5rem; line-height: 0.9; letter-spacing: -0.05em; color: var(--color-orange-ink); }
+  .process { margin-top: var(--section); padding: clamp(72px, 10vw, 136px) 0; background: var(--color-ink); color: var(--color-paper); }
+  ol { position: relative; list-style: none; margin: 40px 0 0; padding: 0; display: grid; }
+  /* the rail: vertical beside the numbers on phones, horizontal above them from 900px */
+  ol::before, ol::after { content: ''; position: absolute; left: 21px; top: 26px; bottom: 40px; width: 2px; }
+  ol::before { background: var(--color-ink-raised); }
+  ol::after { background: var(--color-orange); transform-origin: top; }
+  li { position: relative; display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; padding: 22px 0 30px; }
+  .n { position: relative; z-index: 1; grid-row: span 2; align-self: start; width: 44px; padding: 2px 0 6px; background: var(--color-ink); text-align: center; font-weight: 600; font-size: 2.5rem; line-height: 0.9; letter-spacing: -0.05em; color: var(--color-orange-soft); }
   h3 { font-size: 1.375rem; letter-spacing: -0.02em; }
-  p { margin-top: 8px; color: var(--color-muted); font-size: 1rem; max-width: 40ch; }
-  @media (min-width: 900px) {
-    ol { grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 56px; }
-    li { grid-template-columns: 1fr; border-top: 1px solid var(--color-ink); padding-top: 20px; }
-    .n { grid-row: auto; font-size: 4rem; margin-bottom: 28px; }
+  p { margin-top: 8px; color: var(--color-muted-ink); font-size: 1.0625rem; max-width: 40ch; }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      ol::after { animation: rail linear both; animation-timeline: view(); animation-range: cover 15% cover 62%; }
+      .n { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 30%; }
+    }
   }
+  @keyframes rail { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes lit { from { color: #6e8894; } 60%, to { color: var(--color-orange-soft); } }
+
+  @media (min-width: 900px) {
+    ol { grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 64px; padding-top: 4px; }
+    ol::before, ol::after { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 2px; }
+    ol::after { transform-origin: left; }
+    li { grid-template-columns: 1fr; padding: 28px 0 0; }
+    .n { grid-row: auto; width: auto; padding: 0; background: none; text-align: left; font-size: 5rem; margin-bottom: 32px; }
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        ol::after { animation-name: rail-x; animation-range: cover 18% cover 44%; }
+        .n { animation-range: cover calc(19% + var(--n) * 6.5%) cover calc(25% + var(--n) * 6.5%); }
+      }
+    }
+  }
+  @keyframes rail-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 </style>
