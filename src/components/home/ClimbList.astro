@@ -1,0 +1,119 @@
+---
+// The Google Maps results list inside the climb's devices: "web" (laptop, Google Maps in Safari) or
+// "app" (phone, the Google Maps app's bottom sheet). Six made-up businesses and "you" (the last row).
+// scripts/climb.ts moves the rows and fills "your" result step by step; without JS this is the final frame.
+import Mark from '../Mark.astro';
+import { story } from '../../data/story';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang; variant: 'web' | 'app' }
+const { lang, variant } = Astro.props;
+const c = story[lang].climb;
+const st = c.stage;
+const serp = c.serp;
+const q0 = c.queries[0];
+const [cat0, city0] = q0.meta.split(' · ');
+const dec = (v: string) => (lang === 'en' ? v.replace(',', '.') : v);
+const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+// example ratings and "photo" tones of the made-up businesses; part of the illustration
+const rates = [['4,8', '212'], ['4,6', '97'], ['4,7', '154'], ['4,4', '61'], ['4,5', '88'], ['4,3', '40']];
+const tones = [['#d9cbb8', '#8a755f', '#f4ead9'], ['#b9cdd4', '#4f6d79', '#e7f1f4'], ['#d6d0c2', '#8d8571', '#f6f2e8'], ['#c2cdb8', '#61725c', '#eef3e8'], ['#d4c3c6', '#7c6468', '#f5ecee'], ['#c5ccd4', '#5b6875', '#edf1f5']];
+const star = 'M5 .7l1.33 2.75 3.02.42-2.2 2.1.54 3L5 7.56 2.31 9l.54-3-2.2-2.11 3.02-.42z';
+const stars = [0, 11, 22, 33, 44];
+---
+<div class:list={['cl', `cl-${variant}`]} data-list={variant}>
+  {letters.map((l, i) => (
+    <div class="r" data-row style={`--i:${i}`}>
+      <div class="rx">
+        <p class="nm"><span data-nm={l}>{`${q0.name} ${l}`}</span></p>
+        <p class="m1"><span class="rv">{dec(rates[i][0])}</span><svg class="st" viewBox="0 0 54 10">{stars.map((x) => <path transform={`translate(${x} 0)`} d={star} />)}</svg><span class="rc">({rates[i][1]})</span><span class="dt">·</span><span data-meta>{cat0}</span></p>
+        <p class="m2"><span class="op">{c.open}</span><span class="dt">·</span><span>{st.hours}</span></p>
+      </div>
+      <span class="bt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z" /></svg></span>
+      <span class="bt"><svg viewBox="0 0 24 24"><path d="M12 2.8l9.2 9.2-9.2 9.2L2.8 12z" /><path d="M9.6 14.4v-3h4.6M12.8 9.4l2 2-2 2" /></svg></span>
+      <span class="th" style={`--a:${tones[i][0]};--b:${tones[i][1]};--c:${tones[i][2]}`}></span>
+    </div>
+  ))}
+  <div class="r you" data-you>
+    <div class="rx">
+      <p class="nm"><Mark size={variant === 'web' ? 15 : 13} color="var(--color-orange)" /><span class="yn" data-you-name data-default={c.you}>{c.you}</span><span class="up" data-up>↑ <b data-up-n>2</b> <span class="upw" data-upw data-one={st.up1} data-many={st.up}>{st.up}</span></span></p>
+      <p class="m1">
+        <span class="f-none">{serp.none}</span>
+        <span class="f3"><span class="rv" data-rv>{dec(serp.rating)}</span><span class="sw"><svg class="st st0" viewBox="0 0 54 10">{stars.map((x) => <path transform={`translate(${x} 0)`} d={star} />)}</svg><span class="sf" data-stars><svg class="st" viewBox="0 0 54 10">{stars.map((x) => <path transform={`translate(${x} 0)`} d={star} />)}</svg></span></span><span class="rc">(<span data-rc>{serp.reviews}</span>)</span></span>
+        <span class="f1"><span class="dt">·</span><span data-meta>{cat0}</span></span>
+      </p>
+      <p class="m2"><span class="f-inc">{serp.incomplete}</span><span class="f1"><span class="op">{c.open}</span><span class="dt">·</span><span>{st.hours}</span></span></p>
+    </div>
+    <span class="bt f2" data-f2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z" /></svg></span>
+    <span class="bt f4" data-f4><svg viewBox="0 0 24 24"><path d="M12 2.8l9.2 9.2-9.2 9.2L2.8 12z" /><path d="M9.6 14.4v-3h4.6M12.8 9.4l2 2-2 2" /></svg></span>
+    <span class="th th-you"><span class="th-ph" data-photo></span><svg class="th-ic" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><circle cx="9" cy="10.5" r="1.8" /><path d="M20.5 15.5l-4.5-4.5-7.5 7.5" /></svg></span>
+  </div>
+</div>
+
+<style>
+  /* sizes are in the device's own pixels (the screens are scaled as a whole) */
+  .cl { position: relative; flex: none; height: calc(var(--rh) * 7); font-family: 'Roboto UI', Roboto, Arial, sans-serif; }
+  .cl-web { --rh: 60px; }
+  .cl-app { --rh: 51px; }
+  .r {
+    position: absolute; left: 0; right: 0; top: 0; height: var(--rh);
+    display: flex; align-items: center; gap: 8px; padding: 0 14px 0 20px;
+    background: #fff; border-bottom: 1px solid #ebebeb;
+    transform: translateY(calc((var(--i) + 1) * var(--rh)));
+    will-change: transform; transition: opacity 250ms;
+  }
+  :global(.climb.armed) .r { transform: none; }
+  .r:global(.past) { opacity: 0.5; }
+  :global(.climb.armed.pre) .r { opacity: 0; }
+  .rx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .rx p { margin: 0; display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .nm { gap: 5px; font-size: 15.5px; font-weight: 500; line-height: 1.25; color: #202124; letter-spacing: 0.1px; }
+  .nm > span:not(.up) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .m1, .m2 { font-size: 13px; line-height: 1.3; color: #70757a; }
+  .rx p > span { white-space: pre; }
+  .rv { margin-right: 4px; color: #3c4043; }
+  .st { flex: none; width: 58px; height: 11px; margin-right: 4px; fill: #fbbc04; }
+  .dt { margin: 0 5px; }
+  .op { color: #188038; }
+  .bt { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #dadce0; color: #1a73e8; background: #fff; }
+  .bt svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .th { position: relative; flex: none; width: 50px; height: 50px; margin-left: 4px; border-radius: 8px; overflow: hidden;
+    background: radial-gradient(70% 55% at 28% 22%, var(--c) 0%, rgba(255, 255, 255, 0) 62%), radial-gradient(60% 50% at 80% 90%, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0) 70%), linear-gradient(155deg, var(--a), var(--b));
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+
+  /* "you": the result that climbs and that the work fills in, step by step */
+  .you { z-index: 3; background: #fff7f0; box-shadow: inset 3px 0 0 #f07022; border-bottom-color: #f6e3d4; transition: box-shadow 400ms; }
+  :global(.climb.armed) .you { transform: none; }
+  .you { transform: translateY(0); }
+  .you .nm { font-weight: 700; }
+  .up { display: inline-flex; align-items: center; gap: 3px; flex: none; margin-left: 6px; padding: 2px 7px 2px 6px; border-radius: 10px; background: #e6f4ea; color: #137333; font-size: 11.5px; font-weight: 500; opacity: var(--lift, 0); transform: translateY(calc((1 - var(--lift, 0)) * 5px)); }
+  .up b { font-weight: 500; }
+  .you .f1, .you .f2, .you .f3, .you .f4 { display: none; }
+  .you .f-none, .you .f-inc { color: #b3541c; }
+  :global(.climb.s1) .you .f1 { display: inline-flex; opacity: var(--f1); }
+  :global(.climb.s1) .you .f-inc { display: none; }
+  :global(.climb.s2) .you .f2 { display: grid; opacity: var(--f2); transform: scale(calc(0.4 + 0.6 * var(--f2))); }
+  :global(.climb.s3) .you .f3 { display: inline-flex; align-items: center; }
+  :global(.climb.s3) .you .f-none { display: none; }
+  :global(.climb.s4) .you .f4 { display: grid; opacity: var(--f4); transform: scale(calc(0.4 + 0.6 * var(--f4))); }
+  .you .f2, .you .f4 { border-color: #f3b58a; color: #c2571a; }
+  .sw { position: relative; display: inline-flex; margin-right: 4px; }
+  .sw .st { margin-right: 0; }
+  .st0 { fill: #dadce0; }
+  .sf { position: absolute; left: 0; top: 0; overflow: hidden; width: calc(var(--f3) * 100%); }
+  .th-you { display: grid; place-items: center; background: #eef0f1; }
+  .th-ph { position: absolute; inset: 0; opacity: var(--f1); background: radial-gradient(70% 55% at 30% 24%, #fff1e2 0%, rgba(255, 255, 255, 0) 60%), radial-gradient(60% 50% at 80% 90%, rgba(80, 30, 0, 0.3), rgba(0, 0, 0, 0) 70%), linear-gradient(155deg, #f4c79f, #b9693a); }
+  .th-ic { position: relative; width: 22px; height: 22px; fill: none; stroke: #9aa0a6; stroke-width: 1.6; stroke-linejoin: round; opacity: calc(1 - var(--f1)); }
+  :global(.climb.won) .you { box-shadow: inset 3px 0 0 #f07022, 0 0 0 1.5px rgba(240, 112, 34, 0.6), 0 12px 26px -12px rgba(166, 74, 14, 0.55); }
+
+  /* the app's list: two lines, smaller photos, buttons only on "you" */
+  .cl-app .r { gap: 7px; padding: 0 12px 0 16px; }
+  .cl-app .nm { font-size: 14.5px; }
+  .cl-app .m1 { font-size: 12.5px; }
+  .cl-app .m2 { display: none; }
+  .cl-app .st { width: 52px; height: 10px; }
+  .cl-app .r:not(.you) .bt { display: none; }
+  .cl-app .bt { width: 28px; height: 28px; }
+  .cl-app .bt svg { width: 14px; height: 14px; }
+  .cl-app .th { width: 38px; height: 38px; border-radius: 7px; }
+  .cl-app .upw { display: none; }
+</style>

@@ -7,6 +7,8 @@ export type Seg = string | { chip: 'search' | 'phone' | 'pin'; text?: string } |
 
 export const climbRanks = [7, 5, 3, 2, 1];
 export const climbCounts = [4, 9, 15, 22, 31];
+// one id per climb query (same order in every language), used in shareable links: ?n=Name&k=dentist
+export const climbQueryIds = ['dentist', 'patundshmeri', 'kontabilist', 'rent-a-car', 'restorant', 'berber'];
 
 export const story = {
   sq: {
@@ -53,6 +55,27 @@ export const story = {
       },
       serp: { tab: 'Kërkim me Google', tabs: ['Të gjitha', 'Harta', 'Imazhe', 'Lajme'], none: 'Pa vlerësime', incomplete: 'Profil i paplotë', rating: '4,9', reviews: '37', site: 'Faqja', route: 'Drejtimet' },
       note: 'Ilustrim me emra dhe numra shembull. Renditja varet nga konkurrenca dhe nga koha, dhe askush nuk mund ta garantojë vendin e parë. Ne punojmë për t’ju afruar sa më shumë.',
+      stage: {
+        win: 'I pari. Dhe telefoni bie.',
+        maps: { find: 'Kërkoni në Google Maps', chips: ['Vlerësimi', 'Hapur tani', 'Orari', 'Të gjitha filtrat'], results: 'Rezultatet', web: 'Uebsajti', dir: 'Drejtimet', photos: 'Pa foto', top: ['Restorante', 'Hotele', 'Kafe', 'Farmaci', 'Parkim'] },
+        scroll: 'Lëvizni poshtë',
+        up: 'vende më lart', up1: 'vend më lart',
+        caller: 'Klient i ri', callKind: 'Thirrje · nga Google Maps', date: 'E enjte, 4 dhjetor',
+        short: 'Ilustrim me emra shembull. Askush nuk e garanton vendin e parë.',
+        tryH: 'Shihni biznesin tuaj në Google',
+        tryName: 'Emri i biznesit tuaj',
+        tryType: 'Lloji i biznesit',
+        tryGo: 'Shiheni',
+        city: 'Prishtinë', hours: 'Mbyllet në 20:00', now: 'tani', day: 'e enjte',
+        tabs: ['Të gjitha', 'Harta', 'Imazhe', 'Lajme', 'Video'],
+        notes: {
+          call: 'Thirrje hyrëse', callMsg: 'Klient i ri · nga Google Maps',
+          wa: 'WhatsApp · Arta', waMsg: 'Përshëndetje, a jeni të hapur sot?',
+          maps: 'Google Maps', mapsMsg: 'Dikush kërkoi drejtimet deri te ju',
+          review: 'Vlerësim i ri ★★★★★', reviewMsg: '“Shërbim shumë i mirë, e rekomandoj.”',
+          ai: 'WhatsApp · Blerim', aiMsg: 'Ju gjeta në ChatGPT. A punoni të shtunën?',
+        },
+      },
     },
     statement: [
       'Kur dikush shkruan', { chip: 'search', text: 'dentist në Prishtinë' }, ', Google i tregon disa emra. Klienti',
@@ -75,7 +98,7 @@ export const story = {
     },
     services: { h2: 'Shërbimet tona', intro: 'Pesë shërbime me çmim të qartë: katër janë pjesë e planeve mujore, një është faqja e internetit, që paguhet një herë.', from: 'nga', month: 'në muaj', once: 'një herë', more: 'Më shumë', all: 'Të gjitha shërbimet' },
     pricing: { h2: 'Çmimet e planeve mujore', intro: 'Çka paguani çdo muaj dhe çka bëjmë ne për ju në Google Maps, Google dhe AI. Minimumi 3 muaj, pastaj muaj pas muaji.', choose: 'Pyetni për këtë plan', rec: 'Rekomandimi ynë', month: 'në muaj', quote: 'Me ofertë', all: 'Të gjitha detajet e çmimeve' },
-    calc: { h2: 'Sa klientë shkojnë sot te konkurrentët?', intro: 'Çdo ditë dikush afër jush kërkon atë që ofroni. Vendosni numrat tuaj dhe shihni sa vlen ajo që po shkon te tjetri.' },
+    calc: { h2: 'Sa klientë ju duhen që të ia vlejë?', intro: 'Një numër që e dini vetë: sa fitoni nga një klient i ri. Shihni sa klientë në muaj e paguajnë planin.' },
     blog: { h2: 'Nga blogu', intro: 'Udhëzime praktike për Google Maps, kërkimin dhe AI-në, të shkruara për biznese në Kosovë.', all: 'Të gjithë artikujt', min: 'min lexim' },
     close: {
       h2: 'Le të shohim ku jeni sot.',
@@ -127,6 +150,27 @@ export const story = {
       },
       serp: { tab: 'Google Search', tabs: ['All', 'Maps', 'Images', 'News'], none: 'No reviews', incomplete: 'Incomplete profile', rating: '4.9', reviews: '37', site: 'Website', route: 'Directions' },
       note: 'Illustration with example names and numbers. Rankings depend on competition and time, and nobody can guarantee first place. We work to bring you as close as possible.',
+      stage: {
+        win: 'Number one. The phone rings.',
+        maps: { find: 'Search Google Maps', chips: ['Rating', 'Open now', 'Hours', 'All filters'], results: 'Results', web: 'Website', dir: 'Directions', photos: 'No photos', top: ['Restaurants', 'Hotels', 'Coffee', 'Pharmacies', 'Parking'] },
+        scroll: 'Scroll down',
+        up: 'places up', up1: 'place up',
+        caller: 'New customer', callKind: 'Call · from Google Maps', date: 'Thursday 4 December',
+        short: 'Illustration with example names. Nobody can guarantee first place.',
+        tryH: 'See your business on Google',
+        tryName: 'Your business name',
+        tryType: 'Type of business',
+        tryGo: 'Watch',
+        city: 'Prishtina', hours: 'Closes 8 pm', now: 'now', day: 'Thursday',
+        tabs: ['All', 'Maps', 'Images', 'News', 'Videos'],
+        notes: {
+          call: 'Incoming call', callMsg: 'New customer · from Google Maps',
+          wa: 'WhatsApp · Arta', waMsg: 'Hi, are you open today?',
+          maps: 'Google Maps', mapsMsg: 'Someone asked for directions to you',
+          review: 'New review ★★★★★', reviewMsg: '“Great service, I recommend it.”',
+          ai: 'WhatsApp · Blerim', aiMsg: 'Found you on ChatGPT. Are you open on Saturday?',
+        },
+      },
     },
     statement: [
       'When someone types', { chip: 'search', text: 'dentist in Prishtina' }, ', Google shows a few names. The customer',
@@ -149,7 +193,7 @@ export const story = {
     },
     services: { h2: 'Our services', intro: 'Five services with clear prices: four are part of the monthly plans, one is a website, paid once.', from: 'from', month: 'per month', once: 'one-time', more: 'More', all: 'All services' },
     pricing: { h2: 'Monthly plan prices', intro: 'What you pay each month and what we do for you on Google Maps, Google and AI. Minimum 3 months, then month to month.', choose: 'Ask about this plan', rec: 'Our recommendation', month: 'per month', quote: 'On quote', all: 'All pricing details' },
-    calc: { h2: 'How many customers go to competitors today?', intro: 'Every day someone near you searches for what you offer. Enter your own numbers and see what the business going elsewhere is worth.' },
+    calc: { h2: 'How many customers until it pays for itself?', intro: 'One number you already know: what a new customer brings you. See how many customers a month cover the plan.' },
     blog: { h2: 'From the blog', intro: 'Practical guides to Google Maps, search and AI, written for businesses in Kosovo.', all: 'All articles', min: 'min read' },
     close: {
       h2: 'Let’s see where you stand today.',
@@ -201,6 +245,27 @@ export const story = {
       },
       serp: { tab: 'Google Suche', tabs: ['Alle', 'Maps', 'Bilder', 'News'], none: 'Keine Rezensionen', incomplete: 'Profil unvollständig', rating: '4,9', reviews: '37', site: 'Website', route: 'Route' },
       note: 'Illustration mit Beispielnamen und -zahlen. Rankings hängen von Wettbewerb und Zeit ab, und niemand kann Platz eins garantieren. Wir arbeiten daran, Sie so nah wie möglich heranzubringen.',
+      stage: {
+        win: 'Platz eins. Das Telefon klingelt.',
+        maps: { find: 'In Google Maps suchen', chips: ['Bewertung', 'Jetzt geöffnet', 'Öffnungszeiten', 'Alle Filter'], results: 'Ergebnisse', web: 'Website', dir: 'Route', photos: 'Keine Fotos', top: ['Restaurants', 'Hotels', 'Cafés', 'Apotheken', 'Parken'] },
+        scroll: 'Nach unten scrollen',
+        up: 'Plätze höher', up1: 'Platz höher',
+        caller: 'Neuer Kunde', callKind: 'Anruf · über Google Maps', date: 'Donnerstag, 4. Dezember',
+        short: 'Illustration mit Beispielnamen. Niemand kann Platz eins garantieren.',
+        tryH: 'Sehen Sie Ihr Unternehmen bei Google',
+        tryName: 'Name Ihres Unternehmens',
+        tryType: 'Branche',
+        tryGo: 'Ansehen',
+        city: 'Prishtina', hours: 'Schließt um 20:00', now: 'jetzt', day: 'Donnerstag',
+        tabs: ['Alle', 'Maps', 'Bilder', 'News', 'Videos'],
+        notes: {
+          call: 'Eingehender Anruf', callMsg: 'Neuer Kunde · über Google Maps',
+          wa: 'WhatsApp · Arta', waMsg: 'Hallo, haben Sie heute geöffnet?',
+          maps: 'Google Maps', mapsMsg: 'Jemand hat die Route zu Ihnen angefragt',
+          review: 'Neue Bewertung ★★★★★', reviewMsg: '„Sehr guter Service, klare Empfehlung.“',
+          ai: 'WhatsApp · Blerim', aiMsg: 'Habe Sie über ChatGPT gefunden. Haben Sie samstags offen?',
+        },
+      },
     },
     statement: [
       'Wenn jemand', { chip: 'search', text: 'Zahnarzt Prishtina' }, 'eintippt, zeigt Google ein paar Namen. Der Kunde',
@@ -223,7 +288,7 @@ export const story = {
     },
     services: { h2: 'Unsere Leistungen', intro: 'Fünf Leistungen mit klaren Preisen: vier gehören zu den Monatsplänen, eine ist die Website, einmalig bezahlt.', from: 'ab', month: 'pro Monat', once: 'einmalig', more: 'Mehr', all: 'Alle Leistungen' },
     pricing: { h2: 'Preise der Monatspläne', intro: 'Was Sie monatlich zahlen und was wir für Sie bei Google Maps, Google und KI tun. Mindestens 3 Monate, danach monatlich.', choose: 'Zu diesem Plan anfragen', rec: 'Unsere Empfehlung', month: 'pro Monat', quote: 'Auf Anfrage', all: 'Alle Preisdetails' },
-    calc: { h2: 'Wie viele Kunden gehen heute zur Konkurrenz?', intro: 'Jeden Tag sucht jemand in Ihrer Nähe nach dem, was Sie anbieten. Geben Sie Ihre eigenen Zahlen ein und sehen Sie, was das wert ist.' },
+    calc: { h2: 'Ab wie vielen Kunden rechnet es sich?', intro: 'Eine Zahl, die Sie kennen: was Ihnen ein neuer Kunde bringt. Sehen Sie, wie viele Kunden im Monat den Plan bezahlen.' },
     blog: { h2: 'Aus dem Blog', intro: 'Praktische Anleitungen zu Google Maps, Suche und KI, geschrieben für Unternehmen im Kosovo.', all: 'Alle Artikel', min: 'Min. Lesezeit' },
     close: {
       h2: 'Schauen wir, wo Sie heute stehen.',

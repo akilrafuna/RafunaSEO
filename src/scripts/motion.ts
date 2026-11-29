@@ -67,7 +67,7 @@ function play() {
     io.unobserve(el);
     // once the arrival is over, drop the stagger delays so hover states answer at once
     setTimeout(() => el.classList.add('played'), 2600);
-  }), { threshold: 0, rootMargin: '0px 0px -15% 0px' });
+  }), { threshold: 0, rootMargin: '0px 0px 8% 0px' });
   els.forEach((el) => {
     // anything already on screen when the script runs plays at once (never left invisible)
     const r = el.getBoundingClientRect();

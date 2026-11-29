@@ -9,14 +9,14 @@ export type Meta = { title: string; description: string; h1: string; h1Sub?: str
 export const meta: Record<string, L<Meta>> = {
   home: {
     sq: {
-      title: 'Rafuna SEO: agjenci SEO lokale në Kosovë, Google Maps dhe AI',
+      title: 'Rafuna SEO: agjenci SEO lokale në Prishtinë dhe Kosovë',
       description: 'Agjenci SEO lokale në Kosovë. Ju ngjitim më lart në Google Maps, në Google dhe në përgjigjet e AI-së, që t’ju gjejnë më shumë klientë. Nga 300 € në muaj.',
       h1: 'Më lart në Google. Më shumë klientë.',
       h1Sub: 'Agjenci SEO lokale në Kosovë',
       answer: 'Rafuna SEO është agjenci SEO lokale në Kosovë. Bëjmë që bizneset lokale t’i gjejnë klientët në Google Maps, në kërkimin e Google-it dhe në përgjigjet e ChatGPT, Gemini dhe Perplexity. Punojmë në shqip, anglisht dhe gjermanisht, me plane mujore nga 300 €.',
     },
     en: {
-      title: 'Rafuna SEO: local SEO agency in Kosovo, Google Maps and AI',
+      title: 'Rafuna SEO: local SEO company in Prishtina, Kosovo',
       description: 'Local SEO agency in Kosovo. We move you up on Google Maps, Google Search and AI answers so more customers find you. Plans from €300 a month.',
       h1: 'Higher on Google. More customers.',
       h1Sub: 'Local SEO agency in Kosovo',
@@ -72,22 +72,22 @@ export const meta: Record<string, L<Meta>> = {
   },
   'case:rafuna-consulting': {
     sq: {
-      title: 'Rafuna Consulting, Prishtinë: rasti ynë i parë',
-      description: 'Faqe në shqip, anglisht e gjermanisht, schema, llms.txt dhe kartelë vlerësimesh për një zyrë kontabiliteti në Prishtinë. Çka bëmë dhe çka mund të provojmë.',
+      title: 'Rafuna Consulting: nga 3 thirrje në vit në 2–3 në javë',
+      description: 'Zyrë kontabiliteti në Prishtinë: faqe në tri gjuhë, profil i plotë në Google dhe kartelë vlerësimesh. Nga rreth 3 thirrje në vit në 2–3 në javë, sipas zyrës.',
       h1: 'Rafuna Consulting: faqe dhe SEO lokal për një zyrë kontabiliteti në Prishtinë',
-      answer: 'Për Rafuna Consulting, zyrë kontabiliteti në Prishtinë që nga viti 2009, ndërtuam faqen në tri gjuhë me schema dhe llms.txt, shkruam udhëzues për afatet tatimore dhe bëmë kartelën për vlerësime në Google Maps. E themi hapur: është biznesi i babait të themeluesit tonë dhe klienti ynë i parë.',
+      answer: 'Për Rafuna Consulting, zyrë kontabiliteti në Prishtinë që nga viti 2009, ndërtuam faqen në tri gjuhë me schema dhe llms.txt, shkruam udhëzues për afatet tatimore, plotësuam profilin në Google me foto dhe bëmë kartelën për vlerësime në Google Maps. Me planin Kudo (1.000 € në muaj), sipas zyrës, thirrjet u rritën nga rreth 3 në vit në 2–3 në javë. E themi hapur: është biznesi i babait të themeluesit tonë dhe klienti ynë i parë.',
     },
     en: {
-      title: 'Rafuna Consulting, Prishtina: our first case study',
-      description: 'A website in Albanian, English and German, schema, llms.txt and a review card for an accounting firm in Prishtina. What we did and what we can prove.',
+      title: 'Rafuna Consulting: from 3 calls a year to 2–3 a week',
+      description: 'An accounting firm in Prishtina: a three-language website, a complete Google profile and a review card. From about 3 calls a year to 2–3 a week, as the firm reports.',
       h1: 'Rafuna Consulting: website and local SEO for an accounting firm in Prishtina',
-      answer: 'For Rafuna Consulting, an accounting firm in Prishtina since 2009, we built the website in three languages with schema and llms.txt, wrote tax-deadline guides and made the Google Maps review card. We say it openly: it is the business of our founder’s father, and our first client.',
+      answer: 'For Rafuna Consulting, an accounting firm in Prishtina since 2009, we built the website in three languages with schema and llms.txt, wrote tax-deadline guides, completed its Google profile with photos and made the Google Maps review card. On the Everywhere plan (€1,000 a month), the firm reports calls went from about 3 a year to 2–3 a week. We say it openly: it is the business of our founder’s father, and our first client.',
     },
     de: {
-      title: 'Rafuna Consulting, Prishtina: unsere erste Referenz',
-      description: 'Website auf Albanisch, Englisch und Deutsch, Schema, llms.txt und Bewertungskarte für ein Steuerbüro in Prishtina. Was wir gemacht haben und was belegt ist.',
+      title: 'Rafuna Consulting: von 3 Anrufen im Jahr auf 2–3 pro Woche',
+      description: 'Steuerbüro in Prishtina: dreisprachige Website, vollständiges Google-Profil und Bewertungskarte. Laut Büro von etwa 3 Anrufen im Jahr auf 2–3 pro Woche.',
       h1: 'Rafuna Consulting: Website und lokales SEO für ein Steuerbüro in Prishtina',
-      answer: 'Für Rafuna Consulting, ein Buchhaltungs- und Steuerbüro in Prishtina seit 2009, haben wir die Website in drei Sprachen mit Schema und llms.txt gebaut, Ratgeber zu Steuerfristen geschrieben und die Bewertungskarte für Google Maps gestaltet. Wir sagen es offen: Es ist das Unternehmen des Vaters unseres Gründers und unser erster Kunde.',
+      answer: 'Für Rafuna Consulting, ein Buchhaltungs- und Steuerbüro in Prishtina seit 2009, haben wir die Website in drei Sprachen mit Schema und llms.txt gebaut, Ratgeber zu Steuerfristen geschrieben, das Google-Profil mit Fotos vervollständigt und die Bewertungskarte für Google Maps gestaltet. Mit dem Plan Überall (1.000 € im Monat) stiegen die Anrufe laut Büro von etwa 3 im Jahr auf 2–3 pro Woche. Wir sagen es offen: Es ist das Unternehmen des Vaters unseres Gründers und unser erster Kunde.',
     },
   },
   guide: {

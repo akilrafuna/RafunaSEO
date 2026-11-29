@@ -8,7 +8,8 @@ export function initExpand() {
   if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const field = root.querySelector<HTMLElement>('[data-field]');
   const words = [...root.querySelectorAll<HTMLElement>('.w')];
-  const youRow = document.querySelector<HTMLElement>('[data-climb] [data-you]');
+  // the visible "you" row (the laptop's list or the phone's, depending on the screen)
+  const youRow = [...document.querySelectorAll<HTMLElement>('[data-climb] [data-you]')].find((el) => el.offsetParent !== null) ?? null;
   if (!field) return;
   root.classList.add('armed');
 

@@ -1,44 +1,90 @@
 ---
-// Hero + the climb. One section: the hero copy and the steps scroll on the left (below on phones),
-// a browser window with a Google results page stays in view (sticky) and re-orders as each step becomes active.
-// State lives in data-state on the section (plus cumulative s1..s4 classes); every row carries its slot per state
-// as CSS vars, so the motion is CSS transitions and the script only flips the state. Without JS: final state.
-// Each step changes "your" result itself: the profile fills in, the website button appears, the reviews arrive,
-// directions appear. That is the illustration of the work; there are no separate drawings.
+// Hero, then the climb as one pinned scene, styled like an Apple product shot: a MacBook showing Google Maps
+// in Safari, an iPhone in front of it, and on the left the rank rolling down with the chapters of the work.
+// Scroll drives everything (scripts/climb.ts): the search types itself as the scene arrives, the results load,
+// and "your" result climbs from #7 to #1 while each step changes it (photos, website, reviews, directions).
+// From #2 the iPhone wakes up; at #1 the camera moves to it and the calls and messages come in.
+// Phones show only the iPhone, running the Google Maps app, with the messages as banners.
+// Everything inside the devices is an ILLUSTRATION (example names, made-up counts) and says so.
+// Without JS or under reduced motion: no pin, the final frame.
 import Icon from '../Icon.astro';
-import Mark from '../Mark.astro';
-import { story, climbRanks, climbCounts } from '../../data/story';
+import ClimbList from './ClimbList.astro';
+import { story, climbRanks, climbCounts, climbQueryIds } from '../../data/story';
 import { waLink, telLink, site, type Lang } from '../../data/site';
 import { pathFor } from '../../data/routes';
 import { t } from '../../data/ui';
+import { MARK } from '../../lib/mark';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = story[lang];
 const c = s.climb;
-const serp = c.serp;
+const st = c.stage;
 const ui = t(lang);
 const q0 = c.queries[0];
-const cat0 = q0.meta.split(' · ')[0];
-const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-const dec = (v: string) => (lang === 'en' ? v.replace(',', '.') : v);
-// example ratings of the other (made-up) businesses; part of the illustration
-const rates = [['4,8', '212'], ['4,6', '97'], ['4,7', '154'], ['4,4', '61'], ['4,5', '88'], ['4,3', '40']];
-const qUrl = (q: string) => `google.com/search?q=${q.replace(/ /g, '+')}`;
-
-// Slot (0-based) of every row in every state. Row 6 is "you".
-const ROWS = 7;
-const slots = climbRanks.map((rank) => {
-  const you = rank - 1;
-  const others = Array.from({ length: ROWS }, (_, i) => i).filter((i) => i !== you);
-  return [...others, you];
-});
-const rows = [...letters.map((l) => `${q0.name} ${l}`), c.you].map((name, i) => ({ name, you: i === ROWS - 1, slots: slots.map((st) => st[i]) }));
-const last = climbRanks.length - 1;
+const last = climbCounts.length - 1;
 const nf = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'de-DE');
-const star = 'M5 .7l1.33 2.75 3.02.42-2.2 2.1.54 3L5 7.56 2.31 9l.54-3-2.2-2.11 3.02-.42z';
+const chapters = [c.start.title, ...c.steps.map((x) => x.title)];
+
+// ---- the map (Google Maps light style), drawn once and used by the laptop and the phone ----
+// 640 × 600 units. Your pin sits at YOU; the other pins carry the same letters as the list.
+const YOU = [200, 262];
+const PINS: [string, number, number][] = [['A', 92, 176], ['B', 214, 128], ['C', 318, 214], ['D', 104, 352], ['E', 286, 372], ['F', 176, 462]];
+function mapSvg(id: string) {
+  let blocks = '';
+  for (let gx = 0; gx < 16; gx++) {
+    for (let gy = 0; gy < 15; gy++) {
+      const x = gx * 42 + ((gy % 2) * 12) - 10;
+      const y = gy * 42 - 8;
+      const w = 26 + ((gx * 7 + gy * 3) % 11);
+      const h = 22 + ((gx * 5 + gy * 11) % 9);
+      if (y > 448 && x < 420) continue; // river
+      if (x > 410 && x < 600 && y > 100 && y < 240) continue; // park
+      blocks += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`;
+    }
+  }
+  const pin = (x: number, y: number) => `<g transform="translate(${x} ${y})"><path d="M0 0C-1.6-6.4-9.6-11.2-9.6-19.2a9.6 9.6 0 1 1 19.2 0C9.6-11.2 1.6-6.4 0 0z" fill="#ea4335" stroke="#b31412" stroke-width=".8"/><circle cy="-19.2" r="3.4" fill="#a50e0e"/></g>`;
+  return `
+  <rect x="-200" y="-200" width="1040" height="1000" fill="#f3f1ec"/>
+  <path d="M-200 486C40 456 150 520 280 498S470 440 840 470V800H-200Z" fill="#a8cdf3"/>
+  <rect x="418" y="112" width="176" height="122" rx="10" fill="#cde9c6"/>
+  <rect x="30" y="30" width="96" height="64" rx="8" fill="#cde9c6"/>
+  <g fill="#e8e4dc">${blocks}</g>
+  <g fill="none" stroke-linecap="round">
+    <path id="${id}-r1" d="M-200 232C60 216 260 262 420 240S640 214 840 226" stroke="#ddd8cd" stroke-width="15"/>
+    <path d="M-200 232C60 216 260 262 420 240S640 214 840 226" stroke="#fff" stroke-width="11"/>
+    <path d="M-200 108C120 126 380 80 840 100" stroke="#f0c75a" stroke-width="12"/>
+    <path d="M-200 108C120 126 380 80 840 100" stroke="#fde293" stroke-width="8"/>
+    <path id="${id}-r2" d="M308-200C296 60 324 230 306 420S300 640 312 800" stroke="#ddd8cd" stroke-width="12"/>
+    <path d="M308-200C296 60 324 230 306 420S300 640 312 800" stroke="#fff" stroke-width="8"/>
+    <path d="M-200 360C80 352 300 376 840 340" stroke="#fff" stroke-width="5"/>
+    <path d="M150-200C146 120 170 360 150 800" stroke="#fff" stroke-width="5"/>
+    <path d="M470-200C480 200 452 400 472 800" stroke="#fff" stroke-width="5"/>
+    <path d="M-200 168H840M-200 300H840M-200 420H840" stroke="#fff" stroke-width="2.5"/>
+    <path d="M64-200V800M232-200V800M392-200V800M548-200V800" stroke="#fff" stroke-width="2.5"/>
+  </g>
+  <g font-family="Roboto, Arial, sans-serif" font-size="10.5" fill="#7a7a7a" letter-spacing=".2">
+    <text><textPath href="#${id}-r1" startOffset="54%">Bulevardi Bill Clinton</textPath></text>
+    <text><textPath href="#${id}-r2" startOffset="58%">Rr. Agim Ramadani</textPath></text>
+  </g>
+  <g font-family="Roboto, Arial, sans-serif" font-size="11" font-weight="500">
+    ${PINS.map(([l, x, y]) => `<g data-mpin="${l}">${pin(x, y)}<text x="${x + 12}" y="${y - 15}" fill="#b3261e" stroke="#fff" stroke-width="3" paint-order="stroke" data-nm="${l}">${q0.name} ${l}</text></g>`).join('')}
+    <circle data-ring cx="${YOU[0]}" cy="${YOU[1] - 20}" r="16" fill="none" stroke="#f07022" stroke-width="2" opacity="0"/>
+    <g data-ypin transform="translate(${YOU[0]} ${YOU[1]}) scale(1.35)"><g transform="translate(-11 -29) scale(.125)"><path d="${MARK}" fill="#f07022" fill-rule="evenodd" transform="translate(-40 -12)"/></g></g>
+    <text data-ylabel x="${YOU[0] + 16}" y="${YOU[1] - 22}" fill="#a64a0e" font-weight="700" font-size="12" stroke="#fff" stroke-width="3.2" paint-order="stroke" data-you-name data-default="${c.you}">${c.you}</text>
+  </g>`;
+}
+const signal = '<svg viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="5" width="3" height="6" rx=".8"/><rect x="9.2" y="2.6" width="3" height="8.4" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg>';
+const wifi = '<svg viewBox="0 0 15 11"><path d="M7.5 11L9.6 8.6a3 3 0 0 0-4.2 0z"/><path d="M3.3 6.2a6 6 0 0 1 8.4 0l-1.3 1.5a4 4 0 0 0-5.8 0z"/><path d="M1 3.6a9.3 9.3 0 0 1 13 0l-1.3 1.5a7.3 7.3 0 0 0-10.4 0z"/></svg>';
+const battery = '<svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.2" y="2.2" width="17" height="7.6" rx="1.8"/><path d="M25 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" opacity=".5"/></svg>';
 ---
-<section class="climb s1 s2 s3 s4" data-climb data-state={last} data-quiet-bar data-quiet-head="climb" aria-labelledby="hero-h">
-  <div class="hero wrap-l">
+<style is:global>
+  /* device fonts, used only inside the mockups: Inter for Apple's UI, Roboto for Google Maps */
+  @font-face { font-family: 'Inter UI'; src: url('../../assets/fonts/inter-ui.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: 'Roboto UI'; src: url('../../assets/fonts/roboto-ui.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+</style>
+
+<div class="hero wrap">
+  <div class="hcopy">
     <h1 id="hero-h" class="h1">
       <span class="l">{s.hero.a}</span>
       <span class="l">{s.hero.b}</span>
@@ -51,104 +97,149 @@ const star = 'M5 .7l1.33 2.75 3.02.42-2.2 2.1.54 3L5 7.56 2.31 9l.54-3-2.2-2.11 
     </div>
     <p class="tel">{s.hero.or} <a href={telLink}>{site.phoneDisplay}</a></p>
   </div>
+  <form class="try" data-try hidden>
+    <p class="try-h">{st.tryH}</p>
+    <label class="sr" for="try-n">{st.tryName}</label>
+    <input id="try-n" class="fld" data-try-name type="text" maxlength="28" autocomplete="off" spellcheck="false" placeholder={st.tryName} />
+    <div class="try-row">
+      <label class="sr" for="try-k">{st.tryType}</label>
+      <select id="try-k" class="fld" data-try-type>
+        {c.queries.map((q, i) => <option value={climbQueryIds[i]}>{q.meta.split(' · ')[0]}</option>)}
+      </select>
+      <button class="btn btn-ink" type="submit">{st.tryGo}<Icon name="arrow" /></button>
+    </div>
+  </form>
+</div>
 
-  <div class="stage" aria-hidden="true">
-    <div class="win">
-      <div class="chrome">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <span class="tab"><span class="fav" translate="no">G</span><span class="tt"><span data-tab>{q0.q}</span> - {serp.tab}</span></span>
-      </div>
-      <div class="bar">
-        <span class="nav"><Icon name="back" size={16} /><Icon name="reload" size={16} /></span>
-        <span class="addr"><Icon name="lock" size={13} /><span class="url" data-url>{qUrl(q0.q)}</span></span>
-      </div>
-      <div class="card">
-        <i class="load"></i>
-        <div class="ghead">
-          <svg class="glogo" viewBox="0 0 74 24" role="presentation"><text x="0" y="18.5"><tspan class="b">G</tspan><tspan class="r">o</tspan><tspan class="y">o</tspan><tspan class="b">g</tspan><tspan class="g">l</tspan><tspan class="r">e</tspan></text></svg>
-          <div class="q">
-            <span class="qt" data-q>{q0.q}</span><i class="caret"></i>
-            <Icon name="search" size={17} />
-          </div>
-        </div>
-        <div class="tabs">{serp.tabs.map((tb, i) => <span class:list={{ on: i === 1 }}>{tb}</span>)}</div>
-        <div class="map">
-          <svg viewBox="0 0 540 84" preserveAspectRatio="xMidYMid slice">
-            <rect width="540" height="84" class="land" />
-            <path class="water" d="M-10 70 C 90 52, 160 92, 260 74 S 430 46, 560 66" />
-            <path class="road" d="M-10 30 C 120 18, 220 46, 330 32 S 470 12, 560 24" />
-            <path class="road" d="M120 -10 C 132 30, 112 60, 140 100" />
-            <path class="road" d="M392 -10 C 380 26, 410 58, 396 100" />
-            <path class="road thin" d="M-10 54 C 140 60, 300 44, 560 50" />
-            {[[70, 22], [176, 40], [250, 18], [318, 48], [446, 30], [500, 58]].map(([x, y]) => <circle class="pin" cx={x} cy={y} r="5" />)}
-          </svg>
-          <span class="mepin"><Mark size={22} color="var(--color-orange)" /></span>
-        </div>
-        <div class="list">
-          <ol class="slots">{rows.map((_, i) => <li class="num">{i + 1}</li>)}</ol>
-          <div class="names" data-names data-queries={JSON.stringify(c.queries)}>
-            {rows.map((r, i) => (
-              <div
-                class:list={['row', { you: r.you }]}
-                data-you={r.you ? '' : undefined}
-                style={r.slots.map((val, k) => `--s${k}:${val}`).join(';')}
-              >
-                <span class="txt">
-                  <span class="nm">{r.you && <Mark size={14} color="var(--color-orange)" />}<span data-nm={r.you ? undefined : letters[i]}>{r.name}</span></span>
-                  {r.you ? (
-                    <span class="meta">
-                      <span class="f-none">{serp.none}</span>
-                      <span class="rt f3"><b>{dec(serp.rating)}</b><svg class="stars" viewBox="0 0 54 10">{[0, 11, 22, 33, 44].map((x) => <path transform={`translate(${x} 0)`} d={star} />)}</svg><span>({serp.reviews})</span></span>
-                      <span class="f-inc"> · {serp.incomplete}</span>
-                      <span class="f1"> · <span data-meta>{cat0}</span> · <span class="op">{c.open}</span></span>
-                    </span>
-                  ) : (
-                    <span class="meta">
-                      <span class="rt"><b>{dec(rates[i][0])}</b><svg class="stars" viewBox="0 0 54 10">{[0, 11, 22, 33, 44].map((x) => <path transform={`translate(${x} 0)`} d={star} />)}</svg><span>({rates[i][1]})</span></span>
-                      <span> · <span data-meta>{cat0}</span> · <span class="op">{c.open}</span></span>
-                    </span>
-                  )}
-                </span>
-                <span class="ibs">
-                  <span class:list={['ib', { f2: r.you }]} title={serp.site}><Icon name="globe" size={15} /></span>
-                  <span class:list={['ib', { f4: r.you }]} title={serp.route}><Icon name="route" size={15} /></span>
-                </span>
+<section
+  class="climb s1 s2 s3 s4 won"
+  data-climb
+  data-quiet-bar
+  data-quiet-head
+  data-ranks={climbRanks.join(',')}
+  data-ids={JSON.stringify(climbQueryIds)}
+  data-queries={JSON.stringify(c.queries)}
+  data-copy={JSON.stringify({ ...st.notes, now: st.now, caller: st.caller, callKind: st.callKind })}
+  aria-labelledby="climb-h"
+>
+  <div class="stage">
+    <div class="rail">
+      <h2 id="climb-h" class="kick">{c.h2}</h2>
+      <p class="odo num" aria-hidden="true"><span class="hash">#</span><span class="ow"><span class="col" data-odo>{[1, 2, 3, 4, 5, 6, 7].map((n) => <span>{n}</span>)}</span></span></p>
+      <p class="winl" data-winl>{st.win}</p>
+      <ol class="chaps" data-chaps>
+        {chapters.map((tt, i) => (
+          <li class:list={['ch', { on: i === chapters.length - 1 }]} data-ch={i}>
+            <span class="cr num">#{climbRanks[i]}</span><span class="ct">{tt}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="tally">
+        <b class="num" data-count data-counts={climbCounts.join(',')}>{nf.format(climbCounts[last])}</b>
+        <span>{c.counter}<small>{c.illus}</small></span>
+      </p>
+      <p class="fine">{st.short}</p>
+    </div>
+
+    <div class="scene" data-scene>
+      <div class="rig" data-rig>
+        <!-- MacBook -->
+        <div class="mbp" data-mbp aria-hidden="true">
+          <div class="lid">
+            <div class="glass">
+              <span class="notch"><i></i></span>
+              <div class="scr" data-scr>
+                <div class="vs vs-mac" data-vs="1000">
+                  <div class="mbar">
+                    <span class="ml"><b>Safari</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span>Bookmarks</span><span>Window</span><span>Help</span></span>
+                    <span class="mr"><span class="mi" set:html={wifi} /><span class="mi bat" set:html={battery} /><span>Thu 4 Dec&nbsp;&nbsp;9:41</span></span>
+                  </div>
+                  <div class="saf">
+                    <div class="stb">
+                      <span class="tl"><i></i><i></i><i></i></span>
+                      <svg class="ti" viewBox="0 0 20 16"><rect x="1" y="1.5" width="18" height="13" rx="3" /><path d="M7 1.5v13" /></svg>
+                      <svg class="ti" viewBox="0 0 20 16"><path d="M11.5 3L6.5 8l5 5" /></svg>
+                      <svg class="ti dim" viewBox="0 0 20 16"><path d="M8.5 3l5 5-5 5" /></svg>
+                      <span class="addr"><svg viewBox="0 0 12 14"><rect x="1.5" y="6" width="9" height="7" rx="1.6" /><path d="M3.5 6V4.4a2.5 2.5 0 0 1 5 0V6" /></svg><span>google.com</span></span>
+                      <svg class="ti" viewBox="0 0 20 16"><path d="M10 1.5v9M6.5 5L10 1.5 13.5 5M5 8H3.5v6.5h13V8H15" /></svg>
+                      <svg class="ti" viewBox="0 0 20 16"><path d="M10 2.5v11M4.5 8h11" /></svg>
+                      <svg class="ti" viewBox="0 0 20 16"><rect x="1.5" y="4" width="12" height="10" rx="2" /><path d="M5 1.5h10.5a3 3 0 0 1 3 3V11" /></svg>
+                    </div>
+                    <div class="gm">
+                      <div class="pane">
+                        <div class="sb">
+                          <svg class="sbi" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                          <span class="sq"><span class="ph-t" data-ph>{st.maps.find}</span><span data-q></span><i class="caret"></i></span>
+                          <svg class="sbs" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></svg>
+                        </div>
+                        <div class="chips">{st.maps.chips.map((x) => <span>{x}</span>)}</div>
+                        <p class="rh">{st.maps.results}</p>
+                        <ClimbList lang={lang} variant="web" />
+                      </div>
+                      <div class="mapw">
+                        <svg class="map" data-map="web" data-vb="0 0 640 600" viewBox="0 0 640 600" preserveAspectRatio="xMinYMid slice" set:html={mapSvg('mw')} />
+                        <div class="mtop">{st.maps.top.map((x) => <span>{x}</span>)}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <i class="glare"></i>
+                <i class="dimmer" data-dimmer></i>
               </div>
-            ))}
+            </div>
+          </div>
+          <div class="hinge"></div>
+          <div class="base"></div>
+        </div>
+
+        <!-- iPhone -->
+        <div class="iph" data-iph aria-hidden="true">
+          <span class="bt b1"></span><span class="bt b2"></span><span class="bt b3"></span><span class="bt b4"></span>
+          <div class="frame">
+            <div class="bez">
+              <div class="scr ph-scr" data-scr>
+                <div class="vs vs-ph" data-vs="320">
+                  <!-- lock screen (next to the laptop) -->
+                  <div class="lock">
+                    <div class="wall"></div>
+                    <svg class="lk-ic" viewBox="0 0 12 15"><rect x="1" y="6.5" width="10" height="8" rx="2" /><path d="M3 6.5V4.6a3 3 0 0 1 6 0v1.9" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+                    <p class="lk-d">{st.date}</p>
+                    <p class="lk-t num">9:41</p>
+                    <div class="lk-n" data-notes></div>
+                    <span class="lk-b l"><svg viewBox="0 0 24 24"><path d="M9 2.5h6l-1 5h-4z" /><path d="M10 7.5h4v13a2 2 0 0 1-4 0z" /></svg></span>
+                    <span class="lk-b r"><svg viewBox="0 0 24 24"><path d="M4 8.5a2 2 0 0 1 2-2h2.3L10 4.5h4l1.7 2H18a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><circle cx="12" cy="13" r="3.4" /></svg></span>
+                    <i class="off" data-off></i>
+                  </div>
+                  <!-- Google Maps app (phones) -->
+                  <div class="app">
+                    <svg class="map" data-map="app" data-vb="35 70 330 300" viewBox="35 70 330 300" preserveAspectRatio="xMidYMid slice" set:html={mapSvg('ma')} />
+                    <div class="asb">
+                      <svg class="asb-p" viewBox="0 0 24 24"><path d="M12 21.5s-7-6.4-7-11.8a7 7 0 0 1 14 0c0 5.4-7 11.8-7 11.8z" fill="#ea4335" /><circle cx="12" cy="9.6" r="2.6" fill="#fff" /></svg>
+                      <span class="sq"><span class="ph-t" data-ph>{st.maps.find}</span><span data-q></span><i class="caret"></i></span>
+                      <svg class="asb-m" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3" /></svg>
+                    </div>
+                    <div class="achips">{st.maps.chips.slice(0, 3).map((x) => <span>{x}</span>)}</div>
+                    <div class="sheet">
+                      <i class="grab"></i>
+                      <p class="rh">{st.maps.results}</p>
+                      <ClimbList lang={lang} variant="app" />
+                    </div>
+                  </div>
+                  <div class="banners" data-banners></div>
+                  <p class="sbar"><span class="sbt num">9:41</span><span class="sbr"><span set:html={signal} /><span set:html={wifi} /><span class="bat" set:html={battery} /></span></p>
+                  <span class="island"></span>
+                  <i class="hbar"></i>
+                </div>
+                <i class="glare"></i>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="foot">
-        <span class="fl">{c.counter}<span class="il">{c.illus}</span></span>
-        <span class="count num" data-count data-counts={climbCounts.join(',')}>{nf.format(climbCounts[last])}</span>
-      </div>
+      <p class="hint" data-hint><span class="mouse"><i></i></span>{st.scroll}</p>
     </div>
   </div>
-
-  <div class="steps wrap-l">
-    <h2 class="h2" data-rise>{c.h2}</h2>
-    <ol class="list-steps" data-rail>
-      <li class="step" data-step="0">
-        <p class="rk num" aria-hidden="true">#{climbRanks[0]}</p>
-        <div class="body">
-          <h3>{c.start.title}</h3>
-          <p>{c.start.text}</p>
-        </div>
-      </li>
-      {c.steps.map((st, i) => (
-        <li class="step" data-step={i + 1}>
-          <p class="rk num" aria-hidden="true">#{climbRanks[i + 1]}</p>
-          <div class="body">
-            <h3>{st.title}</h3>
-            <p>{st.text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-    <p class="note">{c.note}</p>
-  </div>
 </section>
-<script is:inline>(function(){var c=document.querySelector('[data-climb]');c.dataset.state='0';c.classList.remove('s1','s2','s3','s4');})();</script>
 
 <script>
   import { initClimb } from '../../scripts/climb';
@@ -156,219 +247,260 @@ const star = 'M5 .7l1.33 2.75 3.02.42-2.2 2.1.54 3L5 7.56 2.31 9l.54-3-2.2-2.11 
 </script>
 
 <style>
-  .climb {
-    --row: 46px;
-    --g-blue: #4285f4; --g-red: #ea4335; --g-yellow: #fbbc05; --g-green: #34a853;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'hero' 'stage' 'steps';
-    padding-bottom: 24px;
-  }
-  .wrap-l { padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
-
   /* ---------- hero ---------- */
-  .hero { grid-area: hero; padding-top: clamp(20px, 5vw, 72px); padding-bottom: 28px; }
-  .h1 { font-size: clamp(2.5rem, 1.45rem + 4.6vw, 5.25rem); line-height: 0.98; letter-spacing: -0.042em; font-weight: 620; }
+  .hero { display: grid; gap: 28px; padding-top: clamp(24px, 6vw, 84px); padding-bottom: clamp(36px, 5vw, 72px); }
+  .h1 { font-size: clamp(2.6rem, 1.4rem + 5vw, 5.75rem); line-height: 0.96; letter-spacing: -0.045em; font-weight: 630; }
   .h1 .l { display: block; }
   .h1 .l + .l { color: var(--color-orange-ink); }
   .h1 .sub { display: block; margin-top: 18px; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.2rem); font-weight: 550; letter-spacing: -0.01em; line-height: 1.3; color: var(--color-ink); }
-  .lede { margin-top: 14px; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3rem); line-height: 1.45; color: var(--color-muted); max-width: 40ch; }
+  .lede { margin-top: 14px; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3rem); line-height: 1.45; color: var(--color-muted); max-width: 42ch; }
   .acts { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; margin-top: 24px; max-width: 460px; }
   .tel { margin-top: 12px; font-size: 0.9375rem; color: var(--color-muted); }
   .tel a { color: var(--color-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-
-  /* ---------- stage + browser window ---------- */
-  .stage {
-    grid-area: stage; position: sticky; top: 0; z-index: 2;
-    padding: 8px max(var(--gutter), env(safe-area-inset-right)) 10px max(var(--gutter), env(safe-area-inset-left));
-    background: var(--color-paper);
-  }
-  .win {
-    position: relative; width: 100%; max-width: 520px; margin-inline: auto;
-    border: 1px solid var(--color-rule); border-radius: 10px; overflow: hidden;
-    background: var(--color-paper-2);
-    box-shadow: 0 1px 0 rgba(10, 46, 64, 0.04), 0 22px 48px -24px rgba(10, 46, 64, 0.38);
-  }
-  /* the window arrives once on load */
-  @media (prefers-reduced-motion: no-preference) {
-    .win { animation: win-in 650ms var(--ease-out-expo) both; }
-  }
-  @keyframes win-in { from { opacity: 0.001; transform: translateY(28px); } }
-  /* tab strip: desktop only; phones show the address bar like a phone browser */
-  .chrome { display: none; align-items: flex-end; gap: 14px; height: 38px; padding: 0 12px; }
-  .dots { display: flex; gap: 6px; padding-bottom: 13px; }
-  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--color-rule); }
-  .tab {
-    display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 300px; height: 30px; padding: 0 14px 0 10px;
-    border-radius: 8px 8px 0 0; background: #fff; font-size: 0.75rem; font-weight: 500; color: var(--color-ink);
-  }
-  .tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fav { display: grid; place-items: center; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid var(--g-blue); font-size: 0.5625rem; font-weight: 700; color: var(--g-blue); line-height: 1; }
-  .bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; background: #fff; border-bottom: 1px solid var(--color-paper-2); }
-  .nav { display: none; gap: 10px; padding-left: 4px; color: var(--color-muted); }
-  .addr {
-    flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px;
-    border-radius: 999px; background: var(--color-paper); font-size: 0.8125rem; color: var(--color-ink); white-space: nowrap;
-  }
-  .addr :global(svg) { flex: none; color: var(--color-muted); }
-  .url { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-
-  /* the results page */
-  .card { position: relative; background: #fff; }
-  .load { position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: var(--g-blue); transform: scaleX(0); transform-origin: left; opacity: 0; z-index: 4; pointer-events: none; }
-  :global(.climb.loading) .load { animation: load 620ms var(--ease-out-expo); }
-  @keyframes load { 0% { transform: scaleX(0); opacity: 1; } 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-  .ghead { display: flex; align-items: center; gap: 12px; padding: 10px 10px 0; }
-  /* the wordmark is drawn as SVG text: part of the picture of a results page, not page text */
-  .glogo { flex: none; width: 56px; height: 18px; overflow: visible; }
-  .glogo text { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.4px; }
-  .glogo .b { fill: var(--g-blue); } .glogo .r { fill: var(--g-red); } .glogo .y { fill: var(--g-yellow); } .glogo .g { fill: var(--g-green); }
-  .q {
-    flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px;
-    border-radius: 999px; background: #fff; border: 1px solid #dfe5e1; box-shadow: 0 1px 4px rgba(10, 46, 64, 0.12);
-    color: var(--color-ink); font-weight: 500; font-size: 0.9375rem; white-space: nowrap; overflow: hidden;
-  }
-  .q :global(svg) { color: var(--g-blue); flex: none; margin-left: auto; }
-  .qt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .caret { width: 1.5px; height: 1.1em; margin-left: -7px; background: var(--color-ink); flex: none; opacity: 0; }
-  :global(.climb.typing) .caret { opacity: 1; animation: blink 900ms steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .tabs { display: flex; gap: 18px; height: 34px; align-items: stretch; margin-top: 4px; padding: 0 14px; border-bottom: 1px solid #e6ebe8; font-size: 0.8125rem; color: var(--color-muted); white-space: nowrap; overflow: hidden; }
-  .tabs span { display: flex; align-items: center; border-bottom: 2.5px solid transparent; }
-  .tabs .on { color: #1558d6; border-color: #1558d6; font-weight: 600; }
-  .map { display: none; position: relative; height: 84px; overflow: hidden; border-bottom: 1px solid #e6ebe8; }
-  .map svg { display: block; width: 100%; height: 100%; }
-  .land { fill: #e8eee9; }
-  .water { fill: none; stroke: #c9e2ec; stroke-width: 14; }
-  .road { fill: none; stroke: #fff; stroke-width: 7; }
-  .road.thin { stroke-width: 3.5; }
-  .pin { fill: #8a9ea7; stroke: #fff; stroke-width: 2; }
-  .mepin { position: absolute; left: 61%; top: 50%; transform: translate(-50%, -78%) scale(var(--pin, 0.75)); transform-origin: 50% 100%; transition: transform 700ms var(--ease-out-expo); }
-  :global(.climb.s1) .mepin { --pin: 0.9; }
-  :global(.climb.s2) .mepin { --pin: 1.05; }
-  :global(.climb.s3) .mepin { --pin: 1.2; }
-  :global(.climb.s4) .mepin { --pin: 1.4; }
-
-  .list { position: relative; display: grid; grid-template-columns: 30px 1fr; padding: 4px 8px 6px 0; }
-  .slots { list-style: none; margin: 0; padding: 0; }
-  .slots li { height: var(--row); display: grid; place-items: center; font-size: 0.8125rem; font-weight: 600; color: var(--color-muted); }
-  .slots li:first-child { color: var(--color-ink); }
-  .names { position: relative; height: calc(var(--row) * 7); }
-  :global(.climb.swap) .names .row:not(.you) .nm, :global(.climb.swap) .names .meta { opacity: 0; }
-  .row {
-    --slot: var(--s0);
-    position: absolute; left: 0; right: 0; top: 0; height: calc(var(--row) - 4px); margin-top: 2px;
-    display: flex; align-items: center; gap: 8px; padding: 0 8px 0 10px;
-    border-radius: 6px; border: 1px solid transparent; background: #fff;
-    transform: translateY(calc(var(--slot) * var(--row)));
-    transition: transform 900ms cubic-bezier(0.2, 0.9, 0.25, 1), background-color 500ms, border-color 500ms;
-  }
-  .climb[data-state='1'] .row { --slot: var(--s1); }
-  .climb[data-state='2'] .row { --slot: var(--s2); }
-  .climb[data-state='3'] .row { --slot: var(--s3); }
-  .climb[data-state='4'] .row { --slot: var(--s4); }
-  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .nm, .meta { transition: opacity 240ms; }
-  .nm { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 0.9375rem; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; color: var(--color-ink); }
-  .meta { display: flex; align-items: center; font-size: 0.71875rem; line-height: 1.25; color: var(--color-muted); white-space: nowrap; overflow: hidden; }
-  .meta > span { white-space: pre; }
-  .rt { display: inline-flex; align-items: center; gap: 4px; }
-  .rt b { font-weight: 500; color: var(--color-ink); }
-  .stars { width: 52px; height: 10px; fill: var(--color-orange); flex: none; }
-  .op { color: var(--color-teal-ink); font-weight: 500; }
-  .ibs { display: flex; gap: 6px; flex: none; }
-  .ib { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #dfe5e1; color: var(--color-teal-ink); background: #fff; }
-
-  /* "you": the row that climbs, and that the work changes step by step */
-  .row.you { background: var(--color-apricot); border-color: var(--color-orange); z-index: 1; }
-  .you .f1, .you .f3, .you .f2, .you .f4 { display: none; }
-  :global(.climb.s1) .you .f1 { display: inline; animation: arrive 700ms var(--ease-out-expo); }
-  :global(.climb.s1) .you .f-inc { display: none; }
-  :global(.climb.s2) .you .f2 { display: grid; animation: arrive 700ms var(--ease-out-expo); }
-  :global(.climb.s3) .you .f3 { display: inline-flex; animation: arrive 700ms var(--ease-out-expo); }
-  :global(.climb.s3) .you .f-none { display: none; }
-  :global(.climb.s4) .you .f4 { display: grid; animation: arrive 700ms var(--ease-out-expo); }
-  .you .f-none, .you .f-inc { color: var(--color-orange-ink); }
-  .you .ib { border-color: var(--color-orange); }
-  @keyframes arrive { from { opacity: 0; transform: translateY(4px); } }
-  :global(.row.landed) { animation: land 420ms var(--ease-out-expo); }
-  @keyframes land { 40% { box-shadow: 0 0 0 3px rgba(240, 112, 34, 0.35); } }
-
-  /* our annotation under the window: not part of Google */
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--color-ink); color: var(--color-paper); }
-  .fl { display: flex; flex-direction: column; gap: 2px; font-size: 0.8125rem; line-height: 1.3; }
-  .il { font-size: 0.6875rem; color: var(--color-muted-ink); }
-  .count { font-size: 2.4rem; line-height: 0.9; font-weight: 650; letter-spacing: -0.045em; color: var(--color-orange-soft); }
-  :global(.climb-dot) { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--color-ink); pointer-events: none; z-index: 3; }
-  :global(.climb-dot.mine) { background: var(--color-orange); }
-
-  /* ---------- steps ---------- */
-  .steps { grid-area: steps; position: relative; z-index: 1; }
-  .h2 { margin-top: 40px; font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem); max-width: 16ch; }
-  .list-steps { --p: 0; position: relative; list-style: none; margin: 0; padding: 0; }
-  /* the rail: a hairline behind the rank numerals that fills orange as the business climbs */
-  .list-steps::before, .list-steps::after { content: ''; position: absolute; left: 24px; top: 44px; bottom: 44px; width: 2px; }
-  .list-steps::before { background: var(--color-rule); }
-  .list-steps::after { background: var(--color-orange); transform: scaleY(var(--p)); transform-origin: top; }
-  :global(.climb:not(.armed)) .list-steps::before, :global(.climb:not(.armed)) .list-steps::after { display: none; }
-  .step { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 8px; padding: 28px 0 0; min-height: 38svh; }
-  .rk { position: relative; z-index: 1; align-self: start; margin: 0; padding: 4px 0; background: var(--color-paper); font-weight: 650; font-size: 2.6rem; line-height: 0.9; letter-spacing: -0.06em; color: #6e8894; transition: color 400ms; }
-  .step h3 { font-size: clamp(1.4rem, 1.2rem + 0.9vw, 2rem); letter-spacing: -0.025em; transition: color 400ms; }
-  .body > p { margin-top: 10px; max-width: 42ch; font-size: 1.0625rem; color: var(--color-muted); }
-  .step.on .rk { color: var(--color-orange-ink); }
-  :global(.climb:not(.armed)) .rk { color: var(--color-orange-ink); }
-  .step.on h3 { color: var(--color-ink); }
-  :global(.climb.armed) .step:not(.on) h3 { color: var(--color-muted); }
-  .note { margin: 24px 0 8px; padding-top: 14px; border-top: 1px solid var(--color-rule); max-width: 60ch; font-size: 0.875rem; line-height: 1.5; color: var(--color-muted); }
-
-  @media (max-height: 720px) and (max-width: 1023px) {
-    .climb { --row: 40px; }
-    .tabs { display: none; }
-    .bar { height: 34px; }
-    .count { font-size: 1.9rem; }
-    .foot { padding: 7px 12px; }
-    .ghead { padding-top: 8px; }
-    .q { height: 36px; }
-  }
-  @media (max-width: 420px) { .ibs .ib:not(.f2):not(.f4) { display: none; } .row:not(.you) .ibs { display: none; } }
-
-  /* ---------- desktop: copy left, window right and sticky ---------- */
+  .try { display: grid; gap: 10px; align-self: end; padding: 18px; border: 1px solid var(--color-rule); border-radius: 6px; background: var(--color-paper-hi); max-width: 520px; }
+  .try[hidden] { display: none; }
+  .try-h { font-weight: 620; font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .fld { width: 100%; height: 50px; padding: 0 14px; border: 1.5px solid var(--color-ink); border-radius: 4px; background: #fff; font: 550 1.0625rem/1 var(--font-display); color: var(--color-ink); }
+  .fld:focus-visible { outline: 3px solid color-mix(in oklab, var(--color-orange) 50%, transparent); outline-offset: 1px; }
+  select.fld { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%230a2e40' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 16px; cursor: pointer; }
+  .try-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   @media (min-width: 1024px) {
-    .climb {
-      --row: 56px;
-      max-width: 1360px; margin-inline: auto;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      grid-template-areas: 'hero stage' 'steps stage';
-      column-gap: clamp(32px, 4vw, 72px);
-      padding-bottom: 64px;
-    }
-    .hero { padding-top: clamp(48px, 7vh, 96px); padding-bottom: 0; }
-    .wrap-l { padding-right: 0; }
-    .stage { align-self: start; top: max(calc(var(--header-h) + 12px), calc(50vh - 372px)); padding: clamp(40px, 6vh, 80px) max(var(--gutter), env(safe-area-inset-right)) 0 0; background: transparent; }
-    .win { max-width: 560px; margin-inline: 0; }
-    .chrome { display: flex; }
-    .nav { display: flex; }
-    .bar { height: 42px; }
-    .ghead { padding: 14px 16px 0; gap: 16px; }
-    .glogo { width: 74px; height: 24px; }
-    .q { height: 44px; font-size: 1rem; }
-    .tabs { padding: 0 16px 0 calc(16px + 74px + 16px); }
-    .map { display: block; }
-    .list { grid-template-columns: 40px 1fr; padding: 6px 12px 8px 0; }
-    .nm { font-size: 1.0625rem; }
-    .meta { font-size: 0.8125rem; }
-    .stars { width: 58px; height: 11px; }
-    .ib { width: 32px; height: 32px; }
-    .count { font-size: 3.25rem; }
+    .hero { grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.75fr); column-gap: clamp(40px, 5vw, 96px); align-items: end; }
     .acts { display: flex; max-width: none; }
-    .h2 { margin-top: 16vh; }
-    .step { grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; min-height: 58vh; padding-top: 48px; }
-    .list-steps::before, .list-steps::after { left: 52px; top: 100px; bottom: 100px; }
-    .rk { font-size: 6rem; padding: 8px 0; }
-    .body { padding-top: 14px; }
-    .body > p { font-size: 1.1875rem; }
   }
-  @media (min-width: 1024px) and (max-height: 860px) { .map { display: none; } }
-  /* short desktop screens: the header stays away in the climb (scripts/motion.ts), so the window may sit higher */
-  @media (min-width: 1024px) and (max-height: 759px) { .stage { top: 20px; } }
+
+  /* ---------- the stage ---------- */
+  .climb {
+    --f1: 1; --f2: 1; --f3: 1; --f4: 1; --lift: 0;
+    position: relative; color: var(--color-paper);
+    background: radial-gradient(70% 60% at 62% 46%, #0f3a50 0%, rgba(15, 58, 80, 0) 70%), var(--color-ink-deep);
+  }
+  .stage { display: grid; grid-template-areas: 'rail' 'scene'; gap: 10px; padding: 20px max(var(--gutter), env(safe-area-inset-left)) 28px; }
+  .climb:global(.armed) { height: 470svh; }
+  .climb:global(.armed) .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; grid-template-rows: auto minmax(0, 1fr); padding-top: 14px; padding-bottom: 10px; }
+
+  /* rail: the rank, the chapters of the work, the count */
+  .rail { grid-area: rail; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'odo chaps' 'odo tally'; column-gap: 14px; align-items: center; }
+  .kick, .fine, .winl { display: none; }
+  .odo { grid-area: odo; display: flex; align-items: flex-start; margin: 0; font-size: 4rem; line-height: 1; font-weight: 650; letter-spacing: -0.07em; }
+  .hash { font-size: 0.5em; margin: 0.1em 0.02em 0 0; color: var(--color-orange-soft); }
+  .ow { height: 1em; overflow: hidden; }
+  .col { display: flex; flex-direction: column; will-change: transform; }
+  .col span { display: block; height: 1em; line-height: 1; }
+  .climb:global(.won) .odo { color: var(--color-orange-soft); }
+  .chaps { grid-area: chaps; position: relative; list-style: none; margin: 0; padding: 0; min-height: 2.5em; }
+  .ch { display: none; font-size: 1.1rem; font-weight: 620; letter-spacing: -0.02em; line-height: 1.15; }
+  .ch.on { display: flex; gap: 8px; animation: chin 420ms var(--ease-out-expo); }
+  .cr { display: none; }
+  @keyframes chin { from { opacity: 0; transform: translateY(6px); } }
+  .tally { grid-area: tally; display: flex; align-items: baseline; gap: 8px; margin: 2px 0 0; }
+  .tally b { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.03em; color: var(--color-orange-soft); }
+  .tally span { font-size: 0.75rem; line-height: 1.25; color: var(--color-muted-ink); }
+  .tally small { margin-left: 4px; color: #6f8b97; font-size: inherit; }
+
+  /* scene: the devices, sized from the space they have */
+  .scene { grid-area: scene; position: relative; display: grid; place-items: center; min-height: 0; container-type: size; }
+  .climb:not(:global(.armed)) .scene { height: min(86svh, 760px); }
+  .rig { position: relative; --pw: min(300px, 80cqw, calc((100cqh - 16px) / 2.076)); width: var(--pw); }
+  .mbp { display: none; }
+
+  /* ---------- MacBook (silver) ---------- */
+  .mbp { position: relative; width: 100%; font-size: calc(var(--w) / 100); will-change: transform; transform-origin: 50% 100%; }
+  .lid { position: relative; padding: 0.3em; border-radius: 3.1em 3.1em 0.6em 0.6em; background: linear-gradient(180deg, #d3d6da 0%, #b3b7bc 55%, #9a9ea4 100%); box-shadow: inset 0 0.08em 0 rgba(255, 255, 255, 0.55), 0 2.2em 5em -2em rgba(0, 0, 0, 0.7); }
+  .glass { position: relative; padding: 1.4em 1.4em 2.6em; border-radius: 2.85em 2.85em 0.4em 0.4em; background: #0a0b0d; }
+  .notch { position: absolute; top: 0; left: 50%; z-index: 4; width: 10em; height: 3.72em; margin-left: -5em; border-radius: 0 0 1em 1em; background: #0a0b0d; }
+  .notch i { position: absolute; top: 0.62em; left: 50%; width: 0.62em; height: 0.62em; margin-left: -0.31em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #44587a 0%, #121b28 55%, #05080c 100%); box-shadow: 0 0 0 0.1em #16191d; }
+  .scr { position: relative; overflow: hidden; }
+  .mbp .scr { aspect-ratio: 1000 / 649; border-radius: 0.6em 0.6em 0.15em 0.15em; background: #fff; }
+  .vs { position: absolute; left: 0; top: 0; transform: scale(var(--s, 0.8)); transform-origin: 0 0; }
+  .vs-mac { width: 1000px; height: 649px; display: flex; flex-direction: column; background: #fff; color: #1d1d1f; font-family: 'Inter UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+  .glare { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: linear-gradient(118deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 30%, rgba(255, 255, 255, 0) 31%); }
+  .dimmer { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #061d29; opacity: 0; }
+  .hinge { height: 0.75em; margin: 0 1.6em; border-radius: 0 0 0.5em 0.5em; background: linear-gradient(180deg, #16171a 0%, #3b3d42 55%, #17181b 100%); }
+  .base { position: relative; height: 2.3em; margin: -0.1em -6.8em 0; border-radius: 0.3em 0.3em 3.2em 3.2em / 0.3em 0.3em 2.3em 2.3em; background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0) 9%, rgba(0, 0, 0, 0) 91%, rgba(0, 0, 0, 0.22) 100%),
+      linear-gradient(180deg, #f1f2f4 0%, #d9dbde 26%, #bcbfc3 62%, #8e9196 100%);
+    box-shadow: inset 0 0.07em 0 rgba(255, 255, 255, 0.95), inset 0 -0.2em 0.35em rgba(0, 0, 0, 0.2); }
+  .base::before { content: ''; position: absolute; left: 50%; top: 0; width: 15em; height: 0.8em; margin-left: -7.5em; border-radius: 0 0 1.3em 1.3em; background: linear-gradient(180deg, #9da1a6, #c9ccd0); box-shadow: inset 0 0.12em 0.2em rgba(0, 0, 0, 0.28); }
+  .base::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: -1.5em; height: 1.8em; z-index: -1; border-radius: 50%; background: rgba(0, 0, 0, 0.55); filter: blur(0.9em); }
+
+  /* macOS menu bar + Safari */
+  .mbar { flex: none; display: flex; justify-content: space-between; align-items: center; height: 24px; padding: 0 14px 0 16px; background: #efefef; font-size: 13px; font-weight: 450; color: #1d1d1f; }
+  .ml { display: flex; gap: 18px; }
+  .ml b { font-weight: 650; }
+  .mr { display: flex; align-items: center; gap: 14px; }
+  .mi { display: flex; }
+  .mi :global(svg) { height: 11px; width: auto; fill: currentColor; }
+  .mi.bat :global(svg) { height: 12px; }
+  .saf { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .stb { flex: none; display: flex; align-items: center; gap: 16px; height: 46px; padding: 0 16px; background: #f6f6f6; border-bottom: 1px solid #dcdcdc; }
+  .tl { display: flex; gap: 8px; margin-right: 6px; }
+  .tl i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.16); }
+  .tl i:nth-child(1) { background: #ff5f57; } .tl i:nth-child(2) { background: #febc2e; } .tl i:nth-child(3) { background: #28c840; }
+  .ti { width: 20px; height: 16px; fill: none; stroke: #6e6e73; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .ti.dim { stroke: #c2c2c5; }
+  .addr { flex: 0 1 420px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; border-radius: 8px; background: #e7e7e9; font-size: 13.5px; color: #1d1d1f; }
+  .addr svg { width: 11px; height: 13px; fill: none; stroke: #6e6e73; stroke-width: 1.4; }
+
+  /* Google Maps (web) */
+  .gm { flex: 1; min-height: 0; display: grid; grid-template-columns: 384px 1fr; font-family: 'Roboto UI', Roboto, Arial, sans-serif; color: #202124; }
+  .pane { position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 0; background: #fff; box-shadow: 0 0 16px rgba(0, 0, 0, 0.15); }
+  .sb { display: flex; align-items: center; gap: 12px; height: 48px; margin: 12px 14px 8px; padding: 0 14px; border-radius: 24px; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 -1px 0 rgba(0, 0, 0, 0.02); font-size: 15px; }
+  .sbi, .sbs { width: 22px; height: 22px; flex: none; fill: none; stroke-width: 1.9; stroke-linecap: round; }
+  .sbi { stroke: #5f6368; } .sbs { stroke: #1a73e8; margin-left: auto; }
+  .sq { min-width: 0; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+  .ph-t { color: #70757a; }
+  .climb:global(.typed) .ph-t, .climb:global(.typing) .ph-t { display: none; }
+  .caret { width: 1.5px; height: 1.15em; margin-left: 1px; background: #1a73e8; flex: none; opacity: 0; }
+  .climb:global(.typing) .caret { opacity: 1; animation: blink 900ms steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .chips { display: flex; gap: 8px; padding: 0 14px 10px; white-space: nowrap; overflow: hidden; }
+  .chips span, .achips span, .mtop span { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid #dadce0; background: #fff; font-size: 13.5px; color: #3c4043; }
+  .rh { margin: 0; padding: 6px 20px 8px; font-size: 18px; font-weight: 500; border-top: 1px solid #ebebeb; }
+  .mapw { position: relative; overflow: hidden; background: #f3f1ec; }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mtop { position: absolute; left: 16px; top: 14px; display: flex; gap: 8px; }
+  .mtop span { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+
+  /* ---------- iPhone (black titanium) ---------- */
+  .iph { position: relative; width: var(--pw); font-size: calc(var(--pw) / 100); will-change: transform; }
+  .frame { position: relative; aspect-ratio: 100 / 207.6; padding: 1.15em; border-radius: 16.6em; background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.32) 2.5%, rgba(255, 255, 255, 0) 7%, rgba(255, 255, 255, 0) 93%, rgba(255, 255, 255, 0.32) 97.5%, rgba(255, 255, 255, 0.1) 100%),
+      linear-gradient(180deg, #5a5d62 0%, #3b3e42 40%, #2c2e31 100%);
+    box-shadow: inset 0 0 0 0.12em rgba(255, 255, 255, 0.18), 0 0 0 0.12em #141518, 0 3em 6em -1.5em rgba(0, 0, 0, 0.8), 0 1em 2em -1em rgba(0, 0, 0, 0.55); }
+  .bez { height: 100%; padding: 2.4em; border-radius: 15.4em; background: #070809; }
+  .ph-scr { height: 100%; border-radius: 13em; background: #050607; }
+  .bt { position: absolute; z-index: -1; width: 1.1em; border-radius: 0.5em; background: linear-gradient(90deg, #26282b, #6e7277 55%, #3a3d41); }
+  .b1 { left: -0.7em; top: 24em; height: 9em; } .b2 { left: -0.7em; top: 38em; height: 15em; } .b3 { left: -0.7em; top: 56em; height: 15em; } .b4 { right: -0.7em; top: 44em; height: 23em; }
+  .vs-ph { width: 320px; height: 693px; overflow: hidden; font-family: 'Inter UI', -apple-system, BlinkMacSystemFont, sans-serif; color: #fff; }
+  .island { position: absolute; top: 11px; left: 50%; z-index: 30; width: 98px; height: 29px; margin-left: -49px; border-radius: 15px; background: #020203; }
+  .sbar { position: absolute; left: 0; right: 0; top: 0; z-index: 29; display: flex; justify-content: space-between; align-items: center; height: 51px; margin: 0; padding: 4px 26px 0 36px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .sbr { display: flex; align-items: center; gap: 5px; }
+  .sbr :global(svg) { display: block; height: 11px; width: auto; fill: currentColor; }
+  .sbr .bat :global(svg) { height: 12px; }
+  .hbar { position: absolute; left: 50%; bottom: 7px; z-index: 29; width: 118px; height: 5px; margin-left: -59px; border-radius: 3px; background: rgba(255, 255, 255, 0.85); }
+
+  /* lock screen */
+  .lock { position: absolute; inset: 0; }
+  .wall { position: absolute; inset: 0; background:
+      radial-gradient(110% 60% at 92% 100%, rgba(240, 112, 34, 0.95) 0%, rgba(240, 112, 34, 0) 58%),
+      radial-gradient(80% 50% at 0% 72%, rgba(21, 150, 187, 0.55) 0%, rgba(21, 150, 187, 0) 70%),
+      linear-gradient(180deg, #0c3a50 0%, #082636 55%, #0a2230 100%); }
+  .lk-ic { position: absolute; left: 50%; top: 56px; width: 12px; height: 15px; margin-left: -6px; fill: rgba(255, 255, 255, 0.92); color: rgba(255, 255, 255, 0.92); }
+  .lk-d { position: absolute; left: 0; right: 0; top: 84px; margin: 0; text-align: center; font-size: 17px; font-weight: 600; color: rgba(255, 255, 255, 0.9); }
+  .lk-t { position: absolute; left: 0; right: 0; top: 98px; margin: 0; text-align: center; font-size: 84px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.05; color: rgba(255, 255, 255, 0.94); }
+  .lk-n { position: absolute; left: 10px; right: 10px; bottom: 104px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+  .lk-b { position: absolute; bottom: 44px; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, 0.3); }
+  .lk-b.l { left: 44px; } .lk-b.r { right: 44px; }
+  .lk-b svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; }
+  .off { position: absolute; inset: 0; z-index: 28; background: #040506; opacity: 0; pointer-events: none; }
+  .app { display: none; }
+  .banners { display: none; }
+
+  /* notifications (iOS material) */
+  .stage :global(.nt) {
+    display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 1px; align-items: center;
+    padding: 11px 13px; border-radius: 20px; color: #111; text-align: left;
+    background: rgba(246, 246, 248, 0.72); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.6), 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+    will-change: transform;
+  }
+  .stage :global(.nt .ap) { grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; color: #fff; }
+  .stage :global(.nt .ap svg) { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .stage :global(.nt .ap.call) { background: linear-gradient(180deg, #5df27a, #2bc14b); }
+  .stage :global(.nt .ap.wa) { background: linear-gradient(180deg, #5ef08b, #24c35a); }
+  .stage :global(.nt .ap.maps) { background: #fff; color: #ea4335; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12); }
+  .stage :global(.nt .ap.maps svg) { fill: #ea4335; stroke: none; }
+  .stage :global(.nt .ap.biz) { background: linear-gradient(180deg, #4b8df8, #1a6be0); }
+  .stage :global(.nt b) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+  .stage :global(.nt .tm) { font-size: 12.5px; color: rgba(60, 60, 67, 0.6); }
+  .stage :global(.nt p) { grid-column: 2 / 4; margin: 0; font-size: 14px; line-height: 1.28; letter-spacing: -0.01em; color: #1c1c1e; }
+  .stage :global(.nt.in) { animation: nin 640ms cubic-bezier(0.2, 1.25, 0.4, 1) both; }
+  @keyframes nin { from { opacity: 0; transform: translateY(26px) scale(0.94); } }
+  .stage :global(.call) { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px 40px; gap: 10px; align-items: center; padding: 10px 10px 10px 12px; border-radius: 30px; background: rgba(28, 28, 30, 0.94); color: #fff; box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6); }
+  .stage :global(.call .av) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg, #a1a6b0, #6c717b); font-size: 17px; font-weight: 600; }
+  .stage :global(.call b) { display: block; font-size: 15px; font-weight: 650; }
+  .stage :global(.call small) { display: block; font-size: 12.5px; color: rgba(235, 235, 245, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stage :global(.call .no), .stage :global(.call .yes) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+  .stage :global(.call .no) { background: #ff3b30; } .stage :global(.call .yes) { background: #34c759; }
+  .stage :global(.call svg) { width: 19px; height: 19px; fill: #fff; }
+  .stage :global(.call .no svg) { transform: rotate(135deg); }
+
+  .iph:global(.buzz) { animation: buzz 420ms linear; }
+  @keyframes buzz { 10%, 50%, 90% { translate: -1.5px 0; rotate: -0.6deg; } 30%, 70% { translate: 1.5px 0; rotate: 0.6deg; } 100% { translate: 0 0; rotate: 0deg; } }
+
+  /* scroll hint */
+  .hint { position: absolute; left: 50%; bottom: 6px; z-index: 8; display: flex; align-items: center; gap: 8px; margin: 0; transform: translateX(-50%); padding: 7px 12px 7px 9px; border-radius: 20px; background: rgba(255, 255, 255, 0.08); font-size: 0.8125rem; font-weight: 550; color: var(--color-paper); white-space: nowrap; opacity: 0; pointer-events: none; }
+  .mouse { position: relative; width: 14px; height: 20px; border: 1.6px solid currentColor; border-radius: 8px; }
+  .mouse i { position: absolute; left: 50%; top: 3px; width: 2px; height: 4px; margin-left: -1px; border-radius: 1px; background: currentColor; animation: wheel 1.5s var(--ease-out-expo) infinite; }
+  @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(6px); opacity: 0; } 100% { opacity: 0; } }
+
+  /* ---------- phones: the iPhone runs the Google Maps app ---------- */
+  @media (max-width: 759px) {
+    .climb:global(.armed) { height: 430svh; }
+    .lock { display: none; }
+    .app { display: block; position: absolute; inset: 0; background: #f3f1ec; font-family: 'Roboto UI', Roboto, Arial, sans-serif; color: #202124; }
+    .app .map { height: 330px; }
+    .sbar { color: #111; }
+    .hbar { background: rgba(0, 0, 0, 0.75); }
+    .asb { position: absolute; left: 12px; right: 12px; top: 54px; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 23px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); font-size: 15px; }
+    .asb-p { width: 20px; height: 20px; flex: none; }
+    .asb-m { width: 20px; height: 20px; flex: none; margin-left: auto; fill: none; stroke: #5f6368; stroke-width: 1.8; stroke-linecap: round; }
+    .achips { position: absolute; left: 12px; right: 0; top: 108px; display: flex; gap: 8px; white-space: nowrap; overflow: hidden; }
+    .achips span { height: 30px; padding: 0 12px; font-size: 13px; border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+    .sheet { position: absolute; left: 0; right: 0; top: 268px; bottom: 0; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12); }
+    .grab { display: block; width: 36px; height: 4px; margin: 8px auto 4px; border-radius: 2px; background: #dadce0; }
+    .sheet .rh { padding: 2px 16px 6px; font-size: 16px; border-top: 0; }
+    .banners { display: grid; position: absolute; left: 8px; right: 8px; top: 48px; z-index: 31; }
+    .banners :global(> *) { grid-area: 1 / 1; }
+    .banners :global(> .nt) { padding: 10px 12px; }
+    .banners :global(> :nth-child(2)) { transform: translateY(8px) scale(0.94); opacity: 0.6; z-index: -1; }
+    .banners :global(> :nth-child(n + 3)) { display: none; }
+    .banners :global(> .in) { animation: bin 600ms cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+    @keyframes bin { from { opacity: 0; transform: translateY(-80px); } }
+  }
+  @media (max-width: 759px) and (max-height: 640px) { .kick { display: none; } }
+
+  /* ---------- tablets and up: MacBook with the iPhone in front ---------- */
+  @media (min-width: 760px) {
+    .scene { padding-bottom: 10px; }
+    .rig { --w: min(900px, 84cqw, calc((100cqh - 34px) / 0.73)); --pw: calc(var(--w) * 0.275); width: var(--w); margin-right: calc(var(--w) * 0.07); }
+    .mbp { display: block; }
+    .iph { position: absolute; right: calc(var(--w) * -0.1); bottom: calc(var(--w) * 0.004); transform-origin: 70% 92%; }
+  }
+
+  /* ---------- desktop: rail | scene ---------- */
+  @media (min-width: 1100px) {
+    .climb { border-radius: 28px 28px 0 0; }
+    .stage { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); grid-template-areas: 'rail scene'; column-gap: clamp(24px, 3vw, 56px); padding: 28px max(var(--gutter), 32px); }
+    .climb:global(.armed) .stage { grid-template-rows: minmax(0, 1fr); padding-top: 24px; padding-bottom: 24px; }
+    .rail { grid-template-columns: 1fr; grid-template-areas: none; row-gap: 14px; align-self: center; }
+    .rail > * { grid-area: auto; }
+    .kick { display: block; margin: 0; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.005em; color: var(--color-muted-ink); max-width: 22ch; }
+    .odo { font-size: clamp(6.5rem, 7vw + 3vh, 11rem); }
+    .winl { display: block; margin: -4px 0 4px; min-height: 2.3em; font-size: 1.35rem; font-weight: 640; letter-spacing: -0.025em; line-height: 1.15; color: var(--color-orange-soft); opacity: 0; transform: translateY(6px); transition: opacity 300ms, transform 500ms var(--ease-out-expo); }
+    .climb:global(.won) .winl { opacity: 1; transform: none; }
+    .chaps { display: grid; gap: 2px; min-height: 0; padding-left: 18px; }
+    .chaps::before, .chaps::after { content: ''; position: absolute; left: 4px; top: 10px; bottom: 10px; width: 2px; border-radius: 1px; }
+    .chaps::before { background: #20475a; }
+    .chaps::after { background: var(--color-orange); transform-origin: top; transform: scaleY(var(--cp, 1)); }
+    .ch, .ch.on { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; font-size: 0.9375rem; font-weight: 560; letter-spacing: -0.01em; color: #4f7182; animation: none; transition: color 300ms; }
+    .ch::before { content: ''; position: absolute; left: 0; width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: var(--color-ink-deep); box-shadow: inset 0 0 0 2px #20475a; transition: box-shadow 300ms, background-color 300ms; }
+    .cr { display: inline; min-width: 2.1em; font-weight: 650; color: inherit; }
+    .ch:global(.done) { color: var(--color-muted-ink); }
+    .ch:global(.done)::before { background: var(--color-orange); box-shadow: none; }
+    .ch.on { color: var(--color-paper); }
+    .ch.on .cr { color: var(--color-orange-soft); }
+    .ch.on::before { background: var(--color-ink-deep); box-shadow: inset 0 0 0 3px var(--color-orange), 0 0 0 4px rgba(240, 112, 34, 0.18); }
+    .tally { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; }
+    .tally b { font-size: clamp(2.6rem, 2rem + 1.5vw, 3.6rem); line-height: 0.9; letter-spacing: -0.045em; }
+    .tally span { font-size: 0.8125rem; max-width: 20ch; }
+    .tally small { display: block; margin: 2px 0 0; }
+    .fine { display: block; margin: 0; font-size: 0.75rem; line-height: 1.4; color: #6f8b97; max-width: 30ch; }
+  }
+  @media (min-width: 1100px) and (max-height: 760px) { .kick, .fine { display: none; } .odo { font-size: 6rem; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ch.on, .stage :global(.nt.in), .banners :global(> .in), .iph:global(.buzz), .mouse i { animation: none !important; }
+  }
 </style>

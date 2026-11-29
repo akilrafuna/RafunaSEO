@@ -1,10 +1,12 @@
 ---
-// Proof, not promises: the site itself (lab scores anyone can re-run) and Rafuna Consulting,
-// disclosed as the founder's father's firm. No ranking claims until dated proof exists.
+// Proof, not promises: Rafuna Consulting (disclosed as the founder's father's firm), its results as the firm
+// reports them on the Kudo plan, and this site's own PageSpeed score that anyone can re-run.
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
 import { site, measured, type Lang } from '../../data/site';
-import { rcMeasured } from '../../data/rc-measured';
+import { rcReported } from '../../data/rc-measured';
+import { plans } from '../../data/plans';
+import { money } from '../../lib/format';
 import { home } from '../../data/home';
 import { pathFor } from '../../data/routes';
 import { longDate } from '../../lib/format';
@@ -18,6 +20,10 @@ const psi = (u: string) => `https://pagespeed.web.dev/analysis?url=${encodeURICo
 const scores = (m: { performance: number; accessibility: number; bestPractices: number; seo: number }) => [
   ['Performance', m.performance], ['Accessibility', m.accessibility], ['Best Practices', m.bestPractices], ['SEO', m.seo],
 ] as const;
+const kudo = plans.find((p) => p.id === 'kudo')!;
+const perMonth = { sq: 'në muaj', en: 'a month', de: 'im Monat' }[lang];
+const mine = measured ? scores(measured) : [];
+const allSame = mine.length > 0 && mine.every(([, v]) => v === mine[0][1]);
 ---
 <section class="proof wrap" aria-labelledby="proof-h">
   <div class="head">
@@ -33,8 +39,14 @@ const scores = (m: { performance: number; accessibility: number; bestPractices: 
       <div class="rc-txt">
         <h3 class="h-md" translate="no">{c.rc}</h3>
         <p>{c.rcText}</p>
-        {rcMeasured && <p class="line">{scores(rcMeasured).map(([k, v], i) => <>{i > 0 && ' · '}<b class="num">{v}</b> {k}</>)}</p>}
-        {rcMeasured && <p class="cap">{ui.labScore}, {longDate(rcMeasured.date, lang)} · <a href={psi('https://rafunaconsulting.com/')} rel="noopener" target="_blank">PageSpeed Insights<span class="sr"> ({ui.externalNote})</span></a></p>}
+        <p class="plan"><span>{c.rcPlan}</span> <a href={pathFor('pricing', lang)}><b>{kudo.name[lang]}</b> · {money(kudo.price!, lang)} {perMonth}</a></p>
+        <div class="res">
+          <p class="was"><b class="num">{rcReported.callsBefore}</b><span>{c.rcWas}</span></p>
+          <span class="arr" aria-hidden="true"><Icon name="arrow" size={28} /></span>
+          <p class="now"><b class="num">{rcReported.callsAfter}</b><span>{c.rcNow}</span></p>
+        </div>
+        <p class="ai">{c.rcAi}</p>
+        <p class="cap">{c.rcSource}</p>
         <div class="links">
           <a class="rule-link" href={pathFor('case:rafuna-consulting', lang)}>{c.rcLink}<Icon name="arrow" /></a>
         </div>
@@ -44,7 +56,8 @@ const scores = (m: { performance: number; accessibility: number; bestPractices: 
     <article class="me">
       <h3 class="h-md">{c.thisPage}</h3>
       <p>{c.thisPageText}</p>
-      {measured && <p class="line">{scores(measured).map(([k, v], i) => <>{i > 0 && ' · '}<b class="num">{v}</b> {k}</>)}</p>}
+      {measured && allSame && <p class="score"><b class="num">{mine[0][1]}</b><span>{c.scoreText}</span></p>}
+      {measured && !allSame && <p class="line">{mine.map(([k, v], i) => <>{i > 0 && ' · '}<b class="num">{v}</b> {k}</>)}</p>}
       {measured && <p class="cap">{ui.labScore}, {longDate(measured.date, lang)}</p>}
       <div class="links">
         <a class="rule-link" href={psi(site.url + '/')} rel="noopener" target="_blank">{c.checkYourself}<span class="sr"> ({ui.externalNote})</span><Icon name="external" /></a>
@@ -74,6 +87,22 @@ const scores = (m: { performance: number; accessibility: number; bestPractices: 
   @keyframes open { from { clip-path: inset(14% 10% 14% 10% round 4px); } to { clip-path: inset(0 0 0 0 round 4px); } }
   @keyframes settle { from { transform: scale(1.12); } to { transform: none; } }
   .rc-txt p, .me > p { margin-top: 12px; max-width: 48ch; color: var(--color-muted); font-size: 1.0625rem; }
+  /* the result, as the firm reports it: before → now, the one number that matters to an owner */
+  .res { display: flex; align-items: flex-end; gap: clamp(14px, 2vw, 28px); margin-top: 28px; }
+  .rc-txt .res > p { display: grid; gap: 8px; margin: 0; max-width: none; }
+  .res b { font-size: clamp(3.25rem, 2.2rem + 4.4vw, 6rem); line-height: 0.82; font-weight: 650; letter-spacing: -0.055em; }
+  .res span { font-size: 0.875rem; line-height: 1.3; color: var(--color-muted); max-width: 13ch; }
+  .was b { color: var(--color-muted); }
+  .now b { color: var(--color-orange-ink); }
+  .arr { display: grid; padding-bottom: 34px; color: var(--color-muted); }
+  .rc-txt .ai { margin-top: 18px; color: var(--color-ink); font-weight: 500; }
+  .rc-txt .plan { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--color-ink); font-size: 0.9375rem; color: var(--color-muted); }
+  .plan a { color: var(--color-ink); text-decoration: none; }
+  .plan a:hover { text-decoration: underline; }
+  .plan b { font-weight: 650; }
+  .score { display: flex; align-items: flex-end; gap: 14px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--color-ink); }
+  .score b { font-size: clamp(3.25rem, 2.2rem + 4.4vw, 5.5rem); line-height: 0.82; font-weight: 650; letter-spacing: -0.055em; color: var(--color-teal-ink); }
+  .score span { max-width: 26ch; padding-bottom: 4px; font-size: 0.875rem; line-height: 1.35; color: var(--color-muted); }
   .line { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--color-ink); font-size: 0.9375rem; color: var(--color-muted); max-width: 52ch; }
   .line b { font-weight: 650; color: var(--color-ink); }
   .cap { margin-top: 10px; font-size: 0.8125rem; color: var(--color-muted); }

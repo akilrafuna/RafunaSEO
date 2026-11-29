@@ -5,7 +5,7 @@ import { plans, terms } from '../data/plans';
 import { meta, homeFaq } from '../data/copy';
 import { guide } from '../data/guide';
 import { caseStudy, pricingFaq } from '../data/pages-content';
-import { rcMeasured } from '../data/rc-measured';
+import { rcReported } from '../data/rc-measured';
 import { pathFor } from '../data/routes';
 import { money } from './format';
 import { absolute } from './seo';
@@ -118,7 +118,11 @@ ${cs.disclosure}
 
 ${cs.did.map((d) => `- ${d}`).join('\n')}
 
-Lighthouse (${rcMeasured.tool}, ${rcMeasured.date}): Performance ${rcMeasured.performance}, Accessibility ${rcMeasured.accessibility}, Best Practices ${rcMeasured.bestPractices}, SEO ${rcMeasured.seo}. ${cs.rankings}
+${cs.planH2}: ${plans.find((p) => p.id === 'kudo')!.name[lang]}, ${plans.find((p) => p.id === 'kudo')!.price} €/${lang === 'sq' ? 'muaj' : lang === 'de' ? 'Monat' : 'month'}. ${cs.planText}
+
+${cs.before} (${rcReported.date})
+
+${cs.rankings}
 
 ## ${h[9]}: ${meta.guide[lang].h1}
 

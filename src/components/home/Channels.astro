@@ -145,18 +145,18 @@ const query = story[lang].climb.query;
   .will-play .prof > * { opacity: 0; transform: translateY(10px); }
   .play .dot { transform: scale(1); transition: transform 600ms var(--ease-out-expo); }
   .play .dot:nth-of-type(2) { transition-delay: 80ms; } .play .dot:nth-of-type(3) { transition-delay: 160ms; } .play .dot:nth-of-type(4) { transition-delay: 240ms; }
-  .play .pin { transform: translateX(-50%); opacity: 1; transition: transform 900ms var(--ease-out-expo) 300ms, opacity 200ms 300ms; }
-  .play .ring { animation: ring 1100ms var(--ease-out-expo) 900ms both; }
+  .play .pin { transform: translateX(-50%); opacity: 1; transition: transform 700ms var(--ease-out-expo) 100ms, opacity 200ms 100ms; }
+  .play .ring { animation: ring 1000ms var(--ease-out-expo) 480ms both; }
   @keyframes ring { 0% { opacity: 0.9; transform: scale(0.3); } 100% { opacity: 0; transform: scale(2.4); } }
   .play .prof > * { opacity: 1; transform: none; transition: opacity 500ms, transform 700ms var(--ease-out-expo); }
-  .play .prof > :nth-child(1) { transition-delay: 700ms; } .play .prof > :nth-child(2) { transition-delay: 800ms; } .play .prof > :nth-child(3) { transition-delay: 900ms; }
+  .play .prof > :nth-child(1) { transition-delay: 340ms; } .play .prof > :nth-child(2) { transition-delay: 410ms; } .play .prof > :nth-child(3) { transition-delay: 480ms; }
 
   .will-play .tq { clip-path: inset(0 100% 0 0); }
   .will-play .res { opacity: 0; transform: translateY(14px); }
-  .play .tq { clip-path: inset(0 0 0 0); transition: clip-path 1000ms steps(20) 200ms; }
-  .play .res { opacity: 1; transform: none; transition: opacity 400ms 1350ms, transform 800ms var(--ease-out-expo) 1350ms; }
-  .play .res.other { transition-delay: 1500ms; }
-  .play .res.mine { animation: flash 1400ms ease-out 1900ms; }
+  .play .tq { clip-path: inset(0 0 0 0); transition: clip-path 650ms steps(20) 40ms; }
+  .play .res { opacity: 1; transform: none; transition: opacity 350ms 700ms, transform 700ms var(--ease-out-expo) 700ms; }
+  .play .res.other { transition-delay: 800ms; }
+  .play .res.mine { animation: flash 1300ms ease-out 1000ms; }
   @keyframes flash { 0%, 30% { background: var(--color-apricot); } 100% { background: transparent; } }
 
   .will-play .bq { opacity: 0; transform: translateY(12px); }
@@ -167,11 +167,11 @@ const query = story[lang].climb.query;
   .typing i:nth-child(2) { animation-delay: 120ms; } .typing i:nth-child(3) { animation-delay: 240ms; }
   .play .typing i { animation-iteration-count: 2; }
   @keyframes bob { 50% { transform: translateY(-3px); opacity: 0.5; } }
-  .play .bq { opacity: 1; transform: none; transition: opacity 400ms 150ms, transform 700ms var(--ease-out-expo) 150ms; }
-  .play .typing { animation: typing 1500ms linear both; }
+  .play .bq { opacity: 1; transform: none; transition: opacity 350ms 40ms, transform 600ms var(--ease-out-expo) 40ms; }
+  .play .typing { animation: typing 850ms linear both; }
   @keyframes typing { 0%, 30% { opacity: 0; } 36%, 90% { opacity: 1; } 100% { opacity: 0; } }
-  .play .ba { opacity: 1; transform: none; transition: opacity 500ms 1400ms, transform 800ms var(--ease-out-expo) 1400ms; }
-  .play .src { opacity: 1; transform: none; transition: opacity 300ms 2000ms, transform 600ms var(--ease-out-expo) 2000ms; }
+  .play .ba { opacity: 1; transform: none; transition: opacity 400ms 800ms, transform 700ms var(--ease-out-expo) 800ms; }
+  .play .src { opacity: 1; transform: none; transition: opacity 300ms 1100ms, transform 500ms var(--ease-out-expo) 1100ms; }
 
   @media (min-width: 900px) {
     .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 48px; max-width: none; }

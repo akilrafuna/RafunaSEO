@@ -9,7 +9,7 @@ export type PageId = string; // 'home' | 'service:local' | ...
 type Def = { id: PageId; type: PageType; path: Record<Lang, string>; updated: string; serviceId?: Service['id'] };
 
 const base: Def[] = [
-  { id: 'home', type: 'home', path: { sq: '/', en: '/en/', de: '/de/' }, updated: '2026-11-02' },
+  { id: 'home', type: 'home', path: { sq: '/', en: '/en/', de: '/de/' }, updated: '2026-11-29' },
   { id: 'services', type: 'services', path: { sq: '/sherbimet/', en: '/en/services/', de: '/de/leistungen/' }, updated: '2026-11-02' },
   ...services.map((s): Def => ({
     id: `service:${s.id}`,
@@ -19,7 +19,7 @@ const base: Def[] = [
     updated: s.updated,
   })),
   { id: 'pricing', type: 'pricing', path: { sq: '/cmimet/', en: '/en/pricing/', de: '/de/preise/' }, updated: '2026-11-02' },
-  { id: 'case:rafuna-consulting', type: 'case', path: { sq: '/punet/rafuna-consulting/', en: '/en/work/rafuna-consulting/', de: '/de/referenzen/rafuna-consulting/' }, updated: '2026-11-02' },
+  { id: 'case:rafuna-consulting', type: 'case', path: { sq: '/punet/rafuna-consulting/', en: '/en/work/rafuna-consulting/', de: '/de/referenzen/rafuna-consulting/' }, updated: '2026-11-29' },
   { id: 'guide', type: 'guide', path: { sq: '/udhezues/google-maps-dhe-chatgpt/', en: '/en/guide/google-maps-and-chatgpt/', de: '/de/ratgeber/google-maps-und-chatgpt/' }, updated: '2026-11-02' },
   { id: 'blog', type: 'blog', path: { sq: '/blog/', en: '/en/blog/', de: '/de/blog/' }, updated: '2026-11-15' },
   { id: 'about', type: 'about', path: { sq: '/rreth-nesh/', en: '/en/about/', de: '/de/ueber-uns/' }, updated: '2026-11-02' },

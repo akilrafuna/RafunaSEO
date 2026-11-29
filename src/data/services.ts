@@ -373,22 +373,22 @@ export const services: Service[] = [
       de: 'Eine schnelle Website in bis zu drei Sprachen, von Anfang an für Google gebaut.',
     },
     title: {
-      sq: 'Faqe interneti për biznese lokale në Kosovë',
-      en: 'Websites for local businesses in Kosovo',
-      de: 'Websites für lokale Unternehmen im Kosovo',
+      sq: 'Web faqe për biznese në Prishtinë dhe Kosovë',
+      en: 'Web design and website development in Kosovo',
+      de: 'Webdesign im Kosovo: Websites für lokale Unternehmen',
     },
     description: {
-      sq: 'Faqe të shpejta në telefon, në shqip, anglisht dhe gjermanisht, të ndërtuara për Google dhe AI qysh në ditën e parë. Nga 500 €, një herë.',
-      en: 'Fast mobile websites in Albanian, English and German, built for Google and AI from day one. From €500, one-time.',
-      de: 'Schnelle Websites fürs Handy, auf Albanisch, Englisch und Deutsch, von Anfang an für Google und KI gebaut. Ab 500 €, einmalig.',
+      sq: 'Ndërtim web faqesh për biznese në Prishtinë dhe në gjithë Kosovën: të shpejta në telefon, në shqip, anglisht e gjermanisht, gati për Google dhe AI. Nga 500 €, një herë.',
+      en: 'Web design and website development for local businesses in Prishtina and across Kosovo: fast on phones, in Albanian, English and German, built for Google and AI. From €500, one-time.',
+      de: 'Webdesign für lokale Unternehmen in Prishtina und im ganzen Kosovo: schnell auf dem Handy, auf Albanisch, Englisch und Deutsch, für Google und KI gebaut. Ab 500 €, einmalig.',
     },
     h1: {
-      sq: 'Faqe interneti për biznese lokale në Kosovë',
-      en: 'Websites for local businesses in Kosovo',
-      de: 'Websites für lokale Unternehmen im Kosovo',
+      sq: 'Web faqe për biznese lokale në Kosovë',
+      en: 'Web design for local businesses in Kosovo',
+      de: 'Webdesign für lokale Unternehmen im Kosovo',
     },
     answer: {
-      sq: 'Ndërtojmë faqe interneti të shpejta dhe të thjeshta për biznese lokale, të menduara për telefon dhe për Google qysh në ditën e parë: një faqe për çdo shërbim, schema, llms.txt dhe deri në tri gjuhë. Kjo faqe dhe rafunaconsulting.com janë punë jona. Çmimi nga 500 €, një herë.',
+      sq: 'Ndërtojmë web faqe (faqe interneti) të shpejta dhe të thjeshta për biznese lokale, të menduara për telefon dhe për Google qysh në ditën e parë: një faqe për çdo shërbim, schema, llms.txt dhe deri në tri gjuhë. Kjo faqe dhe rafunaconsulting.com janë punë jona. Çmimi nga 500 €, një herë.',
       en: 'We build fast, simple websites for local businesses, designed for phones and for Google from day one: a page for every service, schema, llms.txt and up to three languages. This site and rafunaconsulting.com are our work. From €500, one-time.',
       de: 'Wir bauen schnelle, schlichte Websites für lokale Unternehmen, von Anfang an für das Handy und für Google gedacht: eine Seite pro Leistung, Schema, llms.txt und bis zu drei Sprachen. Diese Website und rafunaconsulting.com stammen von uns. Ab 500 €, einmalig.',
     },
@@ -443,7 +443,7 @@ export const services: Service[] = [
         { q: 'Wovon hängt der Preis ab?', a: 'Von der Anzahl der Seiten und Sprachen und davon, wie viel Text wir schreiben müssen. Sie bekommen ein genaues Angebot, sobald wir wissen, was Sie brauchen.' },
       ],
     },
-    updated: '2026-11-02',
+    updated: '2026-11-29',
   },
 ];
 
