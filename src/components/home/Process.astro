@@ -2,24 +2,30 @@
 // How we work: four steps in order (the numbers carry the sequence), on an ink field.
 // A rail runs through the numbers and fills orange as the section scrolls past, lighting each number in turn
 // (CSS scroll-driven animation where supported; elsewhere, and under reduced motion, it is simply full and lit).
+// Desktop choreography (scripts/choreo.ts, html.fx): the field pins, the four steps travel sideways under the
+// heading while the rail above them fills, and then the proof sheet slides over the field as it recedes.
 import { home } from '../../data/home';
 import type { Lang } from '../../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = home[lang].process;
 ---
-<section class="process on-ink" aria-labelledby="proc-h">
-  <div class="wrap">
-    <h2 id="proc-h" class="h-lg" data-rise>{c.h2}</h2>
-    <ol>
-      {c.steps.map((s, i) => (
-        <li style={`--n:${i}`}>
-          <span class="n num" aria-hidden="true">{i + 1}</span>
-          <h3>{s.title}</h3>
-          <p>{s.text}</p>
-        </li>
-      ))}
-    </ol>
+<section class="process on-ink" aria-labelledby="proc-h" data-head="ink">
+  <div class="vp">
+    <div class="wrap">
+      <h2 id="proc-h" class="h-lg" data-rise>{c.h2}</h2>
+      <div class="prog" aria-hidden="true"><i></i></div>
+      <ol>
+        {c.steps.map((s, i) => (
+          <li style={`--n:${i}`}>
+            <span class="n num" aria-hidden="true">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <i class="shade" aria-hidden="true"></i>
   </div>
 </section>
 <style>
@@ -33,6 +39,7 @@ const c = home[lang].process;
   .n { position: relative; z-index: 1; grid-row: span 2; align-self: start; width: 44px; padding: 2px 0 6px; background: var(--color-ink); text-align: center; font-weight: 600; font-size: 2.5rem; line-height: 0.9; letter-spacing: -0.05em; color: var(--color-orange-soft); }
   h3 { font-size: 1.375rem; letter-spacing: -0.02em; }
   p { margin-top: 8px; color: var(--color-muted-ink); font-size: 1.0625rem; max-width: 40ch; }
+  .prog, .shade { display: none; }
 
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
@@ -47,7 +54,7 @@ const c = home[lang].process;
     ol { grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 64px; padding-top: 4px; }
     ol::before, ol::after { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 2px; }
     ol::after { transform-origin: left; }
-    li { grid-template-columns: 1fr; padding: 28px 0 0; }
+    li { grid-template-columns: 1fr; align-content: start; padding: 28px 0 0; } /* rows stay packed when a shorter step is stretched to the row height */
     .n { grid-row: auto; width: auto; padding: 0; background: none; text-align: left; font-size: 5rem; margin-bottom: 32px; }
     @supports (animation-timeline: view()) {
       @media (prefers-reduced-motion: no-preference) {
@@ -57,4 +64,13 @@ const c = home[lang].process;
     }
   }
   @keyframes rail-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* ---------- desktop choreography: nothing pins. The steps drift up at staggered speeds while the section
+     scrolls past (scripts/choreo.ts, processDrift); the rail and the lit numbers are the CSS ones above. ---------- */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    :global(html.fx) li { will-change: transform; }
+    :global(html.fx) .n { font-size: clamp(5rem, 2rem + 4.4vw, 8rem); }
+    :global(html.fx) h3 { font-size: clamp(1.4rem, 0.9rem + 0.9vw, 2rem); }
+    :global(html.fx) p { font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem); }
+  }
 </style>

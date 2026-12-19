@@ -16,8 +16,8 @@ const u = c.ui;
 const illus = story[lang].climb.illus;
 const query = story[lang].climb.query;
 ---
-<section class="channels wrap" aria-labelledby="ch-h">
-  <div class="head">
+<section class="channels wrap" aria-labelledby="ch-h" data-head="paper">
+  <div class="head rule-head">
     <h2 id="ch-h" class="h-lg" data-rise>{c.h2}</h2>
     <p class="lede">{c.intro}</p>
   </div>
@@ -173,6 +173,47 @@ const query = story[lang].climb.query;
   .play .ba { opacity: 1; transform: none; transition: opacity 400ms 800ms, transform 700ms var(--ease-out-expo) 800ms; }
   .play .src { opacity: 1; transform: none; transition: opacity 300ms 1100ms, transform 500ms var(--ease-out-expo) 1100ms; }
 
+  /* ---------- life: once a scene has played it keeps breathing, quietly ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .play .pin { animation: hover 3.2s ease-in-out 1.4s infinite; }
+    .play .ring { animation: ring 2400ms var(--ease-out-expo) 480ms infinite; }
+    .play .res.mine { animation: flash 1300ms ease-out 1000ms, glow 3.4s ease-in-out 2.6s infinite; }
+    .play .src { animation: halo 2.8s ease-in-out 1.9s infinite; }
+    .play .dot { animation: blink 4s ease-in-out 1.6s infinite; }
+    .play .dot:nth-of-type(2) { animation-delay: 2.4s; } .play .dot:nth-of-type(3) { animation-delay: 3.1s; } .play .dot:nth-of-type(4) { animation-delay: 3.8s; }
+  }
+  @keyframes hover { 50% { transform: translate(-50%, -7px); } }
+  @keyframes glow { 0%, 100% { background: transparent; } 50% { background: rgb(240 112 34 / 0.12); } }
+  @keyframes halo { 0%, 100% { box-shadow: 0 0 0 0 rgb(240 112 34 / 0); } 50% { box-shadow: 0 0 0 6px rgb(240 112 34 / 0.16); } }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  /* ---------- the trio (desktop choreography, scripts/choreo.ts channelsTrio) ----------
+     Each card holds the screen; when the next arrives it shrinks into a ball with its icon and rises above it.
+     Maps waits in the middle, then moves left for Google; both move left for the AI ball. With all three
+     in a row, the balls open into three tall cards. All of it is clip-path on the cards themselves: the top
+     --band of each card is always clipped away and is where the balls live. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    :global(.trio-on) .rows { --H: min(560px, 66svh); --band: 120px; gap: 0; }
+    /* spacing goes above each card and the tail into a spacer: a sticky card counts its own bottom margin */
+    :global(.trio-on) .item { --cover: 0 !important; height: calc(var(--H) + var(--band)); min-height: 0; padding-top: calc(48px + var(--band));
+      top: calc((100svh - var(--H) - var(--band)) / 2); margin: 0; z-index: calc(3 - var(--k)); will-change: clip-path; }
+    :global(.trio-on) .item + .item { margin-top: 70svh; }
+    :global(.trio-on) .rows::after { content: ''; height: calc((var(--H) + var(--band)) / 2 + 155svh - 80px); }
+    :global(.trio-on) .item::after { display: none; }
+    .item :global(.orb) { position: absolute; left: 0; top: 0; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%;
+      background: #fff; color: var(--color-orange); box-shadow: inset 0 0 0 1px var(--color-rule); pointer-events: none; will-change: transform, opacity; }
+    .item.k-search :global(.orb) { background: var(--color-ink); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+    .item.k-ai :global(.orb) { background: var(--color-orange); color: #fff; box-shadow: none; }
+    .item :global(.orb svg) { width: 38px; height: 38px; }
+    .item :global(.mini) { position: absolute; bottom: 0; display: flex; flex-direction: column; gap: 14px; padding: 28px 24px; border: 1px solid var(--color-rule); border-radius: 4px; pointer-events: none; }
+    .item.k-search :global(.mini) { border-color: rgb(238 242 239 / 0.14); }
+    .item :global(.mini) { will-change: transform, opacity; }
+    :global(.trio-on) .item > :global(.txt), :global(.trio-on) .item > :global(.ui) { will-change: transform, opacity; }
+    .item :global(.tn) { font-size: 0.875rem; font-weight: 600; color: var(--color-orange); }
+    .item :global(.mini .t) { font-size: clamp(1.6rem, 1rem + 1.2vw, 2.3rem); }
+    .item :global(.mini .ui) { margin-top: auto; min-height: 0; }
+  }
+
   @media (min-width: 900px) {
     .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 48px; max-width: none; }
     .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding: 48px 48px; min-height: 480px; }
@@ -183,12 +224,24 @@ const query = story[lang].climb.query;
     .map { height: 190px; }
   }
   /* the stack: only where a whole panel fits on the screen */
-  @media (min-height: 700px) {
+  /* fine pointers only: on a phone the screen height changes as the browser's bars hide, which would switch
+     this on and off mid-scroll; phones get the plain list (the scenes still play) */
+  @media (min-height: 700px) and (pointer: fine) {
     .rows { gap: 0; }
     .item { position: sticky; top: calc(16px + var(--k) * 14px); margin-bottom: 18vh; }
     .item:last-child { margin-bottom: 0; }
   }
-  @media (min-height: 700px) and (min-width: 900px) {
+  @media (min-height: 700px) and (min-width: 900px) and (pointer: fine) {
     .item { top: calc(max(24px, 50vh - 290px) + var(--k) * 18px); margin-bottom: 30vh; }
+  }
+
+  /* desktop choreography (scripts/choreo.ts): the section is a paper sheet with the climb's 28px corners that
+     slides over the pinned statement field. It overlaps exactly the statement's tail (Statement.astro --tail). A script tag sits between the two sections, hence ~ not +. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    :global(html.fx .expand.armed) ~ .channels { position: relative; z-index: 4; margin-top: -80svh; }
+    :global(html.fx .expand.armed) ~ .channels::before {
+      content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw);
+      border-radius: 28px 28px 0 0; background: var(--color-paper); pointer-events: none;
+    }
   }
 </style>

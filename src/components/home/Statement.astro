@@ -33,7 +33,7 @@ raw.forEach((seg) => {
   }
 });
 ---
-<section class="expand" data-expand data-quiet-head aria-label={s.climb.you}>
+<section class="expand" data-expand data-quiet-head data-head="ink" aria-label={s.climb.you}>
   <div class="pin">
     <div class="field on-ink" data-field>
       <p class="tag" aria-hidden="true"><Mark size={15} color="var(--color-orange)" /><span>{s.climb.you}</span></p>
@@ -53,6 +53,7 @@ raw.forEach((seg) => {
         )}
       </p>
     </div>
+    <i class="shade" aria-hidden="true"></i>
   </div>
 </section>
 
@@ -87,8 +88,15 @@ raw.forEach((seg) => {
   .chip[data-chip='phone'] :global(svg) { color: var(--color-ink-deep); }
   .mk { color: var(--color-orange-soft); }
 
-  /* armed by the script: overlaps the end of the climb, transparent until the #1 row turns to ink */
-  .expand:global(.armed) { height: 260svh; margin-top: -100svh; z-index: 3; background: transparent; pointer-events: none; }
+  /* armed by the script: overlaps the end of the climb, transparent until the #1 row turns to ink.
+     Below the overlap the section is ink-deep, the climb's own ground: while the field grows, the climb
+     scrolls up and that is what shows under it (it used to be the paper page, a light band). */
+  .expand:global(.armed) {
+    --tail: 0;
+    height: calc(260svh + var(--tail) * 100svh); margin-top: -45svh; z-index: 3; pointer-events: none;
+    /* 8px of overlap: an exact edge leaves a light anti-aliased hairline where the two meet */
+    background: linear-gradient(to bottom, transparent calc(45svh - 8px), var(--color-ink-deep) calc(45svh - 8px));
+  }
   .expand:global(.armed) .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
   .expand:global(.armed) .field {
     position: absolute; inset: 0; min-height: 0; padding: 0;
@@ -106,4 +114,12 @@ raw.forEach((seg) => {
   .expand:global(.dim) .mk.lit { color: var(--color-orange-soft); }
   .expand:global(.dim) .chip { color: var(--color-muted-ink); }
   .expand:global(.dim) .chip.lit { color: var(--color-paper); }
+
+  /* desktop choreography (scripts/choreo.ts): a tail where the lit field holds, settles back and goes into
+     shade while the channels panel slides over it (Channels.astro overlaps exactly this tail) */
+  .shade { display: none; }
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    :global(html.fx) .expand:global(.armed) { --tail: 0.8; }
+    :global(html.fx) .expand:global(.armed) .shade { display: block; position: absolute; inset: 0; background: var(--color-ink-deep); opacity: 0; pointer-events: none; }
+  }
 </style>

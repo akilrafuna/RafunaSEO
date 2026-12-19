@@ -84,9 +84,16 @@ const langHref = (l: Lang) => {
 
 <style>
   /* sticky: hides while scrolling down, returns on scroll up (scripts/motion.ts sets the classes on <html>) */
-  .site-header { position: sticky; top: 0; z-index: 20; background: var(--color-paper); transition: transform 420ms var(--ease-out-expo), box-shadow 200ms; }
+  .site-header { position: sticky; top: 0; z-index: 20; background: var(--color-paper); transition: transform 420ms var(--ease-out-expo), box-shadow 200ms, background-color 260ms var(--ease-out-quart), color 260ms var(--ease-out-quart); }
   :global(.head-hidden) .site-header { transform: translateY(-100%); }
   :global(.head-scrolled) .site-header { box-shadow: inset 0 -1px 0 var(--color-rule); }
+  /* over an ink field (data-head="ink", see scripts/motion.ts) the header turns ink instead of cutting across as a light bar */
+  :global(.head-ink) .site-header { background: var(--color-ink-deep); color: var(--color-paper); }
+  :global(.head-ink.head-scrolled) .site-header { box-shadow: inset 0 -1px 0 var(--color-ink-raised); }
+  .lockup, .word span, .langs a, .menu-btn, .desk-nav a { transition: color 260ms var(--ease-out-quart); }
+  :global(.head-ink) .site-header .lockup, :global(.head-ink) .site-header .menu-btn, :global(.head-ink) .site-header .desk-nav a,
+  :global(.head-ink) .site-header .langs a[aria-current='true'] { color: var(--color-paper); }
+  :global(.head-ink) .site-header .word span, :global(.head-ink) .site-header .langs a { color: var(--color-muted-ink); }
   .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .lockup { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: var(--color-ink); }
   .word { font-weight: 650; font-size: 1.125rem; letter-spacing: -0.025em; }

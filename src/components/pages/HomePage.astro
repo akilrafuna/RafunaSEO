@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Climb from '../home/Climb.astro';
+import Opener from '../home/Opener.astro';
 import Statement from '../home/Statement.astro';
 import Channels from '../home/Channels.astro';
 import Calc from '../home/Calc.astro';
@@ -31,12 +31,12 @@ const nodes = [
   faqNode(url, homeFaq[lang]),
 ];
 ---
-<Base lang={lang} pageId="home" title={m.title} description={m.description} ogImage={og} ogAlt={`${m.h1} ${m.h1Sub}`} nodes={nodes}>
-  <Climb lang={lang} />
+<Base lang={lang} pageId="home" title={m.title} description={m.description} ogImage={og} ogAlt={`${m.h1} ${m.h1Sub}`} nodes={nodes} fx>
+  <Opener lang={lang} />
   <Statement lang={lang} />
   <Channels lang={lang} />
   <section class="wrap services" aria-labelledby="svc-h">
-    <div class="head">
+    <div class="head rule-head">
       <h2 id="svc-h" class="h-lg" data-rise>{st.services.h2}</h2>
       <p class="lede">{st.services.intro}</p>
     </div>
@@ -44,7 +44,7 @@ const nodes = [
   </section>
   <Calc lang={lang} />
   <section class="wrap pricing" aria-labelledby="price-h">
-    <div class="head">
+    <div class="head rule-head">
       <h2 id="price-h" class="h-lg" data-rise>{st.pricing.h2}</h2>
       <p class="lede">{st.pricing.intro}</p>
     </div>
@@ -54,22 +54,43 @@ const nodes = [
   <Process lang={lang} />
   <Proof lang={lang} />
   <BlogTeaser lang={lang} />
-  <section class="wrap faq" aria-labelledby="faq-h">
-    <h2 id="faq-h" class="h-lg" data-rise>{c.faq.h2}</h2>
-    <p class="answer">{m.answer}</p>
-    <Faq lang={lang} items={homeFaq[lang]} />
-  </section>
-  <Close lang={lang} />
+  <div class="curtain">
+    <section class="wrap faq rule-head" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="h-lg" data-rise>{c.faq.h2}</h2>
+      <p class="answer">{m.answer}</p>
+      <Faq lang={lang} items={homeFaq[lang]} />
+    </section>
+    <Close lang={lang} />
+  </div>
 </Base>
 <style>
   .pricing, .faq, .services { padding-top: var(--section); }
   .head { display: grid; gap: 16px; margin-bottom: 36px; }
   .more { margin-top: 18px; }
   .answer { margin: 16px 0 32px; max-width: 64ch; color: var(--color-muted); font-size: 1.0625rem; }
+  /* the FAQ's rule sits over its heading, inside the gutters like the other section heads */
+  .faq.rule-head { --rule-top: calc(var(--section) + clamp(-44px, -3vw, -28px)); --rule-x: max(var(--gutter), env(safe-area-inset-left)); }
   @media (min-width: 900px) {
     .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 48px; margin-bottom: 48px; }
     .faq { display: grid; grid-template-columns: 0.8fr 1.2fr; column-gap: 64px; align-items: start; }
     .faq .answer { grid-column: 1; margin: 16px 0 0; }
     .faq :global(.faq) { grid-column: 2; grid-row: 1 / span 2; }
+  }
+
+  /* desktop choreography: the curtain. The close waits under the FAQ (sticky to the bottom of the screen) and
+     the FAQ sheet lifts off it, its bottom edge rounded like the climb's top: the page opens and closes on the
+     same corner. Only where the whole close fits on the screen (scripts/choreo.ts adds .no-lift otherwise). */
+  @media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+    :global(html.fx) .curtain:not(.no-lift) .faq { position: relative; z-index: 1; padding-bottom: var(--section); }
+    :global(html.fx) .curtain:not(.no-lift) .faq::after {
+      content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw);
+      border-radius: 0 0 28px 28px; background: var(--color-paper); pointer-events: none;
+    }
+    :global(html.fx) .curtain:not(.no-lift) :global(.close) { position: sticky; bottom: 0; z-index: 0; margin-top: 0; }
+  }
+  /* The full-bleed sheets span 100vw, which counts the scrollbar, so they stuck out 5px sideways.
+     clip (unlike hidden) makes no scroll container, so every position: sticky inside keeps working. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    :global(html.fx #main) { overflow-x: clip; }
   }
 </style>

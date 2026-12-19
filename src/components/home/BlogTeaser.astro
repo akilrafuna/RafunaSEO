@@ -12,7 +12,7 @@ const posts = (await postsIn(lang)).slice(0, limit);
 ---
 {posts.length > 0 && (
   <section class="teaser wrap" aria-labelledby="blog-h">
-    <div class="head">
+    <div class="head rule-head">
       <h2 id="blog-h" class="h-lg" data-rise>{title ?? c.h2}</h2>
       <p class="lede">{c.intro}</p>
     </div>

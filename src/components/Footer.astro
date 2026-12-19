@@ -13,7 +13,7 @@ const langHref = (l: Lang) => {
 };
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer on-ink">
+<footer class="site-footer on-ink" data-head="ink">
   <div class="wrap">
     <div class="top">
       <p class="name"><Mark size={34} color="var(--color-orange)" /><span translate="no">Rafuna <span>SEO</span></span></p>
@@ -27,6 +27,7 @@ const year = new Date().getFullYear();
           <li><a href={telLink}>{site.phoneDisplay}</a></li>
           <li><a href={mailLink}>{site.email}</a></li>
           <li><a href={site.instagram} rel="me">Instagram {site.instagramHandle}</a></li>
+          <li><a href={site.tiktok} rel="me">TikTok {site.tiktokHandle}</a></li>
         </ul>
       </div>
       <nav class="col" id="site-nav" aria-label={ui.nav.services}>

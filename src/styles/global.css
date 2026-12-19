@@ -218,6 +218,16 @@
   .rise-ready .rw > span { display: inline-block; transform: translateY(108%); transition: transform 900ms var(--ease-out-expo); transition-delay: calc(var(--i, 0) * 55ms); }
   .rise-ready.in .rw > span { transform: none; }
 
+  /* section heads: an ink hairline opens the section and draws itself left to right as the heading rises.
+     It is there, fully drawn, without JS, under reduced motion and when the page is machine-translated. */
+  .rule-head { position: relative; }
+  .rule-head::before {
+    content: ''; position: absolute; left: var(--rule-x, 0); right: var(--rule-x, 0); top: var(--rule-top, clamp(-44px, -3vw, -28px));
+    height: 1px; background: var(--color-ink); transform-origin: left; pointer-events: none;
+  }
+  .rule-head:has(.rise-ready)::before { transform: scaleX(0); transition: transform 1300ms var(--ease-out-expo) 40ms; }
+  .rule-head:has(.rise-ready.in)::before { transform: none; }
+
   /* FAQ and other details open smoothly where the browser can animate to auto height */
   @supports (interpolate-size: allow-keywords) {
     :root { interpolate-size: allow-keywords; }

@@ -102,12 +102,22 @@ function header() {
   const head = document.querySelector<HTMLElement>('.site-header');
   if (!head) return;
   const quiet = [...document.querySelectorAll<HTMLElement>('[data-quiet-head]')];
+  // sections that say what colour passes under the header: data-head="ink" turns it ink, "paper" back to paper
+  const fields = [...document.querySelectorAll<HTMLElement>('[data-head]')];
   const root = document.documentElement;
   let lastY = scrollY, ticking = false;
   const frame = () => {
     ticking = false;
     const y = scrollY, h = head.offsetHeight;
     if (document.querySelector('dialog[open]')) return;
+    // the last field in page order that covers the header's middle wins (the sheets that slide over a pinned
+    // field come later in the page, so they win over the field they cover)
+    let ink = false;
+    fields.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top <= h / 2 && r.bottom > h / 2) ink = el.dataset.head === 'ink';
+    });
+    root.classList.toggle('head-ink', ink);
     // the climb only needs the header out of the way where its card sticks to the top (phones, short screens);
     // the pinned statement needs it out of the way everywhere
     const climbQuiet = innerWidth < 1024 || innerHeight < 760;

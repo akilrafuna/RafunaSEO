@@ -38,6 +38,7 @@ Key facts:
 - Phone and WhatsApp: ${site.phoneDisplay}
 - Email: ${site.email}
 - Instagram: ${site.instagram}
+- TikTok: ${site.tiktok}
 - Languages: Albanian (default, site root), English (/en/), German (/de/)
 - Prices: ${plans.map((p) => `${p.name.en} ${p.price ? money(p.price, L) + '/month' : 'on quote'}`).join('; ')}; minimum ${terms.minimumMonths} months; one-time setup ${money(terms.setupFee, L)} when no Google Business Profile exists; websites from ${money(terms.websiteFrom, L)}
 - Proof policy: no testimonials, rankings or client numbers are published without dated evidence
@@ -140,7 +141,7 @@ export function llmsFullTxt(posts: PostLine[] = []): string {
 
 > Generated from the same data as ${site.url}. Albanian is the site's default language; English and German mirror it.
 
-Contact: WhatsApp and phone ${site.phoneDisplay} · ${site.email} · ${site.instagram}
+Contact: WhatsApp and phone ${site.phoneDisplay} · ${site.email} · ${site.instagram} · ${site.tiktok}
 
 # English
 

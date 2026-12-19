@@ -44,6 +44,7 @@ Updated: ${updated}
 Phone and WhatsApp: ${site.phoneDisplay}
 Email: ${site.email}
 Instagram: ${site.instagram}
+TikTok: ${site.tiktok}
 `;
 }
 
@@ -89,7 +90,7 @@ Typeface: Archivo.
 Logo files: ${site.url}/brand/rafuna-seo-symbol.svg
 
 ## Contact
-${site.phoneDisplay} (phone and WhatsApp) · ${site.email} · ${site.instagram}
+${site.phoneDisplay} (phone and WhatsApp) · ${site.email} · ${site.instagram} · ${site.tiktok}
 `;
 }
 

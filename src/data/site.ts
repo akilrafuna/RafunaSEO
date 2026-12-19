@@ -18,8 +18,10 @@ export const site = {
   email: 'rafunaseo@gmail.com',
   instagram: 'https://www.instagram.com/rafunaseo/',
   instagramHandle: '@rafunaseo',
+  tiktok: 'https://www.tiktok.com/@rafunaseo',
+  tiktokHandle: '@rafunaseo',
   // Real profiles only. Google Business Profile and Bing Places do not exist yet; add them here when they do.
-  sameAs: ['https://www.instagram.com/rafunaseo/'],
+  sameAs: ['https://www.instagram.com/rafunaseo/', 'https://www.tiktok.com/@rafunaseo'],
   // Service-area business with no public office: country only, no street, no map pin.
   addressCountry: 'XK',
   // Not confirmed yet: kept null so nothing invents them. Fill in and the footer, contact page and schema update.

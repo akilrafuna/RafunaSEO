@@ -9,25 +9,35 @@ export function initExpand() {
   const field = root.querySelector<HTMLElement>('[data-field]');
   const words = [...root.querySelectorAll<HTMLElement>('.w')];
   // the visible "you" row (the laptop's list or the phone's, depending on the screen)
-  const youRow = [...document.querySelectorAll<HTMLElement>('[data-climb] [data-you]')].find((el) => el.offsetParent !== null) ?? null;
+  const youRow = [...document.querySelectorAll<HTMLElement>('[data-climb] [data-you], [data-opener] [data-you]')].find((el) => el.offsetParent !== null) ?? null;
   if (!field) return;
   root.classList.add('armed');
+  // The pinned box is 100svh tall. A phone's innerHeight changes as its browser bars hide and show; measuring
+  // against the box keeps the field and the word timing still. Re-measured only when the width changes.
+  const pin = root.querySelector<HTMLElement>('.pin') ?? root;
+  let vh = pin.clientHeight || innerHeight;
+  let vw = innerWidth;
 
   const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (k: number) => 1 - Math.pow(1 - k, 3);
   let start: { t: number; r: number; b: number; l: number; h: number; fs: string } | null = null;
   let lit = -1;
   let ticking = false;
+  // the desktop choreography adds a tail (in screens) where the field holds while the next section slides
+  // over it; the tail is not part of this scene's own progress
+  let tail = 0;
+  const readTail = () => { tail = (parseFloat(getComputedStyle(root).getPropertyValue('--tail')) || 0) * vh; };
+  readTail();
 
   const fallback = () => {
-    const w = innerWidth, h = innerHeight, bw = Math.min(520, w * 0.9), bh = 56;
+    const w = innerWidth, h = vh, bw = Math.min(520, w * 0.9), bh = 56;
     return { t: (h - bh) / 2, r: (w - bw) / 2, b: (h - bh) / 2, l: (w - bw) / 2, h: bh, fs: '1rem' };
   };
 
   const frame = () => {
     ticking = false;
     const rr = root.getBoundingClientRect();
-    const span = Math.max(1, rr.height - innerHeight);
+    const span = Math.max(1, rr.height - vh - tail);
     const pinned = rr.top <= 0;
     const p = clamp(-rr.top / span);
     if (!pinned) {
@@ -37,8 +47,8 @@ export function initExpand() {
     }
     if (!start) {
       const b = youRow?.getBoundingClientRect();
-      start = b && b.width > 0 && b.bottom > 0 && b.top < innerHeight
-        ? { t: b.top, r: innerWidth - b.right, b: innerHeight - b.bottom, l: b.left, h: b.height, fs: getComputedStyle(youRow!.querySelector('.nm')!).fontSize }
+      start = b && b.width > 0 && b.bottom > 0 && b.top < vh
+        ? { t: b.top, r: innerWidth - b.right, b: vh - b.bottom, l: b.left, h: b.height, fs: getComputedStyle(youRow!.querySelector('.nm') ?? youRow!).fontSize }
         : fallback();
     }
     const a = ease(clamp(p / 0.3));
@@ -63,7 +73,10 @@ export function initExpand() {
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { start = null; onScroll(); }, { passive: true });
+  addEventListener('resize', () => {
+    if (innerWidth === vw) return; // only the bars moved
+    vw = innerWidth; vh = pin.clientHeight || innerHeight; start = null; readTail(); onScroll();
+  }, { passive: true });
   frame();
 
   // Dim the unread words only while the section is on screen (keeps the text fully legible otherwise).

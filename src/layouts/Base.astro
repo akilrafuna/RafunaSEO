@@ -23,8 +23,10 @@ interface Props {
   path?: string;
   langVersions?: { lang: Lang; path: string }[];
   ogType?: 'website' | 'article';
+  /** The home page's scroll choreography (scripts/choreo.ts): desktop, mouse or trackpad, motion allowed. */
+  fx?: boolean;
 }
-const { lang, pageId, title, description, ogImage, ogAlt, nodes, noindex = false, actionBar = true, path, langVersions, ogType = 'website' } = Astro.props;
+const { lang, pageId, title, description, ogImage, ogAlt, nodes, noindex = false, actionBar = true, path, langVersions, ogType = 'website', fx = false } = Astro.props;
 
 // Brand suffix only when the title still fits ~60 characters.
 const suffix = ' | Rafuna SEO';
@@ -40,6 +42,12 @@ const ui = t(lang);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {fx && (
+      <script is:inline>
+        // before the first paint, so the choreographed layout never jumps: desktop, mouse or trackpad, motion allowed
+        if (matchMedia('(pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('fx');
+      </script>
+    )}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
@@ -85,17 +93,25 @@ const ui = t(lang);
     </script>
     <script>
       // Lenis only for mouse and trackpad on larger screens, never for touch, never under reduced motion.
+      // Where the page carries the choreography (html.fx), scripts/choreo.ts owns Lenis and runs it on GSAP's
+      // ticker; it starts at once so the layout it shapes never waits on idle time. If it cannot load, the
+      // page falls back to the plain layout and plain Lenis.
       const fine = matchMedia('(pointer: fine) and (min-width: 1024px)').matches;
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (fine && !still) {
-        const start = () =>
-          import('lenis').then(({ default: Lenis }) => {
-            const lenis = new Lenis({ smoothWheel: true, syncTouch: false, lerp: 0.12 });
-            const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
-            requestAnimationFrame(raf);
-          });
-        if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 });
-        else setTimeout(start, 1500);
+      const html = document.documentElement;
+      const plain = () =>
+        import('lenis').then(({ default: Lenis }) => {
+          const lenis = new Lenis({ smoothWheel: true, syncTouch: false, lerp: 0.12 });
+          const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
+          requestAnimationFrame(raf);
+        });
+      if (html.classList.contains('fx')) {
+        import('../scripts/choreo')
+          .then((m) => m.startChoreo())
+          .catch(() => { html.classList.remove('fx'); dispatchEvent(new Event('resize')); plain(); });
+      } else if (fine && !still) {
+        if ('requestIdleCallback' in window) requestIdleCallback(plain, { timeout: 2500 });
+        else setTimeout(plain, 1500);
       }
     </script>
   </body>

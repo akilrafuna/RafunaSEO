@@ -52,6 +52,8 @@ export const home = {
       rcAi: 'Klientët e rinj i thonë zyrës se e gjetën në ChatGPT dhe Gemini, ndër tri emrat e parë.',
       notClaim: 'Çka nuk themi',
       notClaimText: 'Nuk premtojmë vendin e parë dhe as vend të caktuar në përgjigjet e AI-së. Premtojmë punën, dhe ju tregojmë çdo muaj çka ndryshoi.',
+      works: 'Faqe që kemi ndërtuar', worksText: 'Demo dhe projekte për biznese në Kosovë. Emrat e bizneseve i kemi lënë jashtë.', demo: 'Demo',
+      kinds: { car: 'Rent a car', estate: 'Patundshmëri', build: 'Ndërtim', dental: 'Softuer dentar', shop: 'Dyqan pajisjesh', salon: 'Sallon flokësh', food: 'Ushqim i shpejtë' },
     },
     services: { sheet: '04', h2: 'Çka bëjmë', intro: 'Pesë shërbime. Katër mujore, një për faqen.' },
     process: {
@@ -116,6 +118,8 @@ export const home = {
       rcAi: 'New clients tell the firm they found it in ChatGPT and Gemini, among the first three names.',
       notClaim: 'What we do not claim',
       notClaimText: 'We do not promise first place, or a set place in AI answers. We promise the work, and every month we show you what changed.',
+      works: 'Sites we have built', worksText: 'Demos and projects for businesses in Kosovo. We have left the business names out.', demo: 'Demo',
+      kinds: { car: 'Car rental', estate: 'Real estate', build: 'Construction', dental: 'Dental software', shop: 'Hardware shop', salon: 'Hair salon', food: 'Fast food' },
     },
     services: { sheet: '04', h2: 'What we do', intro: 'Five services. Four monthly, one for your website.' },
     process: {
@@ -180,6 +184,8 @@ export const home = {
       rcAi: 'Neue Kunden erzählen dem Büro, dass sie es in ChatGPT und Gemini unter den ersten drei Namen gefunden haben.',
       notClaim: 'Was wir nicht behaupten',
       notClaimText: 'Wir versprechen weder Platz eins noch einen festen Platz in KI-Antworten. Wir versprechen die Arbeit und zeigen Ihnen jeden Monat, was sich geändert hat.',
+      works: 'Websites, die wir gebaut haben', worksText: 'Demos und Projekte für Unternehmen im Kosovo. Die Firmennamen lassen wir weg.', demo: 'Demo',
+      kinds: { car: 'Autovermietung', estate: 'Immobilien', build: 'Bau', dental: 'Zahnarzt-Software', shop: 'Baumarkt', salon: 'Friseursalon', food: 'Imbiss' },
     },
     services: { sheet: '04', h2: 'Was wir tun', intro: 'Fünf Leistungen. Vier monatlich, eine für Ihre Website.' },
     process: {

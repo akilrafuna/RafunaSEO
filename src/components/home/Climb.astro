@@ -116,6 +116,7 @@ const battery = '<svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height=
   data-climb
   data-quiet-bar
   data-quiet-head
+  data-head="ink"
   data-ranks={climbRanks.join(',')}
   data-ids={JSON.stringify(climbQueryIds)}
   data-queries={JSON.stringify(c.queries)}
@@ -234,6 +235,19 @@ const battery = '<svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height=
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <!-- Flat ranking (replaces the laptop and phone): the search types itself in, and the orange row climbs past
+           the others as the steps on the left fill (the section's s1-s4 classes, set by scripts/climb.ts). The other
+           businesses are unnamed grey bars, so nothing here is invented. -->
+      <div class="flat" aria-hidden="true">
+        <p class="fq sq"><span class="ph-t" data-ph>{st.maps.find}</span><span data-q></span><i class="caret"></i></p>
+        <div class="fwrap">
+          <ol class="nums">{[1, 2, 3, 4, 5, 6, 7].map((n) => <li class="num">{n}</li>)}</ol>
+          <ol class="fl">
+            {[62, 48, 70, 54, 44, 58].map((w, j) => <li class="fr" style={`--j:${j}`}><i style={`width:${w}%`}></i></li>)}
+            <li class="fr me"><b data-you-name data-default={c.you}>{c.you}</b><span class="up">↑</span></li>
+          </ol>
         </div>
       </div>
       <p class="hint" data-hint><span class="mouse"><i></i></span>{st.scroll}</p>
@@ -500,7 +514,39 @@ const battery = '<svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height=
   }
   @media (min-width: 1100px) and (max-height: 760px) { .kick, .fine { display: none; } .odo { font-size: 6rem; } }
 
+  /* desktop choreography (scripts/choreo.ts): the climb arrives as a framed pane and opens to full bleed.
+     This is the resting frame, so the page never jumps when the script takes over; the inset stays inside
+     the stage's own padding, so nothing in the scene is cropped. */
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+    :global(html.fx) .climb { clip-path: inset(0 max(16px, var(--gutter) - 24px) 0 max(16px, var(--gutter) - 24px) round 28px 28px 0 0); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ch.on, .stage :global(.nt.in), .banners :global(> .in), .iph:global(.buzz), .mouse i { animation: none !important; }
   }
+/* ---------- flat ranking (replaces the device rig everywhere) ---------- */
+  .scene > .rig { display: none; }
+  .flat { position: relative; width: min(680px, 94cqw); color: var(--color-paper); }
+  .fq { display: flex; align-items: center; gap: 2px; min-height: 52px; padding: 0 18px; border: 1px solid var(--color-ink-raised); font-size: 1.0625rem; color: var(--color-paper); background: none; box-shadow: none; border-radius: 0; }
+  .fq .ph-t { color: var(--color-muted-ink); }
+  .fwrap { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); margin-top: 20px; --sh: clamp(44px, 8.6cqh, 76px); }
+  .nums { margin: 0; padding: 0; list-style: none; }
+  .nums li { height: var(--sh); display: flex; align-items: center; font-size: 0.9375rem; color: var(--color-muted-ink); }
+  .fl { --m: 6; position: relative; height: calc(7 * var(--sh)); margin: 0; padding: 0; list-style: none; }
+  :global(.climb.s1) .fl { --m: 4; }
+  :global(.climb.s2) .fl { --m: 2; }
+  :global(.climb.s3) .fl { --m: 1; }
+  :global(.climb.s4) .fl { --m: 0; }
+  .fr {
+    position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sh) - 8px); margin-top: 4px;
+    display: flex; align-items: center; gap: 12px; padding: 0 18px; border-top: 1px solid var(--color-ink-raised);
+    transform: translateY(calc((var(--j) + clamp(0, var(--j) - var(--m) + 1, 1)) * var(--sh)));
+    transition: transform 900ms var(--ease-out-expo);
+  }
+  .fr i { display: block; height: 8px; background: var(--color-ink-raised); }
+  .fr.me { z-index: 1; border: 0; background: var(--color-orange); color: var(--color-ink-deep); transform: translateY(calc(var(--m) * var(--sh))); }
+  .fr.me b { font-weight: 600; font-size: 1.0625rem; }
+  .fr.me .up { margin-left: auto; font-weight: 600; opacity: 0; transition: opacity 400ms; }
+  :global(.climb.s1) .fr.me .up { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .fr { transition: none; } }
 </style>
