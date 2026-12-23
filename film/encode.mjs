@@ -1,4 +1,4 @@
-// Finished renders -> web files. node encode.mjs [kit|film [wide|tall]]   (no argument: everything; THREADS=14 when nothing else runs)
+// Finished renders -> web files. node encode.mjs [kit|film [wide|tall]|net]   (no argument: everything; THREADS=14 when nothing else runs)
 //   public/maketa/  the cut-outs of the plan tower (webp with alpha)
 //   public/film/    the two scroll films, in packs
 //   src/data/maketa.json  where the cut-outs sit, and which film frames exist
@@ -39,4 +39,13 @@ if (on('film')) for (const [v, d, dir, W, H, crf] of [['wide', 'w2', 'w', 1920, 
   const t5 = ids.map((i) => Math.round(ts[i] * 1e5)); data.film[v] = { w: W, h: H, n: ids.length, gop: GOP, stills: S, codec, d: t5.slice(1).map((x, k) => x - t5[k]) }; fs.rmSync(tmp, { recursive: true, force: true });
   console.log(`film ${v}: every ${step === 1 ? 'frame' : step + '. frame'} (${ids.length}, ${ids.filter(real).length} of them rendered), ${codec}, ${kb(sum)}, ${kb(sum / ids.length)} each; stills ${kb(st)}`);
 }
+
+// The whole film once more, tiny: every twelfth frame side by side in one picture, made from the stills. It is the first thing
+// to arrive, so on a slow line the film moves from the start and turns sharp when the packs are there (scripts/film.ts).
+if (on('net') || on('film')) await Promise.all([['wide', 'w', 5, 8], ['tall', 't', 4, 7]].map(async ([v, dir, by, cols]) => {
+  const f = data.film[v], pub = path.join(root, 'public/film', dir), EVERY = 12; if (!f || EVERY % f.stills) return; const w = Math.round(f.w / by), h = Math.round(f.h / by), ids = Array.from({ length: Math.floor((f.n - 1) / EVERY) + 1 }, (_, i) => i * EVERY);
+  const tiles = await Promise.all(ids.map(async (i, k) => ({ input: await sharp(fs.readFileSync(path.join(pub, String(i).padStart(3, '0') + '.avif'))).resize(w, h, { fit: 'fill' }).removeAlpha().png({ compressionLevel: 1 }).toBuffer(), left: (k % cols) * w, top: Math.floor(k / cols) * h })));
+  const sheet = await sharp({ create: { width: cols * w, height: Math.ceil(ids.length / cols) * h, channels: 3, background: '#fff' } }).composite(tiles).png({ compressionLevel: 1 }).toBuffer(), b = await sharp(sheet).avif({ quality: 36, effort: 4 }).toBuffer();
+  fs.writeFileSync(path.join(pub, 'net.avif'), b); f.net = [EVERY, cols, w, h]; console.log(`net ${v}: ${ids.length} small pictures, ${kb(b.length)}`);
+}));
 fs.writeFileSync(DATA, JSON.stringify(data));

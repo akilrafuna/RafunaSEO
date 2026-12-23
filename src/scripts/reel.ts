@@ -4,7 +4,7 @@
 //  - stills: every sixth frame as a picture, where there is no such decoder or the visitor is saving data
 // Both fill `maps` (frame number -> bitmap) around the place last given to aim(). Only that window stays unpacked.
 import type { Reel } from '../data/film';
-export type Source = { maps: Map<number, ImageBitmap>; step: number; aim(at: number, speed: number): void; load(): void; sleep(on: boolean): void; close(): void };
+export type Source = { maps: Map<number, ImageBitmap>; step: number; here(i: number): boolean /* have the frames at this place arrived? */; aim(at: number, speed: number): void; load(): void; sleep(on: boolean): void; close(): void };
 type Hooks = { base: string; got: () => void; dead: () => void };
 const small = matchMedia('(pointer: coarse)').matches, memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
 
@@ -56,10 +56,10 @@ export function video(reel: Reel, { base, got, dead }: Hooks): Source {
     if (inside.size) stall = window.setTimeout(() => { if (dec?.state === 'configured' && inside.size && performance.now() - last > 60) { g = -1; dec.flush().catch(() => {}); } }, 90); // some decoders hold the last frames back until they are told that nothing follows
   }
 
-  // ---------- loading: around the visitor first, with a thin net over the whole film for sudden jumps ----------
+  // ---------- loading: around the visitor first, then a thin net over the whole film for sudden jumps ----------
   let busy = 0, going = false, misses = 0;
   const unpack = (b: ArrayBuffer) => { const d = new DataView(b), n = d.getUint8(0), l: Uint8Array[] = []; let o = 1 + n * 4; for (let i = 0; i < n; i++) { const s = d.getUint32(1 + i * 4, true); l.push(new Uint8Array(b, o, s)); o += s; } return l; };
-  const next = () => { const c = Math.floor(at / G); let best = -1, low = Infinity; for (let i = 0; i < packs.length; i++) { if (packs[i] || asked.has(i)) continue; const d = (i - c) * dir; let s = d >= 0 ? d : d * -2.5; if (i % 8 === 0) s = Math.min(s, 2.4 + Math.abs(d) * 0.02); if (s < low) { low = s; best = i; } } return best; };
+  const next = () => { const c = Math.floor(at / G); let best = -1, low = Infinity; for (let i = 0; i < packs.length; i++) { if (packs[i] || asked.has(i)) continue; const d = (i - c) * dir; let s = d >= 0 ? d : d * -2.5; if (i % 8 === 0) s = Math.min(s, 6 + Math.abs(d) * 0.02); if (s < low) { low = s; best = i; } } return best; };
   function load() {
     going = true; while (open && busy < 4) {
       const i = next(); if (i < 0) return; busy++; asked.add(i);
@@ -68,7 +68,7 @@ export function video(reel: Reel, { base, got, dead }: Hooks): Source {
   }
   function close() { open = false; clearTimeout(stall); try { dec?.close(); } catch { /* already closed */ } dec = undefined; store.clear(); packs.length = 0; }
   return {
-    maps, step: 1, load: () => { if (!going) load(); }, close,
+    maps, step: 1, here: (i) => !!packs[Math.floor(i / G)], load: () => { if (!going) load(); }, close,
     aim(a, s) { if (s) dir = s > 0 ? 1 : -1; at = a; v = s; feed(); },
     sleep(on) { if (on === asleep) return; asleep = on; if (on) { clearTimeout(stall); try { dec?.close(); } catch { /* fine */ } dec = undefined; inside.clear(); const near = Math.round(at); [...maps.keys()].forEach((i) => { if (Math.abs(i - near) > 1) { maps.get(i)!.close(); maps.delete(i); } }); } else feed(); }, // far off the screen it holds almost nothing
   };
@@ -90,5 +90,5 @@ export function stills(reel: Reel, { base, got, dead }: Hooks): Source {
     if (going) return; going = true; const o = [0, last]; for (let s = 32; s >= thin; s /= 2) for (let i = 0; i <= last; i += s) if (!o.includes(i)) o.push(i); let k = 0;
     const next = async (): Promise<void> => { if (!open || k >= o.length) return; const i = o[k++]; try { const r = await fetch(`${base}${reel.dir}${String(i * S).padStart(3, '0')}.avif`); if (r.ok) { blobs[i] = await r.blob(); ask(); } } catch { /* offline: the poster stays */ } return next(); }; for (let j = 0; j < 4; j++) next();
   }
-  return { maps, step: S * thin, load, aim(a, s) { if (s) dir = s > 0 ? 1 : -1; at = a / S; v = s / S; ask(); }, sleep() {}, close() { open = false; store.clear(); } };
+  return { maps, step: S * thin, here: (i) => !!blobs[Math.min(last, Math.round(i / S / thin) * thin)], load, aim(a, s) { if (s) dir = s > 0 ? 1 : -1; at = a / S; v = s / S; ask(); }, sleep() {}, close() { open = false; store.clear(); } };
 }
