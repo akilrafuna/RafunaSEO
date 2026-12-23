@@ -1,0 +1,44 @@
+---
+// "Let's see where you stand today": the streets of Prishtina on orange, and one pin with the visitor's name on it.
+import Streets from '../Streets.astro';
+import AskForm from '../AskForm.astro';
+import { day } from '../../data/day';
+import { site, telLink, type Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = day[lang].close;
+---
+<section class="finale" data-end data-head="orange" data-clear data-quiet-bar aria-labelledby="end-h">
+  <Streets lang={lang} />
+  <div class="lay wrap">
+    <h2 id="end-h" class="h-xl" data-rise>{c.h2}</h2>
+    <p class="lede">{c.p}</p>
+    <AskForm lang={lang} id="biz-2" hint={false} />
+    <p class="tel">{c.or} <a class="num" href={telLink}>{site.phoneDisplay}</a></p>
+  </div>
+</section>
+<script>
+  import { track } from '../../scripts/scroll';
+  const root = document.querySelector<HTMLElement>('[data-end]');
+  if (root && !document.documentElement.classList.contains('still')) {
+    const ground = root.querySelector<HTMLElement>('.ground')!, spot = root.querySelector<HTMLElement>('.spot')!, cut = (v: number) => Math.min(1, Math.max(0, v));
+    // the map comes closer while it scrolls in, then the pin lands on it
+    track(root, 'pass', (p) => { const y = p * (root.offsetHeight + innerHeight) / innerHeight, k = 1 - (1 - cut(y / 1.05)) ** 2, d = 1 - (1 - cut((y - 0.42) / 0.36)) ** 3; ground.style.transform = `scale(${(1.34 - 0.34 * k).toFixed(4)})`; spot.style.setProperty('--d', d.toFixed(4)); });
+  }
+</script>
+<style>
+  .finale { --x: 74vw; --y: 57%; --mw: clamp(110px, 10.500vw, 200px); position: relative; display: grid; align-items: center; min-height: max(100svh, 640px); overflow: clip; background: var(--color-orange); color: var(--color-ink-deep); isolation: isolate; }
+  .lay { position: relative; z-index: 1; padding-block: calc(var(--header-h) + 24px) clamp(40px, 8svh, 90px); }
+  .lay h2 { max-width: 9.5ch; }
+  .lay .lede { margin-top: clamp(16px, 2.6svh, 30px); color: inherit; max-width: 32ch; font-weight: 500; }
+  .lay :global(.ask) { --shade: #c9540d; }
+  .lay :global(.ask .btn-go) { background: var(--color-ink-deep); color: #fff; }
+  .lay :global(.ask input) { box-shadow: 0 0 0 2px var(--color-ink-deep); }
+  .tel { margin-top: 14px; min-height: 48px; display: flex; align-items: center; gap: 0.5em; font-weight: 500; }
+  .tel a { font-weight: 660; text-decoration-color: currentColor; text-decoration-thickness: 2px; text-underline-offset: 0.3em; padding-block: 10px; }
+  @media (max-aspect-ratio: 1/1) {
+    .finale { --x: 32vw; --y: 252px; --mw: 104px; align-items: end; min-height: max(100svh, 700px); }
+    .lay { padding-top: 290px; }
+    .lay h2 { font-size: clamp(2.5rem, 12.4vw, 5rem); }
+  }
+</style>

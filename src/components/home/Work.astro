@@ -1,0 +1,92 @@
+---
+// Sites we have built, as a plain large carousel: swipe, drag, arrows or keys. The last card is waiting for the visitor.
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { day } from '../../data/day';
+import { terms } from '../../data/plans';
+import { pathFor } from '../../data/routes';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = day[lang].work, kinds = c.kinds as Record<string, string>;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/work/demos/*.jpg', { eager: true });
+const sites = [['btp', 'build'], ['rexha', 'shop'], ['ag01', 'car'], ['dental', 'dental'], ['begu', 'estate'], ['dosta', 'food'], ['gjendi', 'car'], ['prestige', 'car']] as const;
+const pic = (n: string) => files[`../../assets/work/demos/${n}.jpg`].default;
+---
+<section class="work" data-work data-head="paper" aria-labelledby="work-h">
+  <div class="wrap head">
+    <h2 id="work-h" class="h-lg" data-rise>{c.h2}</h2>
+    <p class="lede">{c.p}</p>
+  </div>
+  <div class="strip" tabindex="0" role="region" aria-label={c.region}>
+    <ul>
+      {sites.map(([f, k], i) => (
+        <li style={`--i:${i}`}><figure>
+          <div class="shot"><Image src={pic(f)} alt={c.alt.replace('{k}', kinds[k])} widths={[720, 1080, 1440]} sizes="(max-aspect-ratio: 1/1) 164vw, 62vw" quality={74} loading="lazy" decoding="async" draggable="false" /></div>
+          <figcaption>{kinds[k]}</figcaption>
+        </figure></li>
+      ))}
+      <li class="mine" style={`--i:${sites.length}`}>
+        <a href={pathFor('service:websites', lang)} draggable="false">
+          <span class="nm"><b data-name data-fit>{day[lang].hero.you}</b></span>
+          <span class="ln">{c.yours}, {c.from.replace('{p}', String(terms.websiteFrom))}<Icon name="arrow" size={28} /></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div class="wrap ctl">
+    <p class="num" aria-hidden="true"><b data-at>1</b> / {sites.length + 1}</p>
+    <span class="line" aria-hidden="true"><i></i></span>
+    <div class="go"><button class="btn btn-ink" type="button" data-go="-1" aria-label={c.prev}><Icon name="arrow" /></button><button class="btn btn-ink" type="button" data-go="1" aria-label={c.next}><Icon name="arrow" /></button></div>
+    <a class="rule-link" href={pathFor('service:websites', lang)}>{c.more}<Icon name="arrow" /></a>
+  </div>
+</section>
+
+<script>
+  import { startWork } from '../../scripts/work';
+  const el = document.querySelector<HTMLElement>('[data-work]');
+  if (el) startWork(el);
+</script>
+
+<style>
+  .work { background: var(--color-paper); padding-top: var(--section); overflow: clip; }
+  .head { display: grid; gap: 16px clamp(32px, 6vw, 120px); }
+  .head h2 { max-width: 12ch; }
+  @media (min-width: 900px) { .head { grid-template-columns: 1fr auto; align-items: end; } .head .lede { max-width: 30ch; padding-bottom: 0.35em; } }
+  .strip { --lift: 16px; --pad: max(var(--gutter), env(safe-area-inset-left)); margin-top: clamp(26px, 3.4vw, 56px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; outline-offset: -4px; }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip:global(.held) { scroll-snap-type: none; }
+  ul { --w: max(340px, min(62vw, 1160px, (100svh - 236px) * 1.6)); display: flex; gap: clamp(28px, 2.6vw, 52px); width: max-content; margin: 0; padding: 0 var(--pad) 14px; list-style: none; }
+  li { flex: none; width: var(--w); scroll-snap-align: start; transform: translate3d(calc((1 - var(--go, 1)) * (var(--i) * 5vw + 12vw)), 0, 0); }
+  figure { margin: 0; }
+  .shot, .mine a { position: relative; isolation: isolate; display: block; aspect-ratio: 1.6; }
+  .shot::before, .mine a::before { content: ''; position: absolute; z-index: -1; inset: 0 0 calc(var(--lift) * -0.62) calc(var(--lift) * -1); background: var(--color-shade); clip-path: polygon(var(--lift) 0, 100% 0, 100% calc(100% - var(--lift) * 0.62), calc(100% - var(--lift)) 100%, 0 100%, 0 calc(var(--lift) * 0.62)); }
+  .shot :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; user-select: none; }
+  figcaption { margin-top: 22px; font-weight: 640; font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.5rem); letter-spacing: -0.024em; line-height: 1.15; }
+  .mine a::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--color-orange); border-radius: 2px; transition: background-color 200ms linear; }
+  .mine a { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 2.4vw, 44px); color: var(--color-ink-deep); text-decoration: none; transition: --lift 340ms var(--ease-out-expo); }
+  .nm b { font-weight: inherit; letter-spacing: -0.045em; font-size: min(var(--fs), (var(--w) - var(--pad-in) * 2) / var(--len, 6.4)); }
+  .nm { --pad-in: clamp(18px, 2.4vw, 44px); --fs: clamp(2.6rem, 1rem + 5.4vw, 7rem); font-weight: 660; line-height: 0.95; overflow-wrap: anywhere; text-wrap: balance; }
+  .ln { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; font-size: clamp(1.125rem, 0.9rem + 0.75vw, 1.75rem); letter-spacing: -0.022em; line-height: 1.15; }
+  .ln :global(svg) { flex: none; transition: transform 300ms var(--ease-out-expo); }
+  @media (hover: hover) { .strip { cursor: grab; } .strip:global(.held) { cursor: grabbing; } .strip:global(.held) a { pointer-events: none; } .mine a:hover { --lift: 26px; } .mine a:hover::after { background: #f5782b; } .mine a:hover .ln :global(svg) { transform: translateX(8px); } }
+
+  .ctl { display: flex; align-items: center; gap: 20px clamp(18px, 2.4vw, 44px); margin-top: clamp(12px, 1.6vw, 26px); }
+  .ctl .num { min-width: 4.2ch; font-size: 1.125rem; color: var(--color-muted); white-space: nowrap; } .ctl .num b { color: var(--color-ink); font-weight: 650; }
+  .line { position: relative; flex: 1; height: 2px; background: var(--color-rule); }
+  .line i { position: absolute; left: 0; top: -1px; height: 4px; width: calc(100% / 9); background: var(--color-ink); transform: translate3d(calc(var(--p, 0) * 800%), 0, 0); }
+  .go { display: flex; gap: 18px; }
+  .go .btn { width: 56px; padding: 0; } .go .btn:first-child :global(svg) { rotate: 180deg; }
+  .ctl .rule-link { white-space: nowrap; }
+  :global(html:not(.js)) :is(.ctl .num, .line, .go) { display: none; }
+
+  @media (max-aspect-ratio: 1/1) {
+    .strip { --lift: 10px; }
+    ul { --w: min(82vw, 560px); gap: 24px; }
+    .shot, .mine a { aspect-ratio: 0.82; }
+    figcaption { margin-top: 16px; }
+    .ctl { flex-wrap: wrap; }
+    .ctl .rule-link { width: 100%; }
+    .nm { --fs: clamp(2.6rem, 14vw, 6rem); }
+  }
+</style>

@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../PageHead.astro';
+import End from '../home/End.astro';
 import Icon from '../Icon.astro';
 import { meta } from '../../data/copy';
 import { caseStudy } from '../../data/pages-content';
@@ -22,15 +23,15 @@ const c = caseStudy[lang];
 const ui = t(lang);
 const path = pathFor(id, lang);
 const url = absolute(path);
-const og = `/og/case-rafuna-consulting-${lang}.png`;
+const og = `/og/case-rafuna-consulting-${lang}.jpg`;
 const updated = pageById(id).updated;
 const crumbs = [{ name: ui.home, path: pathFor('home', lang) }, { name: ui.nav.work, path }];
 const nodes = [...siteNodes(lang), webPageNode({ pageId: id, type: 'case', lang, title: m.title, description: m.description, updated, ogImage: og, crumbs: true, mainEntity: `${url}#work` }), breadcrumbNode(url, crumbs), caseNode(lang, url, m.h1, m.answer, updated)];
 const kudo = plans.find((p) => p.id === 'kudo')!;
 const perMonth = { sq: 'në muaj', en: 'a month', de: 'im Monat' }[lang];
 ---
-<Base lang={lang} pageId={id} title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes}>
-  <PageHead lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
+<Base lang={lang} pageId={id} title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes} full>
+  <PageHead art="case:rafuna-consulting" lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
   <div class="wrap grid">
     <div class="main">
       <section class="blk"><h2>{c.disclosureH2}</h2><p>{c.disclosure}</p></section>
@@ -82,12 +83,10 @@ const perMonth = { sq: 'në muaj', en: 'a month', de: 'im Monat' }[lang];
       </figure>
     </aside>
   </div>
+  <End lang={lang} />
 </Base>
 <style>
   .grid { display: grid; gap: 40px; }
-  .blk { margin-top: 48px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; max-width: 720px; }
-  .blk h2 { font-size: clamp(1.375rem, 1.15rem + 1.1vw, 2rem); margin-bottom: 12px; }
-  .blk p { max-width: 62ch; }
   .res { display: flex; align-items: flex-end; gap: clamp(14px, 2vw, 28px); margin: 8px 0 20px; }
   .res p { display: grid; gap: 8px; margin: 0; }
   .res b { font-size: clamp(3.25rem, 2.2rem + 4.4vw, 6rem); line-height: 0.82; font-weight: 650; letter-spacing: -0.055em; }
@@ -95,20 +94,16 @@ const perMonth = { sq: 'në muaj', en: 'a month', de: 'im Monat' }[lang];
   .was b { color: var(--color-ink-2); }
   .now b { color: var(--color-orange-ink); }
   .arr { display: grid; padding-bottom: 34px; color: var(--color-ink-2); }
-  .src { margin-top: 10px; color: var(--color-ink-2); }
-  .did { padding-left: 1.4em; margin: 0; }
-  .did li { padding: 6px 0; }
-  .stack { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .stack li { border: 1px solid var(--color-ink); padding: 4px 8px; font: 550 0.875rem/1.3 var(--font-display); }
+  .did { list-style: none; padding: 0; margin: 0; }
+  .did li { padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+  .did li:first-child { padding-top: 0; }
+  .stack { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 32px; }
+  .stack li { padding: 9px 0; border-bottom: 1px solid var(--color-rule); break-inside: avoid; }
   .plan { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
   .plan b { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); font-weight: 650; letter-spacing: -0.04em; line-height: 1; }
   .plan span { font-weight: 600; color: var(--color-orange-ink); }
-  .scores { width: 100%; max-width: 420px; margin: 14px 0 6px; border-top: 1px solid var(--color-ink); }
-  .scores caption { text-align: left; caption-side: top; padding-bottom: 6px; color: var(--color-ink-2); }
-  .scores th, .scores td { padding: 7px 0; border-bottom: 1px solid var(--color-hair); text-align: left; font: 500 0.9375rem/1.35 var(--font-display); }
-  .scores td { text-align: right; font-weight: 650; }
   .links { list-style: none; padding: 0; margin: 0; max-width: 480px; }
-  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 40px; max-width: 480px; }
+  .acts { margin-top: 48px; }
   .media { display: grid; gap: 28px; align-content: start; }
   .media figure { margin: 0; }
   .media :global(img) { width: 100%; height: auto; border: 1px solid var(--color-ink); }

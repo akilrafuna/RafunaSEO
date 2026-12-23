@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../PageHead.astro';
+import End from '../home/End.astro';
 import Faq from '../Faq.astro';
 import Icon from '../Icon.astro';
 import { serviceById, services, type Service } from '../../data/services';
@@ -17,7 +18,7 @@ const ui = t(lang);
 const id = `service:${s.id}`;
 const path = pathFor(id, lang);
 const url = absolute(path);
-const og = `/og/service-${s.id}-${lang}.png`;
+const og = `/og/service-${s.id}-${lang}.jpg`;
 const crumbs = [
   { name: ui.home, path: pathFor('home', lang) },
   { name: ui.nav.services, path: pathFor('services', lang) },
@@ -31,10 +32,10 @@ const nodes = [
   breadcrumbNode(url, crumbs), serviceNode(s, lang), faqNode(url, s.faq[lang]),
 ];
 ---
-<Base lang={lang} pageId={id} title={s.title[lang]} description={s.description[lang]} ogImage={og} ogAlt={s.h1[lang]} nodes={nodes}>
-  <PageHead lang={lang} crumbs={crumbs} h1={s.h1[lang]} answer={s.answer[lang]} updated={s.updated} source={s.answerSource}>
+<Base lang={lang} pageId={id} title={s.title[lang]} description={s.description[lang]} ogImage={og} ogAlt={s.h1[lang]} nodes={nodes} full>
+  <PageHead art={id} lang={lang} crumbs={crumbs} h1={s.h1[lang]} answer={s.answer[lang]} updated={s.updated} source={s.answerSource}>
     <div class="acts">
-      <a class="btn btn-ink" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+      <a class="btn btn-go" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
       <a class="btn" href={pathFor('check', lang)}>{ui.checkShort}</a>
     </div>
   </PageHead>
@@ -54,7 +55,7 @@ const nodes = [
     </section>
     <section aria-labelledby="price-h" class="blk price">
       <h2 id="price-h">{ui.price}</h2>
-      <p class="big"><span class="label">{ui.from}</span> <b class="num">{money(s.price.from, lang)}</b> <span>{s.price.oneTime ? ui.oneTime : ui.perMonth}</span></p>
+      <p class="big"><span>{ui.from}</span> <b class="num">{money(s.price.from, lang)}</b> <span>{s.price.oneTime ? ui.oneTime : ui.perMonth}</span></p>
       {plan && <p>{ui.planLabel} <a href={pathFor("pricing", lang)}>{plan.name[lang]}</a>: {plan.summary[lang]}</p>}
     </section>
     <section aria-labelledby="faq-h" class="blk">
@@ -66,17 +67,13 @@ const nodes = [
       <ul>{others.map((o) => <li><a class="rule-link" href={pathFor(`service:${o.id}`, lang)}><span>{o.name[lang]}</span><Icon name="arrow" /></a></li>)}</ul>
     </nav>
   </div>
+  <End lang={lang} />
 </Base>
 <style>
-  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; max-width: 480px; }
-  .body { display: grid; gap: 0; }
-  .blk { margin-top: 56px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; max-width: 760px; }
-  .blk h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); margin-bottom: 14px; }
-  .blk p { max-width: 62ch; }
   .inc { list-style: none; padding: 0; margin: 0; }
-  .inc li { position: relative; padding: 10px 0 10px 22px; border-bottom: 1px solid var(--color-hair); }
-  .inc li::before { content: ''; position: absolute; left: 0; top: 1.15em; width: 10px; height: 1.5px; background: var(--color-orange); }
-  .big { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-  .big b { font: 650 2.25rem/1 var(--font-display); color: var(--color-brass-ink); }
-  .others ul { list-style: none; padding: 0; margin: 0; max-width: 520px; }
+  .inc li { padding: 13px 0; border-bottom: 1px solid var(--color-rule); }
+  .inc li:first-child { padding-top: 0; }
+  .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; color: var(--color-muted); }
+  .big b { font-weight: 650; font-size: clamp(3.4rem, 2rem + 4.6vw, 7rem); line-height: 0.95; letter-spacing: -0.055em; color: var(--color-ink); }
+  .others ul { list-style: none; padding: 0; margin: 0; }
 </style>

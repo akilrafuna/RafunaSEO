@@ -1,39 +1,80 @@
 ---
-// Inner page head: breadcrumbs, the single H1, the answer-first paragraph and the visible "updated" date.
+// Inner page head: breadcrumbs, the single H1, the answer-first paragraph and the visible "updated" date. With `art` a flat
+// drawing of the subject stands beside it (Art.astro), on phones between the title and the answer. The contact page
+// stands on the orange street map of the closing section instead.
 import Ticket from './Ticket.astro';
+import Art from './Art.astro';
+import Streets from './Streets.astro';
 import { longDate } from '../lib/format';
 import { t } from '../data/ui';
 import type { Lang } from '../data/site';
-interface Props { lang: Lang; crumbs: { name: string; path: string }[]; h1: string; answer: string; updated: string; source?: string }
-const { lang, crumbs, h1, answer, updated, source } = Astro.props;
-const ui = t(lang);
+interface Props { lang: Lang; crumbs: { name: string; path: string }[]; h1: string; answer: string; updated: string; source?: string; art?: string }
+const { lang, crumbs, h1, answer, updated, source, art } = Astro.props;
+const ui = t(lang), map = art === 'streets';
 ---
-<div class="page-head wrap">
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <ol>
-      {crumbs.map((c, i) => (
-        <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
-      ))}
-    </ol>
-  </nav>
-  <h1>{h1}</h1>
-  <p class="answer">{answer}</p>
-  <p class="meta">
-    <span>{ui.updated}: <time datetime={updated}>{longDate(updated, lang)}</time></span>
-  </p>
-  {source && <Ticket lang={lang} source={source} />}
-  <slot />
-</div>
+<header class:list={['page-head', { has: art && !map, map }]} data-head={map ? 'orange' : 'paper'} data-clear={map ? '' : undefined}>
+  {map && <Streets lang={lang} eager />}
+  <div class="ti wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        {crumbs.map((c, i) => (
+          <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+        ))}
+      </ol>
+    </nav>
+    <h1>{h1}</h1>
+  </div>
+  {art && !map && <Art lang={lang} name={art} />}
+  <div class="un wrap">
+    <p class="answer">{answer}</p>
+    <div class="aside">
+      <slot />
+      <p class="meta">{ui.updated}: <time datetime={updated}>{longDate(updated, lang)}</time></p>
+      {source && <Ticket lang={lang} source={source} />}
+    </div>
+  </div>
+</header>
 <style>
-  .page-head { padding-top: 28px; padding-bottom: 8px; }
-  .crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 0; list-style: none; padding: 0; margin: 0 0 18px; }
-  .crumbs li { display: inline-flex; align-items: center; font-size: 0.875rem; color: var(--color-muted); }
-  .crumbs li + li::before { content: '/'; margin: 0 8px; color: var(--color-rule); }
-  .crumbs a { display: inline-flex; align-items: center; min-height: 36px; color: var(--color-muted); text-decoration: none; }
-  .crumbs a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-orange); }
-  h1 { font-size: clamp(2.3rem, 1.45rem + 3.7vw, 4.6rem); line-height: 1; letter-spacing: -0.04em; max-width: 18ch; }
-  .answer { margin-top: 20px; max-width: 58ch; font-size: clamp(1.125rem, 1.03rem + 0.4vw, 1.375rem); line-height: 1.45; color: var(--color-muted); }
-  .meta { margin-top: 18px; font-size: 0.875rem; color: var(--color-muted); }
-  :global(.page-head .ticket) { margin-top: 14px; }
-  @media (min-width: 1024px) { .page-head { padding-top: 48px; } }
+  .page-head { position: relative; isolation: isolate; padding-top: clamp(14px, 2.4vw, 44px); }
+  .has, .map { padding-top: calc(var(--header-h) + 10px); }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 0; list-style: none; padding: 0; margin: 0 0 10px; }
+  .crumbs li { display: inline-flex; align-items: center; font-size: 1rem; }
+  .crumbs li + li::before { content: '/'; margin: 0 9px; opacity: 0.5; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; text-decoration-color: var(--color-orange); text-decoration-thickness: 2px; }
+  .crumbs span { color: var(--color-muted); }
+  h1 { font-size: clamp(2.4rem, 1.35rem + 4.3vw, 5.6rem); font-weight: 650; line-height: 0.97; letter-spacing: -0.042em; max-width: 24ch; text-wrap: balance; }
+  .un { display: grid; gap: 24px clamp(40px, 7vw, 140px); margin-top: clamp(18px, 2.2vw, 34px); }
+  .answer { max-width: 56ch; font-size: clamp(1.125rem, 1.02rem + 0.42vw, 1.4375rem); line-height: 1.42; letter-spacing: -0.008em; }
+  .aside { display: grid; gap: 12px; align-content: start; justify-items: start; }
+  .aside :global(.acts) { margin-bottom: 8px; }
+  .meta, .page-head :global(.ticket) { font-size: 0.9375rem; color: var(--color-muted); }
+  .has h1 { font-size: clamp(2.4rem, 0.95rem + 3.5vw, 5.6rem); }
+
+  .map { --x: 74vw; --y: 58%; --mw: clamp(110px, 10.500vw, 200px); display: grid; align-content: center; min-height: min(100svh, 56vw); padding-bottom: 40px; overflow: clip; background: var(--color-orange); color: var(--color-ink-deep); }
+  .map > :global(.spot) { animation: land 1000ms var(--ease-out-expo) 250ms backwards; }
+  :global(html.still) .map > :global(.spot) { animation: none; }
+  @keyframes land { from { --d: 0; } }
+  .map h1 { max-width: 11ch; } .map .answer { max-width: 40ch; font-weight: 500; }
+  .map .meta, .map .crumbs span { color: inherit; }
+
+  @media (min-width: 1000px) {
+    .page-head:not(.has, .map) .un { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  }
+  @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .has { display: grid; grid-template: auto 1fr / minmax(0, 1fr) min(46vw, 1080px); column-gap: clamp(40px, 4.4vw, 96px); min-height: min(100svh - 130px, 46vw); padding-top: var(--header-h); }
+    .has :global(.art) { grid-area: 1 / 2 / 3 / 3; }
+    .has .wrap { padding-right: 0; }
+    .has .ti { padding-top: clamp(8px, 2.4svh, 30px); }
+    .has .un { align-content: end; padding-bottom: 4px; }
+    .has .answer { max-width: 46ch; }
+  }
+  @media (max-width: 999px), (max-aspect-ratio: 1/1) {
+    .crumbs li:last-child:not(:first-child) { display: none; } /* it is the title right below */
+    .has :global(.art) { height: clamp(260px, 80vw, 640px); margin: 26px 0 34px var(--gutter); --lift: 10px; }
+    .has :global(.art.k-ai) { height: clamp(290px, 88vw, 680px); } /* a written answer needs its lines */
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .map { --x: 32vw; --y: calc(var(--header-h) + 190px); --mw: 104px; padding-top: calc(var(--header-h) + 216px); min-height: 0; }
+  }
 </style>

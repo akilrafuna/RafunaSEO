@@ -49,12 +49,12 @@ Planet më të larta shtojnë punën në faqe (faqe shërbimesh, shpejtësi, të
 
 Që të keni një pikë reference reale, këto janë çmimet e Rafuna SEO në nëntor 2026:
 
-- **Baza, 300 € në muaj**: profili në Google i rregulluar dhe i mbajtur gjallë, postime, emri e telefoni njësoj në vendet kryesore, raport mujor.
-- **Rritja, 600 € në muaj**: gjithçka nga Baza, plus faqe shërbimesh, strategji vlerësimesh me kartelë QR dhe citime lokale.
-- **Kudo, 1.000 € në muaj**: plus optimizim për ChatGPT, Gemini dhe Perplexity, me test mujor të asaj që thonë për biznesin tuaj.
+- **Baza, 300 € në muaj**: profili në Google i rregulluar dhe i mbajtur gjallë, postime, emri e telefoni njësoj në vendet kryesore, raport mujor.
+- **Rritja, 600 € në muaj**: gjithçka nga Baza, plus faqe shërbimesh, strategji vlerësimesh me kartelë QR dhe citime lokale.
+- **Kudo, 1.000 € në muaj**: plus optimizim për ChatGPT, Gemini dhe Perplexity, me test mujor të asaj që thonë për biznesin tuaj.
 - **Atelier**: me ofertë, për biznese me disa lokacione ose konkurrencë shumë të fortë.
 
-Minimumi është 3 muaj, pastaj muaj pas muaji. Nëse nuk keni profil në Google, krijimi dhe verifikimi kushton 150 €, një herë. Faqet e internetit fillojnë nga 500 €, një herë. Detajet janë te [çmimet](/cmimet/).
+Minimumi është 3 muaj, pastaj muaj pas muaji. Nëse nuk keni profil në Google, krijimi dhe verifikimi kushton 150 €, një herë. Faqet e internetit fillojnë nga 500 €, një herë. Detajet janë te [çmimet](/cmimet/).
 
 ## Si ta dalloni një ofertë që nuk mbulon punë reale
 

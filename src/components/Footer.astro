@@ -1,87 +1,104 @@
 ---
+// Three calm rows: who we are and how to reach us, where everything is, and the small print.
 import Mark from './Mark.astro';
+import Icon from './Icon.astro';
 import { site, areaServed, waLink, telLink, mailLink, LANGS, type Lang } from '../data/site';
 import { pathFor, type PageId } from '../data/routes';
 import { services } from '../data/services';
 import { t, langName } from '../data/ui';
+import { scene } from '../data/search';
 interface Props { lang: Lang; pageId: PageId | null; alternates?: { lang: Lang; path: string }[] }
 const { lang, pageId, alternates } = Astro.props;
-const ui = t(lang);
+const ui = t(lang), f = ui.foot;
 const langHref = (l: Lang) => {
   if (alternates) return alternates.find((a) => a.lang === l)?.path ?? pathFor('blog', l);
   return pageId && !pageId.startsWith('post:') ? pathFor(pageId, l) : pathFor('home', l);
 };
 const year = new Date().getFullYear();
+const pages: [PageId, string][] = [['pricing', ui.nav.pricing], ['case:rafuna-consulting', ui.nav.work], ['guide', ui.nav.guide], ['blog', ui.nav.blog], ['about', ui.nav.about], ['contact', ui.nav.contact], ['check', ui.checkShort]];
 ---
 <footer class="site-footer on-ink" data-head="ink">
   <div class="wrap">
     <div class="top">
-      <p class="name"><Mark size={34} color="var(--color-orange)" /><span translate="no">Rafuna <span>SEO</span></span></p>
-      <p class="tag">{ui.footerTagline}</p>
+      <div class="who">
+        <p class="name" translate="no"><Mark size={52} color="var(--color-orange)" /><span>Rafuna <i>SEO</i></span></p>
+        <p class="tag">{ui.footerTagline}</p>
+      </div>
+      <ul class="reach">
+        <li><a href={waLink(lang)}><Icon name="chat" size={24} /><b>WhatsApp</b><Icon name="arrow" /></a></li>
+        <li><a href={telLink}><Icon name="phone" size={24} /><b class="num">{site.phoneDisplay}</b><Icon name="arrow" /></a></li>
+        <li><a href={mailLink}><Icon name="mail" size={24} /><b>{site.email}</b><Icon name="arrow" /></a></li>
+      </ul>
     </div>
     <div class="cols">
-      <div class="col">
-        <h2 class="h">{ui.nav.contact}</h2>
-        <ul>
-          <li><a href={waLink(lang)}>WhatsApp</a></li>
-          <li><a href={telLink}>{site.phoneDisplay}</a></li>
-          <li><a href={mailLink}>{site.email}</a></li>
-          <li><a href={site.instagram} rel="me">Instagram {site.instagramHandle}</a></li>
-          <li><a href={site.tiktok} rel="me">TikTok {site.tiktokHandle}</a></li>
-        </ul>
+      <nav id="site-nav" aria-label={ui.nav.services}>
+        <h2>{ui.nav.services}</h2>
+        <ul>{services.map((s) => <li><a href={pathFor(`service:${s.id}`, lang)}>{f[s.id]}</a></li>)}</ul>
+      </nav>
+      <nav class="two" aria-label="Rafuna SEO">
+        <h2 translate="no">Rafuna SEO</h2>
+        <ul>{pages.map(([id, name]) => <li><a href={pathFor(id, lang)}>{name}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2>{f.where}</h2>
+        <dl>
+          <dt>{areaServed.country[lang]}</dt><dd>{areaServed.cities.join(', ')}</dd>
+          <dt>{f.diaspora}</dt><dd>{areaServed.diaspora.map((d) => d[lang]).join(', ')}</dd>
+        </dl>
+        <p>{f.how}</p>
       </div>
-      <nav class="col" id="site-nav" aria-label={ui.nav.services}>
-        <h2 class="h">{ui.nav.services}</h2>
-        <ul>{services.map((s) => <li><a href={pathFor(`service:${s.id}`, lang)}>{s.name[lang]}</a></li>)}</ul>
-      </nav>
-      <nav class="col" aria-label="Rafuna SEO">
-        <h2 class="h" translate="no">Rafuna SEO</h2>
+      <div>
+        <h2>{f.follow}</h2>
         <ul>
-          <li><a href={pathFor('pricing', lang)}>{ui.nav.pricing}</a></li>
-          <li><a href={pathFor('blog', lang)}>{ui.nav.blog}</a></li>
-          <li><a href={pathFor('guide', lang)}>{ui.nav.guide}</a></li>
-          <li><a href={pathFor('case:rafuna-consulting', lang)}>{ui.nav.work}</a></li>
-          <li><a href={pathFor('about', lang)}>{ui.nav.about}</a></li>
-          <li><a href={pathFor('check', lang)}>{ui.checkShort}</a></li>
+          <li><a href={site.instagram} rel="me">Instagram</a></li>
+          <li><a href={site.tiktok} rel="me">TikTok</a></li>
         </ul>
-      </nav>
-      <div class="col">
-        <h2 class="h">{ui.serviceArea}</h2>
-        <p>{areaServed.cities.join(', ')}</p>
-        <p class="muted">{areaServed.diaspora.map((d) => d[lang]).join(', ')}</p>
-        <p class="muted">{ui.noOffice}</p>
       </div>
     </div>
     <div class="base">
       <ul class="langs" aria-label={ui.language}>
         {LANGS.map((l) => <li><a href={langHref(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{langName[l]}</a></li>)}
       </ul>
-      <p class="muted small">© {year} <span translate="no">Rafuna SEO</span> · <a href={pathFor('privacy', lang)}>{ui.privacy}</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a></p>
+      <p><a href={pathFor('privacy', lang)}>{ui.privacy}</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.xml">sitemap.xml</a><a href="https://www.openstreetmap.org/copyright" rel="noopener">{scene[lang].map} © OpenStreetMap</a><span>© {year} <span translate="no">Rafuna SEO</span></span></p>
     </div>
   </div>
 </footer>
 <style>
-  .site-footer { background: var(--color-ink-deep); color: var(--color-paper); padding: 72px 0 calc(40px + env(safe-area-inset-bottom)); }
-  .name { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 2rem; letter-spacing: -0.035em; line-height: 1; }
-  .name span span { font-weight: 450; color: var(--color-muted-ink); }
-  .tag { margin-top: 14px; color: var(--color-muted-ink); max-width: 34ch; font-size: 1.0625rem; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 24px; margin-top: 56px; }
-  .h { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.01em; color: var(--color-muted-ink); margin-bottom: 10px; line-height: 1.3; }
+  .site-footer { background: var(--color-ink-deep); color: #fff; padding: clamp(56px, 6vw, 104px) 0 calc(14px + env(safe-area-inset-bottom)); }
   ul { list-style: none; margin: 0; padding: 0; }
-  li a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; font-size: 0.9875rem; }
-  li a:hover { text-decoration: underline; text-decoration-color: var(--color-orange); }
-  .col p { font-size: 0.9875rem; line-height: 1.5; }
-  .muted { color: var(--color-muted-ink); margin-top: 8px; }
-  .small { font-size: 0.875rem; }
-  .base { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--color-ink-raised); display: flex; flex-direction: column; gap: 8px; }
-  .langs { display: flex; gap: 18px; }
-  .langs a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--color-muted-ink); }
-  .langs a[aria-current='true'] { color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-orange); text-underline-offset: 6px; }
-  .base a { color: inherit; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; text-decoration-color: var(--color-orange); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+
+  .top { display: grid; gap: 34px clamp(40px, 6vw, 120px); }
+  .name { display: flex; align-items: center; gap: 0.28em; font-weight: 650; font-size: clamp(2rem, 1.4rem + 1.9vw, 3.5rem); letter-spacing: -0.045em; line-height: 1; }
+  .name :global(svg) { height: 1em; width: auto; } .name i { font-style: normal; font-weight: 420; }
+  .tag { margin-top: 16px; max-width: 28ch; color: var(--color-muted-ink); font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); line-height: 1.32; letter-spacing: -0.014em; }
+  .reach { border-top: 2px solid #fff; }
+  .reach li { border-bottom: 1px solid #1c4a60; }
+  .reach a { display: grid; grid-template-columns: 24px 1fr 20px; align-items: center; gap: 14px; min-height: 60px; }
+  .reach a:hover { text-decoration: none; background: linear-gradient(var(--color-ink), var(--color-ink)); }
+  .reach b { font-weight: 600; font-size: clamp(1.125rem, 1rem + 0.45vw, 1.4375rem); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .reach :global(svg:first-child) { color: var(--color-orange-soft); }
+  .reach :global(svg:last-child) { width: 20px; height: 20px; color: var(--color-muted-ink); transition: transform 300ms var(--ease-out-expo); }
+  .reach a:hover :global(svg:last-child) { transform: translateX(-6px); color: #fff; }
+
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 38px 24px; margin-top: clamp(44px, 5vw, 84px); }
+  h2 { margin-bottom: 8px; font-size: 1.0625rem; font-weight: 640; letter-spacing: -0.015em; line-height: 1.3; }
+  .cols li a { display: inline-flex; align-items: center; min-height: 44px; line-height: 1.25; color: #d5e0e4; }
+  .cols li a:hover { color: #fff; }
+  dl { margin: 6px 0 0; } dt { font-weight: 600; font-size: 1rem; } dd { margin: 2px 0 14px; color: var(--color-muted-ink); line-height: 1.5; }
+  .cols p { color: var(--color-muted-ink); line-height: 1.5; }
+
+  .base { display: flex; flex-direction: column; gap: 2px; margin-top: clamp(36px, 4vw, 68px); padding-top: 8px; border-top: 1px solid #1c4a60; color: var(--color-muted-ink); font-size: 0.9375rem; }
+  .base a { display: inline-flex; align-items: center; min-height: 44px; }
+  .langs { display: flex; gap: 24px; }
+  .langs a[aria-current='true'] { color: #fff; text-decoration: underline; text-decoration-color: var(--color-orange); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .base p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
   @media (min-width: 900px) {
-    .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
-    .name { font-size: 2.75rem; }
-    .cols { grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 72px; }
+    .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+    .cols { grid-template-columns: 1fr 1fr 1fr 0.7fr; gap: 40px clamp(28px, 3vw, 64px); }
+    .cols li a { min-height: 34px; }
+    .two ul { columns: 2; column-gap: 24px; } .two li { break-inside: avoid; }
     .base { flex-direction: row; justify-content: space-between; align-items: center; }
   }
 </style>

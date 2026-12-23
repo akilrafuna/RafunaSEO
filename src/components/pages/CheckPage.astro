@@ -16,13 +16,13 @@ const c = check[lang];
 const ui = t(lang);
 const path = pathFor('check', lang);
 const url = absolute(path);
-const og = `/og/check-${lang}.png`;
+const og = `/og/check-${lang}.jpg`;
 const updated = pageById('check').updated;
 const crumbs = [{ name: ui.home, path: pathFor('home', lang) }, { name: ui.checkShort, path }];
 const nodes = [...siteNodes(lang), webPageNode({ pageId: 'check', type: 'check', lang, title: m.title, description: m.description, updated, ogImage: og, crumbs: true, mainEntity: ids.business }), breadcrumbNode(url, crumbs)];
 ---
-<Base lang={lang} pageId="check" title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes}>
-  <PageHead lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
+<Base lang={lang} pageId="check" title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes} full>
+  <PageHead art="check" lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
   <div class="wrap grid">
     <div>
       <section class="blk" aria-labelledby="get-h">
@@ -43,12 +43,12 @@ const nodes = [...siteNodes(lang), webPageNode({ pageId: 'check', type: 'check',
   </div>
 </Base>
 <style>
-  .grid { display: grid; gap: 0 64px; }
-  .blk { margin-top: 48px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; max-width: 640px; }
-  .blk h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); margin-bottom: 16px; }
-  .blk p { max-width: 58ch; margin-bottom: 14px; }
-  .get { padding-left: 1.3em; margin: 0; }
-  .get li { padding: 6px 0; }
+  .grid { display: grid; gap: 0 clamp(48px, 7vw, 140px); }
+  .grid .blk { display: block; }
+  .grid .blk > h2 { position: static; margin-bottom: 18px; }
+  .get { list-style: none; padding: 0; margin: 0; }
+  .get li { padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+  .get li:first-child { padding-top: 0; }
   .ns { border: 1px solid var(--color-ink); padding: 12px; }
   .form :global(.fc) { display: grid; gap: 16px; }
   .form :global(.fc-field) { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -66,5 +66,5 @@ const nodes = [...siteNodes(lang), webPageNode({ pageId: 'check', type: 'check',
   .form :global(.fc-preview) { margin: 14px 0; padding: 12px; border: 1px solid var(--color-hair); white-space: pre-wrap; font: 400 0.9375rem/1.45 var(--font-text); background: var(--color-film); }
   .form :global(.fc-send) { display: grid; gap: 8px; }
   .form :global(.fc-edit) { margin-top: 12px; min-height: 44px; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; }
-  @media (min-width: 1024px) { .grid { grid-template-columns: 1fr 1fr; align-items: start; } .form { position: sticky; top: 24px; } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: 1fr 1fr; align-items: start; } .form { position: sticky; top: calc(var(--header-h) + 8px); } }
 </style>

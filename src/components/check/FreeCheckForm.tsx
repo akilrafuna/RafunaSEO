@@ -26,7 +26,10 @@ export default function FreeCheckForm({ copy, whatsapp, email }: Props) {
   // Until React is running the button stays disabled, so an early tap can never submit the plain HTML form
   // (which would put the visitor's details in the URL).
   const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    setReady(true);
+    try { const n = sessionStorage.getItem('rs-name'); if (n) setF((p) => (p.business ? p : { ...p, business: n })); } catch { /* private mode */ }
+  }, []);
 
   const up = (k: keyof Fields) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
 

@@ -1,0 +1,19 @@
+---
+import Faq from '../Faq.astro';
+import { homeFaq, meta } from '../../data/copy';
+import { t } from '../../data/ui';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section class="qs wrap" data-head="paper" aria-labelledby="faq-h">
+  <div class="l"><h2 id="faq-h" class="h-lg" data-rise>{t(lang).faq}</h2><p>{meta.home[lang].answer}</p></div>
+  <Faq lang={lang} items={homeFaq[lang]} />
+</section>
+<style>
+  .qs { padding-block: var(--section); display: grid; gap: 40px clamp(40px, 7vw, 140px); }
+  .l { display: grid; gap: 24px; align-content: start; }
+  .l h2 { max-width: 10ch; }
+  .l p { max-width: 46ch; color: var(--color-muted); }
+  @media (min-width: 1024px) { .qs { grid-template-columns: 0.8fr 1fr; } .l { position: sticky; top: calc(var(--header-h) + 32px); align-self: start; } }
+</style>

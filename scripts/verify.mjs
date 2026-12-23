@@ -1,11 +1,12 @@
-// Acceptance checks on every built page (run against `astro preview`):
+// Acceptance checks on every built page in dist/:
 // one H1, canonical, hreflang sq/en/de + x-default (reciprocal), valid JSON-LD @graph, title <= 65 and
-// description <= 160 characters, absolute og:image under 300 KB, and no horizontal overflow at 360 and 390 px.
-// Usage: node scripts/verify.mjs [baseUrl=http://127.0.0.1:4322]
+// description <= 160 characters, absolute og:image under 300 KB, and no horizontal overflow at 320, 360 and 390 px.
+// Usage: node scripts/verify.mjs   (after a build)
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
+import { serve, pool } from './serve.mjs';
 
-const base = process.argv[2] || 'http://127.0.0.1:4322';
+const { base, close } = await serve('dist');
 const SITE = 'https://rafunaseo.com';
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -15,10 +16,10 @@ const hreflangMap = new Map();
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const contexts = Object.fromEntries(
-  await Promise.all([360, 390].map(async (w) => [w, await browser.newContext({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true })])),
+  await Promise.all([320, 360, 390].map(async (w) => [w, await browser.newContext({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true })])),
 );
 
-for (const abs of urls) {
+await pool(urls, 6, async (abs) => {
   const local = abs.replace(SITE, base);
   const html = await (await fetch(local)).text();
   const problems = [];
@@ -63,8 +64,8 @@ for (const abs of urls) {
     g['@graph'].forEach((n) => Object.values(n).forEach(walk));
   } catch (e) { problems.push('json-ld invalid: ' + e.message); }
 
-  // overflow at 360 and 390
-  for (const w of [360, 390]) {
+  // overflow at 320, 360 and 390
+  for (const w of [320, 360, 390]) {
     const p = await contexts[w].newPage();
     await p.goto(local, { waitUntil: 'load' });
     const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -73,7 +74,7 @@ for (const abs of urls) {
   }
   rows.push({ url: abs.replace(SITE, ''), title: tLen, desc: dLen, h1: h1s, ok: problems.length === 0 });
   if (problems.length) fail.push(`${abs.replace(SITE, '')}: ${problems.join('; ')}`);
-}
+});
 
 // hreflang reciprocity: every alternate must point back
 for (const [url, alts] of hreflangMap) {
@@ -84,9 +85,9 @@ for (const [url, alts] of hreflangMap) {
     else if (!back.some(([, h]) => h === url)) fail.push(`${href}: does not link back to ${url}`);
   }
 }
-await browser.close();
+await browser.close(); close();
 
-console.table(rows);
+rows.sort((x, y) => x.url.localeCompare(y.url)); if (process.argv.includes('--table')) console.table(rows);
 console.log(`\n${urls.length} pages checked, ${fail.length} problem(s)`);
 fail.forEach((f) => console.log(' x ' + f));
 fs.mkdirSync('_research', { recursive: true });

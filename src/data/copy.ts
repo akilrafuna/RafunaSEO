@@ -10,10 +10,10 @@ export const meta: Record<string, L<Meta>> = {
   home: {
     sq: {
       title: 'Rafuna SEO: agjenci SEO lokale në Prishtinë dhe Kosovë',
-      description: 'Agjenci SEO lokale në Kosovë. Ju ngjitim më lart në Google Maps, në Google dhe në përgjigjet e AI-së, që t’ju gjejnë më shumë klientë. Nga 300 € në muaj.',
+      description: 'Agjenci SEO lokale në Kosovë. Ju ngjitim më lart në Google Maps, në Google dhe në përgjigjet e AI-së, që t’ju gjejnë më shumë klientë. Nga 300\u00a0€ në muaj.',
       h1: 'Më lart në Google. Më shumë klientë.',
       h1Sub: 'Agjenci SEO lokale në Kosovë',
-      answer: 'Rafuna SEO është agjenci SEO lokale në Kosovë. Bëjmë që bizneset lokale t’i gjejnë klientët në Google Maps, në kërkimin e Google-it dhe në përgjigjet e ChatGPT, Gemini dhe Perplexity. Punojmë në shqip, anglisht dhe gjermanisht, me plane mujore nga 300 €.',
+      answer: 'Rafuna SEO është agjenci SEO lokale në Kosovë. Bëjmë që bizneset lokale t’i gjejnë klientët në Google Maps, në kërkimin e Google-it dhe në përgjigjet e ChatGPT, Gemini dhe Perplexity. Punojmë në shqip, anglisht dhe gjermanisht, me plane mujore nga 300\u00a0€.',
     },
     en: {
       title: 'Rafuna SEO: local SEO company in Prishtina, Kosovo',
@@ -24,10 +24,10 @@ export const meta: Record<string, L<Meta>> = {
     },
     de: {
       title: 'Rafuna SEO: Agentur für lokales SEO im Kosovo, Maps und KI',
-      description: 'Agentur für lokales SEO im Kosovo. Wir bringen Sie bei Google Maps, in der Google-Suche und in KI-Antworten nach oben, damit mehr Kunden Sie finden. Ab 300 €.',
+      description: 'Agentur für lokales SEO im Kosovo. Wir bringen Sie bei Google Maps, in der Google-Suche und in KI-Antworten nach oben, damit mehr Kunden Sie finden. Ab 300\u00a0€.',
       h1: 'Höher bei Google. Mehr Kunden.',
       h1Sub: 'Agentur für lokales SEO im Kosovo',
-      answer: 'Rafuna SEO ist eine Agentur für lokales SEO im Kosovo. Wir sorgen dafür, dass lokale Unternehmen auf Google Maps, in der Google-Suche und in Antworten von ChatGPT, Gemini und Perplexity gefunden werden. Wir arbeiten auf Albanisch, Englisch und Deutsch, mit Monatsplänen ab 300 €.',
+      answer: 'Rafuna SEO ist eine Agentur für lokales SEO im Kosovo. Wir sorgen dafür, dass lokale Unternehmen auf Google Maps, in der Google-Suche und in Antworten von ChatGPT, Gemini und Perplexity gefunden werden. Wir arbeiten auf Albanisch, Englisch und Deutsch, mit Monatsplänen ab 300\u00a0€.',
     },
   },
   services: {
@@ -35,7 +35,7 @@ export const meta: Record<string, L<Meta>> = {
       title: 'Shërbimet e SEO lokal në Kosovë',
       description: 'SEO lokal dhe Google Business Profile, SEO teknik, optimizim për ChatGPT, vlerësime në Google dhe faqe interneti. Çka përfshin secili dhe çka kushton.',
       h1: 'Shërbimet e SEO lokal në Kosovë',
-      answer: 'Ofrojmë pesë shërbime: SEO lokal dhe Google Business Profile, SEO teknik me on-page dhe off-page, optimizim për ChatGPT dhe kërkimin me AI, vlerësime në Google me citime lokale, dhe faqe interneti. Të parat katër janë pjesë e planeve mujore nga 300 €; faqja paguhet një herë.',
+      answer: 'Ofrojmë pesë shërbime: SEO lokal dhe Google Business Profile, SEO teknik me on-page dhe off-page, optimizim për ChatGPT dhe kërkimin me AI, vlerësime në Google me citime lokale, dhe faqe interneti. Të parat katër janë pjesë e planeve mujore nga 300\u00a0€; faqja paguhet një herë.',
     },
     en: {
       title: 'Local SEO services in Kosovo',
@@ -47,15 +47,15 @@ export const meta: Record<string, L<Meta>> = {
       title: 'Leistungen für lokales SEO im Kosovo',
       description: 'Lokales SEO und Google-Unternehmensprofil, technisches SEO, Optimierung für die KI-Suche, Google-Bewertungen und Websites. Was jede Leistung umfasst und kostet.',
       h1: 'Leistungen für lokales SEO im Kosovo',
-      answer: 'Wir bieten fünf Leistungen: lokales SEO und Google-Unternehmensprofil, technisches SEO mit On-Page und Off-Page, Optimierung für ChatGPT und die KI-Suche, Google-Bewertungen mit lokalen Einträgen sowie Websites. Die ersten vier gehören zu Monatsplänen ab 300 €, eine Website wird einmalig bezahlt.',
+      answer: 'Wir bieten fünf Leistungen: lokales SEO und Google-Unternehmensprofil, technisches SEO mit On-Page und Off-Page, Optimierung für ChatGPT und die KI-Suche, Google-Bewertungen mit lokalen Einträgen sowie Websites. Die ersten vier gehören zu Monatsplänen ab 300\u00a0€, eine Website wird einmalig bezahlt.',
     },
   },
   pricing: {
     sq: {
-      title: 'Çmimet e SEO lokal në Kosovë, nga 300 € në muaj',
-      description: 'Katër plane të qarta: Baza 300 €, Rritja 600 €, Kudo 1.000 € në muaj dhe Atelier me ofertë. Çka përfshin secili, minimumi dhe pagesat e vetme.',
+      title: 'Çmimet e SEO lokal në Kosovë, nga 300\u00a0€ në muaj',
+      description: 'Katër plane të qarta: Baza 300\u00a0€, Rritja 600\u00a0€, Kudo 1.000\u00a0€ në muaj dhe Atelier me ofertë. Çka përfshin secili, minimumi dhe pagesat e vetme.',
       h1: 'Çmimet e SEO lokal në Kosovë',
-      answer: 'SEO lokal me Rafuna SEO kushton nga 300 € deri në 1.000 € në muaj, sipas planit: Baza (profili në Google), Rritja (plus faqja, vlerësimet dhe citimet) dhe Kudo (plus optimizimi për AI). Për projekte më të mëdha ka plan Atelier me ofertë. Minimumi është 3 muaj.',
+      answer: 'SEO lokal me Rafuna SEO kushton nga 300\u00a0€ deri në 1.000\u00a0€ në muaj, sipas planit: Baza (profili në Google), Rritja (plus faqja, vlerësimet dhe citimet) dhe Kudo (plus optimizimi për AI). Për projekte më të mëdha ka plan Atelier me ofertë. Minimumi është 3 muaj.',
     },
     en: {
       title: 'Local SEO pricing in Kosovo, from €300 a month',
@@ -64,10 +64,10 @@ export const meta: Record<string, L<Meta>> = {
       answer: 'Local SEO with Rafuna SEO costs from €300 to €1,000 a month, depending on the plan: Base (your Google profile), Growth (plus website, reviews and citations) and Everywhere (plus AI search optimisation). Larger projects get an Atelier plan on quote. The minimum term is 3 months.',
     },
     de: {
-      title: 'Preise für lokales SEO im Kosovo, ab 300 € im Monat',
-      description: 'Vier klare Pläne: Basis 300 €, Wachstum 600 €, Überall 1.000 € im Monat und Atelier auf Anfrage. Was jeder Plan umfasst, Mindestlaufzeit und Einmalkosten.',
+      title: 'Preise für lokales SEO im Kosovo, ab 300\u00a0€ im Monat',
+      description: 'Vier klare Pläne: Basis 300\u00a0€, Wachstum 600\u00a0€, Überall 1.000\u00a0€ im Monat und Atelier auf Anfrage. Was jeder Plan umfasst, Mindestlaufzeit und Einmalkosten.',
       h1: 'Preise für lokales SEO im Kosovo',
-      answer: 'Lokales SEO mit Rafuna SEO kostet je nach Plan 300 € bis 1.000 € im Monat: Basis (Ihr Google-Profil), Wachstum (dazu Website, Bewertungen und Einträge) und Überall (dazu Optimierung für die KI-Suche). Größere Projekte bekommen einen Atelier-Plan auf Anfrage. Die Mindestlaufzeit beträgt 3 Monate.',
+      answer: 'Lokales SEO mit Rafuna SEO kostet je nach Plan 300\u00a0€ bis 1.000\u00a0€ im Monat: Basis (Ihr Google-Profil), Wachstum (dazu Website, Bewertungen und Einträge) und Überall (dazu Optimierung für die KI-Suche). Größere Projekte bekommen einen Atelier-Plan auf Anfrage. Die Mindestlaufzeit beträgt 3 Monate.',
     },
   },
   'case:rafuna-consulting': {
@@ -75,11 +75,11 @@ export const meta: Record<string, L<Meta>> = {
       title: 'Rafuna Consulting: nga 3 thirrje në vit në 2–3 në javë',
       description: 'Zyrë kontabiliteti në Prishtinë: faqe në tri gjuhë, profil i plotë në Google dhe kartelë vlerësimesh. Nga rreth 3 thirrje në vit në 2–3 në javë, sipas zyrës.',
       h1: 'Rafuna Consulting: faqe dhe SEO lokal për një zyrë kontabiliteti në Prishtinë',
-      answer: 'Për Rafuna Consulting, zyrë kontabiliteti në Prishtinë që nga viti 2009, ndërtuam faqen në tri gjuhë me schema dhe llms.txt, shkruam udhëzues për afatet tatimore, plotësuam profilin në Google me foto dhe bëmë kartelën për vlerësime në Google Maps. Me planin Kudo (1.000 € në muaj), sipas zyrës, thirrjet u rritën nga rreth 3 në vit në 2–3 në javë. E themi hapur: është biznesi i babait të themeluesit tonë dhe klienti ynë i parë.',
+      answer: 'Për Rafuna Consulting, zyrë kontabiliteti në Prishtinë që nga viti 2009, ndërtuam faqen në tri gjuhë me schema dhe llms.txt, shkruam udhëzues për afatet tatimore, plotësuam profilin në Google me foto dhe bëmë kartelën për vlerësime në Google Maps. Me planin Kudo (1.000\u00a0€ në muaj), sipas zyrës, thirrjet u rritën nga rreth 3 në vit në 2–3 në javë. E themi hapur: është biznesi i babait të themeluesit tonë dhe klienti ynë i parë.',
     },
     en: {
       title: 'Rafuna Consulting: from 3 calls a year to 2–3 a week',
-      description: 'An accounting firm in Prishtina: a three-language website, a complete Google profile and a review card. From about 3 calls a year to 2–3 a week, as the firm reports.',
+      description: 'An accounting firm in Prishtina: website in three languages, complete Google profile, review card. From about 3 calls a year to 2–3 a week, as the firm reports.',
       h1: 'Rafuna Consulting: website and local SEO for an accounting firm in Prishtina',
       answer: 'For Rafuna Consulting, an accounting firm in Prishtina since 2009, we built the website in three languages with schema and llms.txt, wrote tax-deadline guides, completed its Google profile with photos and made the Google Maps review card. On the Everywhere plan (€1,000 a month), the firm reports calls went from about 3 a year to 2–3 a week. We say it openly: it is the business of our founder’s father, and our first client.',
     },
@@ -87,7 +87,7 @@ export const meta: Record<string, L<Meta>> = {
       title: 'Rafuna Consulting: von 3 Anrufen im Jahr auf 2–3 pro Woche',
       description: 'Steuerbüro in Prishtina: dreisprachige Website, vollständiges Google-Profil und Bewertungskarte. Laut Büro von etwa 3 Anrufen im Jahr auf 2–3 pro Woche.',
       h1: 'Rafuna Consulting: Website und lokales SEO für ein Steuerbüro in Prishtina',
-      answer: 'Für Rafuna Consulting, ein Buchhaltungs- und Steuerbüro in Prishtina seit 2009, haben wir die Website in drei Sprachen mit Schema und llms.txt gebaut, Ratgeber zu Steuerfristen geschrieben, das Google-Profil mit Fotos vervollständigt und die Bewertungskarte für Google Maps gestaltet. Mit dem Plan Überall (1.000 € im Monat) stiegen die Anrufe laut Büro von etwa 3 im Jahr auf 2–3 pro Woche. Wir sagen es offen: Es ist das Unternehmen des Vaters unseres Gründers und unser erster Kunde.',
+      answer: 'Für Rafuna Consulting, ein Buchhaltungs- und Steuerbüro in Prishtina seit 2009, haben wir die Website in drei Sprachen mit Schema und llms.txt gebaut, Ratgeber zu Steuerfristen geschrieben, das Google-Profil mit Fotos vervollständigt und die Bewertungskarte für Google Maps gestaltet. Mit dem Plan Überall (1.000\u00a0€ im Monat) stiegen die Anrufe laut Büro von etwa 3 im Jahr auf 2–3 pro Woche. Wir sagen es offen: Es ist das Unternehmen des Vaters unseres Gründers und unser erster Kunde.',
     },
   },
   guide: {
@@ -194,12 +194,12 @@ export const meta: Record<string, L<Meta>> = {
 
 export const homeFaq: L<QA[]> = {
   sq: [
-    { q: 'Sa kushton SEO lokal?', a: 'Nga 300 € në muaj (Baza) deri në 1.000 € (Kudo). Plani që rekomandojmë më shpesh është Rritja, 600 € në muaj. Minimumi është 3 muaj.' },
+    { q: 'Sa kushton SEO lokal?', a: 'Nga 300\u00a0€ në muaj (Baza) deri në 1.000\u00a0€ (Kudo). Plani që rekomandojmë më shpesh është Rritja, 600\u00a0€ në muaj. Minimumi është 3 muaj.' },
     { q: 'Sa kohë duhet që të shihen rezultate?', a: 'Ndryshimet në profil i bëjmë në javën e parë. Sa shpejt lëviz renditja varet nga konkurrenca afër jush dhe nga gjendja e profilit. Prandaj punojmë me minimum 3 muaj dhe ju dërgojmë raport çdo muaj.' },
     { q: 'A garantoni vendin e parë?', a: 'Jo. Sipas Google-it, rezultatet lokale varen kryesisht nga përputhja me kërkimin, largësia dhe popullariteti, e largësinë s’e kontrollon askush. Ne garantojmë punën dhe raportin, jo vendin.', source: 'googleLocalRanking' },
     { q: 'Çka është kontrolli falas?', a: 'Një raport i shkurtër që e përgatisim me dorë: profili juaj krahasuar me konkurrentin më të fortë afër jush, mungesat më të rëndësishme dhe një plan në tre hapa. Pa detyrim.' },
     { q: 'A punoni me biznese jashtë Prishtinës dhe në diasporë?', a: 'Po. Punojmë në gjithë Kosovën dhe me biznese të diasporës në Gjermani, Zvicër dhe Austri, në shqip, anglisht dhe gjermanisht.' },
-    { q: 'Si ta di që kjo funksionon?', a: 'Na gjykoni nga puna që mund ta kontrolloni: kjo faqe, që e mat shpejtësinë në telefonin tuaj, llms.txt dhe schema e saj, dhe faqja e Rafuna Consulting. Rezultate klientësh publikojmë vetëm kur kemi prova me datë.' },
+    { q: 'Si ta di që kjo funksionon?', a: 'Na gjykoni nga puna që mund ta kontrolloni: kjo faqe, llms.txt dhe schema e saj, dhe faqja e Rafuna Consulting. Rezultate klientësh publikojmë vetëm kur kemi prova me datë.' },
   ],
   en: [
     { q: 'How much does local SEO cost?', a: 'From €300 a month (Base) to €1,000 (Everywhere). The plan we recommend most often is Growth, €600 a month. The minimum term is 3 months.' },
@@ -207,14 +207,14 @@ export const homeFaq: L<QA[]> = {
     { q: 'Do you guarantee first place?', a: 'No. According to Google, local results depend mainly on relevance, distance and popularity, and nobody controls distance. We guarantee the work and the report, not the position.', source: 'googleLocalRanking' },
     { q: 'What is the free check?', a: 'A short report we prepare by hand: your profile next to the strongest competitor near you, the most important gaps and a three-step plan. No obligation.' },
     { q: 'Do you work outside Prishtina and with the diaspora?', a: 'Yes. We work across Kosovo and with diaspora businesses in Germany, Switzerland and Austria, in Albanian, English and German.' },
-    { q: 'How do I know this works?', a: 'Judge us by work you can check: this site, which measures its own speed on your phone, its llms.txt and schema, and the Rafuna Consulting website. We publish client results only when we have dated proof.' },
+    { q: 'How do I know this works?', a: 'Judge us by work you can check: this site, its llms.txt and schema, and the Rafuna Consulting website. We publish client results only when we have dated proof.' },
   ],
   de: [
-    { q: 'Was kostet lokales SEO?', a: 'Von 300 € im Monat (Basis) bis 1.000 € (Überall). Am häufigsten empfehlen wir Wachstum für 600 € im Monat. Die Mindestlaufzeit beträgt 3 Monate.' },
+    { q: 'Was kostet lokales SEO?', a: 'Von 300\u00a0€ im Monat (Basis) bis 1.000\u00a0€ (Überall). Am häufigsten empfehlen wir Wachstum für 600\u00a0€ im Monat. Die Mindestlaufzeit beträgt 3 Monate.' },
     { q: 'Wann sehe ich Ergebnisse?', a: 'Die Änderungen am Profil machen wir in der ersten Woche. Wie schnell sich das Ranking bewegt, hängt vom Wettbewerb in Ihrer Nähe und vom Zustand Ihres Profils ab. Deshalb arbeiten wir mit 3 Monaten Mindestlaufzeit und schicken Ihnen jeden Monat einen Bericht.' },
     { q: 'Garantieren Sie Platz eins?', a: 'Nein. Laut Google hängen lokale Ergebnisse vor allem von Relevanz, Entfernung und Beliebtheit ab, und die Entfernung kontrolliert niemand. Wir garantieren die Arbeit und den Bericht, nicht die Position.', source: 'googleLocalRanking' },
     { q: 'Was ist der kostenlose Check?', a: 'Ein kurzer, von Hand erstellter Bericht: Ihr Profil im Vergleich zum stärksten Wettbewerber in Ihrer Nähe, die wichtigsten Lücken und ein Plan in drei Schritten. Unverbindlich.' },
     { q: 'Arbeiten Sie außerhalb von Prishtina und mit der Diaspora?', a: 'Ja. Wir arbeiten im ganzen Kosovo und mit Unternehmen der Diaspora in Deutschland, der Schweiz und Österreich, auf Albanisch, Englisch und Deutsch.' },
-    { q: 'Woher weiß ich, dass das funktioniert?', a: 'Beurteilen Sie uns nach Arbeit, die Sie prüfen können: diese Website, die ihre Ladezeit auf Ihrem Handy misst, ihre llms.txt und ihr Schema, und die Website von Rafuna Consulting. Kundenergebnisse veröffentlichen wir nur mit datierten Belegen.' },
+    { q: 'Woher weiß ich, dass das funktioniert?', a: 'Beurteilen Sie uns nach Arbeit, die Sie prüfen können: diese Website, ihre llms.txt und ihr Schema, und die Website von Rafuna Consulting. Kundenergebnisse veröffentlichen wir nur mit datierten Belegen.' },
   ],
 };

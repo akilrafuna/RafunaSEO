@@ -2,6 +2,7 @@
 // Blog index (one per language) and topic hubs share this page. Without `topic`: every topic,
 // newest articles first in each, linking to its hub. With `topic`: that hub's full list.
 import Base from '../../layouts/Base.astro';
+import End from '../home/End.astro';
 import Icon from '../Icon.astro';
 import PostList from './PostList.astro';
 import { postsIn, allPosts, topics, topicOrder, topicPath, blogPath, type Topic } from '../../lib/blog';
@@ -40,7 +41,7 @@ const nodes = [
 ];
 const shown = topicOrder.filter((tp) => counts[tp] > 0);
 ---
-<Base lang={lang} pageId={topic ? `post:topic-${topic}` : 'blog'} path={path} langVersions={langVersions} title={title} description={description} ogImage={`/og/blog-${lang}.png`} ogAlt={h1} nodes={nodes}>
+<Base lang={lang} pageId={topic ? `post:topic-${topic}` : 'blog'} path={path} langVersions={langVersions} title={title} description={description} ogImage={`/og/blog-${lang}.jpg`} ogAlt={h1} nodes={nodes}>
   <header class="wrap ph">
     {topic && (
       <nav class="crumbs" aria-label="Breadcrumb">
@@ -78,7 +79,7 @@ const shown = topicOrder.filter((tp) => counts[tp] > 0);
       );
     })
   )}
-  <div class="end"></div>
+  <End lang={lang} />
 </Base>
 <style>
   .ph { padding-top: 32px; }
@@ -86,22 +87,22 @@ const shown = topicOrder.filter((tp) => counts[tp] > 0);
   .crumbs li { display: inline-flex; align-items: center; color: var(--color-muted); }
   .crumbs li + li::before { content: '/'; margin: 0 8px; color: var(--color-rule); }
   .crumbs a { display: inline-flex; align-items: center; min-height: 36px; color: var(--color-muted); text-decoration: none; }
-  .h { font-size: clamp(2.3rem, 1.4rem + 3.8vw, 4.6rem); line-height: 1; letter-spacing: -0.04em; max-width: 16ch; }
+  .h { font-size: clamp(2.6rem, 1.3rem + 5.6vw, 6.4rem); font-weight: 650; line-height: 0.96; letter-spacing: -0.042em; max-width: 14ch; }
   .lede { margin-top: 18px; font-size: clamp(1.125rem, 1.03rem + 0.4vw, 1.375rem); line-height: 1.45; color: var(--color-muted); max-width: 54ch; }
   .topics { margin-top: 32px; }
   .topics ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
-  .topics a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-rule); font-size: 0.9375rem; font-weight: 500; text-decoration: none; background: var(--color-paper-hi); }
-  .topics a:hover { border-color: var(--color-ink); }
-  .topics a[aria-current='page'] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
-  .topics .num { font-size: 0.8125rem; color: var(--color-muted); }
+  .topics a { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--color-ink); font-weight: 580; letter-spacing: -0.012em; text-decoration: none; transition: background-color 200ms, color 200ms; }
+  .topics a:hover { background: var(--color-paper-hi); }
+  .topics a[aria-current='page'] { background: var(--color-ink); color: var(--color-paper); }
+  .topics .num { color: var(--color-muted); }
   .topics a[aria-current='page'] .num { color: var(--color-muted-ink); }
-  .sec { padding-top: 64px; }
+  .sec { padding-top: clamp(64px, 7vw, 116px); }
   .sh { display: grid; gap: 8px; margin-bottom: 20px; }
   .sh a { text-decoration: none; }
   .sh a:hover { text-decoration: underline; text-decoration-color: var(--color-orange); }
   .sh p { color: var(--color-muted); max-width: 60ch; }
   .sec .rule-link { margin-top: 12px; }
-  .end { height: var(--section); }
+  .sec:last-of-type { padding-bottom: var(--section); }
   @media (min-width: 900px) {
     .ph { padding-top: 56px; }
     .sh { grid-template-columns: 1fr 1fr; align-items: end; gap: 48px; }

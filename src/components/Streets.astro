@@ -1,0 +1,21 @@
+---
+// The streets of Prishtina in one tone, and a pin with the visitor's name on them. The parent sets --x and --y (where the
+// tip stands) and --mw (how wide the pin is); --d from 0 to 1 lets it land.
+import Mark from './Mark.astro';
+import { day } from '../data/day';
+import type { Lang } from '../data/site';
+interface Props { lang: Lang; eager?: boolean }
+const { lang, eager = false } = Astro.props;
+---
+<div class="ground" aria-hidden="true"><img src="/search/streets.webp" width="1900" height="1100" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" /></div>
+<div class="spot" aria-hidden="true"><i class="cast"></i><Mark size={260} color="var(--color-ink-deep)" /><b data-name data-fit>{day[lang].hero.you}</b></div>
+<style>
+  .ground { position: absolute; z-index: -1; inset: 0; transform-origin: var(--x) var(--y); }
+  /* the pin stands at 1260 / 560 of the 1900 x 1100 picture */
+  .ground img { position: absolute; width: max(1900px, 128vw, 200svh); max-width: none; height: auto; left: var(--x); top: var(--y); translate: -66.32% -50.91%; opacity: 0.15; }
+  .spot { position: absolute; left: var(--x); top: var(--y); }
+  .spot :global(svg) { position: absolute; left: 0; bottom: 0; width: var(--mw); max-width: none; height: auto; translate: -50% calc((1 - var(--d, 1)) * -62svh); opacity: min(1, var(--d, 1) * 4); }
+  .cast { position: absolute; left: 0; top: 0; width: calc(var(--mw) * 1.5); height: calc(var(--mw) * 0.5); background: #b94c0a; clip-path: polygon(100% 0, 34% 100%, 0 78%, 4% 34%, 30% 14%); translate: -100% -3%; opacity: calc(var(--d, 1) * 0.55); }
+  .spot b { position: absolute; left: calc(var(--mw) * 0.62); bottom: calc(var(--mw) * 0.62); --room: calc(100vw - var(--x) - var(--mw) * 0.62 - max(var(--gutter), 20px)); width: max-content; max-width: var(--room); --fs: clamp(1.5rem, 0.7rem + 1.9vw, 3.2rem); font-weight: 660; font-size: min(var(--fs), var(--room) / var(--len, 6.4)); line-height: 1; letter-spacing: -0.036em; overflow-wrap: anywhere; opacity: calc((var(--d, 1) - 0.8) * 5); }
+  @media (max-aspect-ratio: 1/1) { .ground img { width: max(1500px, 230vw, (max(100svh, 800px) - var(--y)) * 3.55); } /* down to the end of the section */ .spot b { --fs: clamp(1.5rem, 7vw, 3rem); } }
+</style>

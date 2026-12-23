@@ -57,4 +57,3 @@ export const mailLink = `mailto:${site.email}`;
 
 // Lab measurements of this site, recorded by our own Lighthouse runs on the production build.
 // Filled in by scripts/measure.mjs; shown with date and a link so anyone can re-run them.
-export { measured } from './measured';

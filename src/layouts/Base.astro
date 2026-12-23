@@ -7,6 +7,7 @@ import ActionBar from '../components/ActionBar.astro';
 import { site, type Lang } from '../data/site';
 import { alternatesFor, pathFor, type PageId } from '../data/routes';
 import { htmlLang, ogLocale, t } from '../data/ui';
+import { day } from '../data/day';
 import { graph, absolute } from '../lib/seo';
 
 interface Props {
@@ -23,10 +24,12 @@ interface Props {
   path?: string;
   langVersions?: { lang: Lang; path: string }[];
   ogType?: 'website' | 'article';
-  /** The home page's scroll choreography (scripts/choreo.ts): desktop, mouse or trackpad, motion allowed. */
-  fx?: boolean;
+  /** The first section runs to the top edge, under the header. */
+  full?: boolean;
+  /** The first picture of the page, fetched ahead of everything else. */
+  hero?: { wide: string; tall: string };
 }
-const { lang, pageId, title, description, ogImage, ogAlt, nodes, noindex = false, actionBar = true, path, langVersions, ogType = 'website', fx = false } = Astro.props;
+const { lang, pageId, title, description, ogImage, ogAlt, nodes, noindex = false, actionBar = true, path, langVersions, ogType = 'website', full = false, hero } = Astro.props;
 
 // Brand suffix only when the title still fits ~60 characters.
 const suffix = ' | Rafuna SEO';
@@ -36,18 +39,17 @@ const alternates = langVersions ?? (pageId ? alternatesFor(pageId) : []);
 const xDefault = alternates.find((a) => a.lang === 'sq')?.path;
 const ogUrl = absolute(ogImage);
 const ui = t(lang);
+const tone = pageId === 'contact' ? 'orange' : undefined; // what lies under the header before any script runs
 ---
 <!doctype html>
-<html lang={htmlLang[lang]} dir="ltr">
+<html lang={htmlLang[lang]} dir="ltr" class={tone && `head-${tone}`} data-you={day[lang].hero.you} data-wa={site.whatsappNumber}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    {fx && (
-      <script is:inline>
-        // before the first paint, so the choreographed layout never jumps: desktop, mouse or trackpad, motion allowed
-        if (matchMedia('(pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('fx');
-      </script>
-    )}
+    <script is:inline>
+      // before the first paint: scripts run, and whether the visitor asked for less motion
+      document.documentElement.classList.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('still');
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
@@ -61,7 +63,7 @@ const ui = t(lang);
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogUrl} />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogAlt} />
@@ -76,6 +78,8 @@ const ui = t(lang);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
+    {hero && <link rel="preload" as="image" href={hero.wide} media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {hero && <link rel="preload" as="image" href={hero.tall} media="(max-aspect-ratio: 0.9999/1)" fetchpriority="high" />}
     <Font cssVariable="--font-display" preload />
 
     <script type="application/ld+json" set:html={JSON.stringify(graph(nodes))} />
@@ -83,7 +87,7 @@ const ui = t(lang);
   <body>
     <a class="skip" href="#main">{ui.skip}</a>
     <Header lang={lang} pageId={pageId} alternates={langVersions} />
-    <main id="main">
+    <main id="main" class:list={[{ full }]}>
       <slot />
     </main>
     <Footer lang={lang} pageId={pageId} alternates={langVersions} />
@@ -92,27 +96,15 @@ const ui = t(lang);
       import '../scripts/motion';
     </script>
     <script>
-      // Lenis only for mouse and trackpad on larger screens, never for touch, never under reduced motion.
-      // Where the page carries the choreography (html.fx), scripts/choreo.ts owns Lenis and runs it on GSAP's
-      // ticker; it starts at once so the layout it shapes never waits on idle time. If it cannot load, the
-      // page falls back to the plain layout and plain Lenis.
-      const fine = matchMedia('(pointer: fine) and (min-width: 1024px)').matches;
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const html = document.documentElement;
-      const plain = () =>
-        import('lenis').then(({ default: Lenis }) => {
-          const lenis = new Lenis({ smoothWheel: true, syncTouch: false, lerp: 0.12 });
-          const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
-          requestAnimationFrame(raf);
-        });
-      if (html.classList.contains('fx')) {
-        import('../scripts/choreo')
-          .then((m) => m.startChoreo())
-          .catch(() => { html.classList.remove('fx'); dispatchEvent(new Event('resize')); plain(); });
-      } else if (fine && !still) {
-        if ('requestIdleCallback' in window) requestIdleCallback(plain, { timeout: 2500 });
-        else setTimeout(plain, 1500);
-      }
+      import { smooth } from '../scripts/scroll';
+      smooth();
+    </script>
+    <script>
+      import { start } from '../scripts/name';
+      start();
     </script>
   </body>
 </html>
+<style>
+  main:not(.full) { padding-top: var(--header-h); }
+</style>

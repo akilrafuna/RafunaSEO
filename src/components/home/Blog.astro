@@ -1,0 +1,28 @@
+---
+// The newest articles in this language, as plain rows. Renders nothing when there are none yet.
+import Icon from '../Icon.astro';
+import { story } from '../../data/story';
+import { postsIn, blogPath, topics } from '../../lib/blog';
+import { longDate } from '../../lib/format';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang; limit?: number; title?: string }
+const { lang, limit = 4, title } = Astro.props;
+const c = story[lang].blog;
+const posts = (await postsIn(lang)).slice(0, limit);
+---
+{posts.length > 0 && (
+  <section class="blog wrap" data-head="paper" aria-labelledby="blog-h">
+    <div class="top"><h2 id="blog-h" class="h-lg" data-rise>{title ?? c.h2}</h2><a class="rule-link" href={blogPath(lang)}>{c.all}<Icon name="arrow" /></a></div>
+    <ul class="rows">
+      {posts.map((p) => (
+        <li><a href={p.path}><span class="t">{p.data.title}</span><span class="m"><span>{topics[p.data.topic].name[lang]}</span><span>{longDate(p.data.date.toISOString().slice(0, 10), lang)}</span></span></a></li>
+      ))}
+    </ul>
+  </section>
+)}
+<style>
+  .blog { padding-top: var(--section); }
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; }
+  .rows { margin-top: clamp(24px, 3.4vw, 56px); }
+  @media (min-width: 900px) { li a { grid-template-columns: 1fr 20rem; align-items: baseline; } }
+</style>

@@ -1,0 +1,15 @@
+---
+// The one question of the site: your business name. It goes up on the building and into the WhatsApp message.
+import { day } from '../data/day';
+import { pathFor } from '../data/routes';
+import type { Lang } from '../data/site';
+interface Props { lang: Lang; id?: string; demo?: boolean; hint?: boolean }
+const { lang, id = 'biz', demo = false, hint = true } = Astro.props;
+const c = day[lang].hero;
+---
+<form class="ask" action={pathFor('check', lang)} data-ask={c.ask}>
+  <label class="sr" for={id}>{c.label}</label>
+  <input id={id} type="text" maxlength="40" autocomplete="organization" enterkeyhint="go" spellcheck="false" placeholder={c.label} data-name-in data-demo={demo ? JSON.stringify(c.demo) : undefined} aria-describedby={hint ? `${id}-hint` : undefined} />
+  <button class="btn btn-go" type="submit">{c.go}</button>
+</form>
+{hint && <p class="ask-hint" id={`${id}-hint`}>{c.hint}</p>}

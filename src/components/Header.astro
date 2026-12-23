@@ -41,7 +41,7 @@ const langHref = (l: Lang) => {
           </li>
         ))}
       </ul>
-      <a class="btn btn-go head-wa" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+      <a class="btn btn-ink head-wa" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
       <a class="menu-btn" href="#site-nav" data-menu-open aria-label={ui.menu} aria-haspopup="dialog">
         <Icon name="menu" size={24} />
       </a>
@@ -52,7 +52,7 @@ const langHref = (l: Lang) => {
 <dialog class="menu" id="menu" aria-label={ui.menu}>
   <div class="menu-top wrap">
     <a class="lockup" href={pathFor('home', lang)} aria-label={`${site.name}, ${ui.home}`}>
-      <Mark size={27} color="var(--color-orange)" />
+      <Mark size={27} color="currentColor" />
       <span class="word" translate="no">Rafuna <span>SEO</span></span>
     </a>
     <button class="menu-close" type="button" data-menu-close aria-label={ui.close}><Icon name="close" size={24} /></button>
@@ -63,7 +63,7 @@ const langHref = (l: Lang) => {
     <a href={pathFor('check', lang)} aria-current={current === 'check' ? 'page' : undefined}>{ui.checkShort}</a>
   </nav>
   <div class="wrap menu-acts">
-    <a class="btn btn-go" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
+    <a class="btn btn-ink" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
     <a class="btn" href={telLink}><Icon name="phone" />{ui.call}</a>
   </div>
 </dialog>
@@ -83,56 +83,46 @@ const langHref = (l: Lang) => {
 </script>
 
 <style>
-  /* sticky: hides while scrolling down, returns on scroll up (scripts/motion.ts sets the classes on <html>) */
-  .site-header { position: sticky; top: 0; z-index: 20; background: var(--color-paper); transition: transform 420ms var(--ease-out-expo), box-shadow 200ms, background-color 260ms var(--ease-out-quart), color 260ms var(--ease-out-quart); }
-  :global(.head-hidden) .site-header { transform: translateY(-100%); }
-  :global(.head-scrolled) .site-header { box-shadow: inset 0 -1px 0 var(--color-rule); }
-  /* over an ink field (data-head="ink", see scripts/motion.ts) the header turns ink instead of cutting across as a light bar */
-  :global(.head-ink) .site-header { background: var(--color-ink-deep); color: var(--color-paper); }
-  :global(.head-ink.head-scrolled) .site-header { box-shadow: inset 0 -1px 0 var(--color-ink-raised); }
-  .lockup, .word span, .langs a, .menu-btn, .desk-nav a { transition: color 260ms var(--ease-out-quart); }
-  :global(.head-ink) .site-header .lockup, :global(.head-ink) .site-header .menu-btn, :global(.head-ink) .site-header .desk-nav a,
-  :global(.head-ink) .site-header .langs a[aria-current='true'] { color: var(--color-paper); }
-  :global(.head-ink) .site-header .word span, :global(.head-ink) .site-header .langs a { color: var(--color-muted-ink); }
-  .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .lockup { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: var(--color-ink); }
-  .word { font-weight: 650; font-size: 1.125rem; letter-spacing: -0.025em; }
-  .word span { font-weight: 450; color: var(--color-muted); margin-left: 1px; }
+  /* fixed: out of the way while scrolling down, back on scroll up (scripts/motion.ts sets the classes on <html>) */
+  .site-header { position: fixed; inset: 0 0 auto; z-index: 20; color: var(--color-ink); transition: transform 520ms var(--ease-out-expo), background-color 300ms var(--ease-out-quart), color 300ms var(--ease-out-quart); }
+  :global(html:not(.js)) .site-header { position: absolute; }
+  :global(.head-hidden) .site-header { transform: translateY(-101%); }
+  :global(.head-solid) .site-header { background: var(--color-paper); }
+  :global(.head-ink) .site-header { color: var(--color-paper); }
+  :global(.head-orange) .site-header { color: var(--color-ink-deep); }
+  :global(.head-orange) .lockup :global(svg path) { fill: currentColor; }
+  :global(.head-ink.head-solid) .site-header { background: var(--color-ink-deep); }
+  .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .lockup { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; }
+  .word { font-weight: 650; font-size: 1.1875rem; letter-spacing: -0.028em; white-space: nowrap; }
+  .word span { font-weight: 450; margin-left: 1px; }
   .right { display: flex; align-items: center; gap: 4px; }
   .langs { display: flex; list-style: none; margin: 0; padding: 0; }
-  .langs a {
-    display: grid; place-items: center; min-width: 38px; min-height: 44px;
-    font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.02em; text-decoration: none; color: var(--color-muted);
-  }
-  .langs a[aria-current='true'] { color: var(--color-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; text-decoration-color: var(--color-orange); }
-  .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-ink); margin-right: -10px; }
+  .langs a { display: grid; place-items: center; min-width: 36px; min-height: 44px; font-weight: 500; font-size: 0.875rem; text-decoration: none; }
+  .langs a[aria-current='true'] { font-weight: 680; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 7px; text-decoration-color: var(--color-orange); }
+  .menu-btn { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; color: inherit; }
   .desk-nav, .head-wa { display: none; }
 
-  .menu { margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; overscroll-behavior: contain; background: var(--color-paper); color: var(--color-ink); }
-  .menu::backdrop { background: color-mix(in oklch, var(--color-ink) 40%, transparent); }
-  .menu[open] { display: flex; flex-direction: column; animation: menu-in 300ms var(--ease-out-expo); }
-  @keyframes menu-in { from { opacity: 0; transform: translateY(-10px); } }
-  .menu-top { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; }
-  .menu-close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; background: none; border: 0; cursor: pointer; }
-  .menu-nav { display: flex; flex-direction: column; padding-block: 16px; }
-  .menu-nav a {
-    display: flex; align-items: center; min-height: 58px; border-bottom: 1px solid var(--color-rule);
-    font-weight: 600; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; text-decoration: none;
-  }
-  .menu-nav a[aria-current='page'] { color: var(--color-orange-ink); }
-  .menu-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .menu { margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; overscroll-behavior: contain; background: var(--color-orange); color: var(--color-ink-deep); }
+  .menu::backdrop { background: transparent; }
+  .menu[open] { display: flex; flex-direction: column; animation: menu-in 560ms var(--ease-out-expo); }
+  @keyframes menu-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+  .menu-top { width: 100%; height: var(--header-h); display: flex; align-items: center; justify-content: space-between; }
+  .menu-close { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; background: none; border: 0; cursor: pointer; }
+  .menu-nav { width: 100%; display: flex; flex-direction: column; padding-block: 12px; margin-block: auto; }
+  .menu-nav a { display: flex; align-items: center; min-height: 52px; font-weight: 650; font-size: clamp(2.1rem, 5.6svh, 3rem); line-height: 1; letter-spacing: -0.042em; text-decoration: none; }
+  .menu-nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.14em; }
+  .menu-acts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: max(20px, env(safe-area-inset-bottom)); --shade: #cf5a13; }
 
-  @media (min-width: 1024px) {
-    .desk-nav { display: flex; gap: 2px; margin-left: auto; margin-right: 12px; }
-    .desk-nav a {
-      display: grid; place-items: center; min-height: 44px; padding: 0 11px;
-      font-weight: 500; font-size: 0.9375rem; text-decoration: none; color: var(--color-ink);
-    }
-    .desk-nav a { position: relative; }
-    .desk-nav a::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 8px; height: 1.5px; background: var(--color-orange); transform: scaleX(0); transform-origin: right; transition: transform 380ms var(--ease-out-expo); }
-    .desk-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+  @media (min-width: 1100px) {
+    .desk-nav { display: flex; gap: clamp(4px, 0.7vw, 14px); margin-left: auto; margin-right: clamp(8px, 1.6vw, 32px); }
+    .desk-nav a { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 9px; font-weight: 540; font-size: 1rem; letter-spacing: -0.012em; text-decoration: none; }
+    .desk-nav a::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 8px; height: 2.5px; background: var(--color-orange); transform: scaleX(0); transform-origin: right; transition: transform 420ms var(--ease-out-expo); }
+    @media (hover: hover) { .desk-nav a:hover::after { transform: scaleX(1); transform-origin: left; } }
     .desk-nav a[aria-current='page']::after { transform: scaleX(1); }
-    .head-wa { display: inline-flex; min-height: 44px; padding: 0 16px; font-size: 0.9375rem; margin-left: 10px; }
+    .head-wa { display: inline-flex; min-height: 44px; padding: 0 16px; font-size: 1rem; margin-left: 14px; --lift: 4px; }
+    :global(.head-ink) .site-header .head-wa { background: var(--color-paper); color: var(--color-ink); --shade: #03121a; }
+    :global(.head-solid) .site-header .head-wa { --shade: transparent; }
     .menu-btn { display: none; }
   }
 </style>

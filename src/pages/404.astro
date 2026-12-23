@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
+import Art from '../components/Art.astro';
 import { pathFor } from '../data/routes';
 import { siteNodes } from '../lib/seo';
 const lines = [
@@ -9,22 +9,27 @@ const lines = [
   { lang: 'de' as const, h: 'Diese Seite ist nicht auf der Karte.', p: 'Die Adresse ist vielleicht veraltet oder falsch geschrieben.', a: 'Zurück zur Startseite' },
 ];
 ---
-<Base lang="sq" pageId={null} title="404: Faqja nuk u gjet" description="Kjo faqe nuk ekziston. Kthehuni te faqja kryesore e Rafuna SEO." ogImage="/og/home-sq.png" ogAlt="Rafuna SEO" nodes={siteNodes('sq')} noindex actionBar={false}>
-  <div class="wrap nf">
-    <p class="label">404</p>
-    <Mark size={64} />
-    <h1>{lines[0].h}</h1>
-    {lines.map((l, i) => (
-      <div class="l" lang={l.lang}>
-        {i > 0 && <p class="h">{l.h}</p>}
-        <p>{l.p} <a href={pathFor('home', l.lang)}>{l.a}</a></p>
-      </div>
-    ))}
+<Base lang="sq" pageId={null} title="404: Faqja nuk u gjet" description="Kjo faqe nuk ekziston. Kthehuni te faqja kryesore e Rafuna SEO." ogImage="/og/home-sq.jpg" ogAlt="Rafuna SEO" nodes={siteNodes('sq')} noindex actionBar={false} full>
+  <div class="nf" data-head="paper">
+    <div class="wrap">
+      <h1>{lines[0].h}</h1>
+      {lines.map((l, i) => (
+        <div class="l" lang={l.lang}>
+          {i > 0 && <p class="h">{l.h}</p>}
+          <p>{l.p} <a href={pathFor('home', l.lang)}>{l.a}</a></p>
+        </div>
+      ))}
+    </div>
+    <Art lang="sq" name="lost" />
   </div>
 </Base>
 <style>
-  .nf { padding-top: 48px; display: grid; gap: 18px; justify-items: start; }
-  h1 { font-size: clamp(2rem, 1.5rem + 3vw, 3.75rem); max-width: 16ch; }
-  .l { border-top: 1px solid var(--color-hair); padding-top: 12px; max-width: 60ch; }
-  .h { font: 620 1.25rem/1.2 var(--font-display); margin-bottom: 4px; }
+  .nf { display: grid; gap: 30px; padding-top: calc(var(--header-h) + 14px); }
+  .nf :global(.art) { height: clamp(260px, 76vw, 600px); margin-left: var(--gutter); }
+  .wrap { display: grid; gap: 18px; justify-items: start; align-content: center; }
+  h1 { font-size: clamp(2.4rem, 1.2rem + 4vw, 5.2rem); line-height: 0.98; letter-spacing: -0.042em; max-width: 11ch; margin-bottom: 10px; }
+  .l { border-top: 1px solid var(--color-rule); padding-top: 14px; max-width: 44ch; }
+  .l a { font-weight: 620; white-space: nowrap; text-decoration-color: var(--color-orange); text-decoration-thickness: 2px; }
+  .h { font-weight: 620; font-size: 1.25rem; line-height: 1.2; margin-bottom: 4px; }
+  @media (min-width: 1000px) and (min-aspect-ratio: 1/1) { .nf { grid-template-columns: minmax(0, 1fr) 46vw; min-height: min(100svh, 56vw); padding-top: var(--header-h); } .nf :global(.art) { height: auto; margin: 0; } }
 </style>

@@ -192,7 +192,7 @@ export const pricingFaq: L<QA[]> = {
   sq: [
     { q: 'Sa zgjat marrëveshja?', a: 'Minimumi është 3 muaj, sepse SEO lokal ka nevojë për kohë që të duket. Pastaj vazhdoni muaj pas muaji ose ndaleni.' },
     { q: 'A mund ta ndërroj planin?', a: 'Po, nga muaji në muaj, lart ose poshtë.' },
-    { q: 'Çka nëse nuk kam profil në Google?', a: 'E krijojmë dhe ju ndihmojmë me verifikimin, me një pagesë të vetme prej 150 €.' },
+    { q: 'Çka nëse nuk kam profil në Google?', a: 'E krijojmë dhe ju ndihmojmë me verifikimin, me një pagesë të vetme prej 150\u00a0€.' },
     { q: 'Pse nuk ka garanci për vendin e parë?', a: 'Sepse sipas Google-it renditja lokale varet edhe nga largësia e klientit nga ju, që s’e kontrollon askush. Garantojmë punën dhe raportin mujor.', source: 'googleLocalRanking' },
   ],
   en: [
@@ -204,7 +204,7 @@ export const pricingFaq: L<QA[]> = {
   de: [
     { q: 'Wie lange läuft die Vereinbarung?', a: 'Mindestens 3 Monate, weil lokales SEO Zeit braucht, bis es wirkt. Danach geht es monatlich weiter oder Sie beenden es.' },
     { q: 'Kann ich den Plan wechseln?', a: 'Ja, von Monat zu Monat, nach oben oder unten.' },
-    { q: 'Was, wenn ich kein Google-Profil habe?', a: 'Wir legen es an und helfen bei der Verifizierung, einmalig für 150 €.' },
+    { q: 'Was, wenn ich kein Google-Profil habe?', a: 'Wir legen es an und helfen bei der Verifizierung, einmalig für 150\u00a0€.' },
     { q: 'Warum gibt es keine Garantie für Platz eins?', a: 'Weil das lokale Ranking laut Google auch davon abhängt, wie weit der Kunde von Ihnen entfernt ist, und das kontrolliert niemand. Wir garantieren die Arbeit und den monatlichen Bericht.', source: 'googleLocalRanking' },
   ],
 };

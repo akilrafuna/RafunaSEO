@@ -1,111 +1,129 @@
 ---
-// "How many customers until it pays for itself?" One number every owner knows (what a new customer brings),
-// the plan prices from data, and a division. No market statistics, no guesses. Works without JS (default value).
+// A calculator that looks like one: type what a customer earns you, and it shows how many customers pay for each plan.
+// When it comes into view it presses 5, 0 and = by itself, so nobody has to be told what it is.
 import Icon from '../Icon.astro';
-import { story } from '../../data/story';
-import { home } from '../../data/home';
+import { day } from '../../data/day';
 import { plans } from '../../data/plans';
-import { pathFor } from '../../data/routes';
-import { money } from '../../lib/format';
-import { t } from '../../data/ui';
-import type { Lang } from '../../data/site';
+import { waLink, type Lang } from '../../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const s = story[lang].calc;
-const c = home[lang].calc;
-const ui = t(lang);
-const start = 50;
-// plan rows with the customers needed at the starting value (computed here: a slash in the template reads as a regex)
-const monthly = plans.filter((p) => p.price).map((p) => ({ ...p, price: Number(p.price), need: Math.ceil(Number(p.price) / start) }));
+const c = day[lang].calc, START = 50, fmt = new Intl.NumberFormat('de-DE');
+const rows = plans.flatMap((p) => (p.price ? [{ name: p.name[lang], price: p.price, n: Math.ceil(p.price / START) }] : []));
+const sum = (n: number) => c.sum[n === 1 ? 0 : 1].replace('{k}', fmt.format(n)).replace('{p}', rows[0].name);
+const ask = c.ask.replace('{v}', String(START));
+const pad = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '00'];
 ---
-<section class="calc" aria-labelledby="calc-h">
-  <div class="wrap inner">
-    <div class="head rule-head">
-      <h2 id="calc-h" class="h-lg" data-rise>{s.h2}</h2>
-      <p class="lede">{s.intro}</p>
+<section class="calc" data-calc data-head="paper" aria-labelledby="calc-h">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="calc-h" class="h-lg" data-rise>{c.h2}</h2>
+      <p class="lede">{c.lede}</p>
     </div>
-    <div class="box" data-be>
-      <label class="lbl" for="be-v">{c.label}</label>
-      <div class="val">
-        <button type="button" class="step" data-be-step="-10" aria-label={c.less} hidden>−</button>
-        <span class="inp"><input id="be-v" type="number" inputmode="numeric" min="1" max="100000" step="1" value={start} data-be-in /><span aria-hidden="true">€</span></span>
-        <button type="button" class="step" data-be-step="10" aria-label={c.more} hidden>+</button>
+    <div class="box" data-box data-quiet-bar data-sum={JSON.stringify(c.sum)} data-plan={rows[0].name} data-none={c.none}>
+      <p class="brand" aria-hidden="true">Rafuna SEO</p>
+      <div class="sun" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="screen">
+        <div class="give">
+          <label for="worth">{c.label}</label>
+          <div class="amt num"><span class="ghost" aria-hidden="true">88.888</span><input id="worth" type="text" inputmode="numeric" maxlength="6" value={START} autocomplete="off" /><span class="eur" aria-hidden="true">€</span></div>
+        </div>
+        <div class="outs">
+          {rows.map((r) => (
+            <div class="out" data-price={r.price}>
+              <p class="pl"><b>{r.name}</b> <span class="num">{fmt.format(r.price)}{'\u00a0'}€</span></p>
+              <p class="res"><b class="num" data-n>{r.n}</b> <span data-w data-one={c.one} data-per={c.per}>{r.n === 1 ? c.one : c.per}</span></p>
+              <canvas aria-hidden="true"></canvas>
+            </div>
+          ))}
+        </div>
+        <p class="sum" aria-live="polite"><b data-s>{sum(rows[0].n)}</b> <span data-more>{c.sum[2]}</span></p>
       </div>
-      <ul class="plans" aria-live="polite">
-        {monthly.map((p) => (
-          <li class:list={['pl', { feat: p.featured }]} data-be-plan data-price={p.price}>
-            <p class="pn"><b>{p.name[lang]}</b><span>{money(p.price, lang)} {c.month}</span>{p.featured && <em>{c.rec}</em>}</p>
-            <p class="out"><b class="num" data-be-out>{p.need}</b><span>{c.per}<br />{c.pays}</span></p>
-          </li>
-        ))}
-      </ul>
-      <p class="note">{c.note}</p>
-      <a class="btn btn-ink cta" href={pathFor('check', lang)}>{ui.check}<Icon name="arrow" /></a>
+      <div class="keys" role="group" aria-label={c.keys}>
+        {[20, 50, 100, 500].map((v) => <button class="k fn num" type="button" data-set={v}>{v}{'\u00a0'}€</button>)}
+        {pad.map((d) => <button class:list={['k', 'num', `k${d}`]} type="button" data-d={d}>{d}</button>)}
+        <button class="k fn kc" type="button" data-c aria-label={c.clear}>C</button>
+        <button class="k fn kb" type="button" data-b aria-label={c.back}><Icon name="back" /></button>
+        <button class="k eq" type="button" data-eq aria-label="="><span aria-hidden="true">=</span></button>
+      </div>
+    </div>
+    <div class="under">
+      <a class="btn btn-go" data-ask={ask} data-tpl={c.ask} href={waLink(lang, ask.replace(/\s[^.]*\{n\}\.$/, ''))}><Icon name="chat" />{c.go}</a>
+      <p class="label">{c.note}</p>
     </div>
   </div>
 </section>
 
 <script>
-  const box = document.querySelector<HTMLElement>('[data-be]');
-  const input = box?.querySelector<HTMLInputElement>('[data-be-in]');
-  if (box && input) {
-    const outs = [...box.querySelectorAll<HTMLElement>('[data-be-plan]')];
-    const run = () => {
-      const v = parseFloat(input.value.replace(',', '.'));
-      outs.forEach((li) => {
-        const out = li.querySelector<HTMLElement>('[data-be-out]');
-        if (out) out.textContent = v > 0 ? String(Math.max(1, Math.ceil(Number(li.dataset.price) / v))) : '–';
-      });
-    };
-    input.addEventListener('input', run);
-    box.querySelectorAll<HTMLButtonElement>('[data-be-step]').forEach((b) => {
-      b.hidden = false;
-      b.addEventListener('click', () => {
-        const v = (parseFloat(input.value) || 0) + Number(b.dataset.beStep);
-        input.value = String(Math.max(1, Math.round(v)));
-        run();
-      });
-    });
-    run();
-  }
+  import { startCalc } from '../../scripts/calc';
+  const el = document.querySelector<HTMLElement>('[data-calc]');
+  if (el) startCalc(el);
 </script>
 
 <style>
-  .calc { margin-top: var(--section); background: var(--color-paper-2); padding: clamp(64px, 9vw, 120px) 0; }
-  .inner { display: grid; gap: 32px; }
-  .head { display: grid; gap: 16px; align-content: start; }
-  .box { display: grid; gap: 18px; padding: 20px; border-radius: 6px; background: var(--color-paper-hi); border: 1px solid var(--color-rule); }
-  .lbl { font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; }
-  .val { display: flex; align-items: stretch; gap: 8px; }
-  .step { width: 56px; flex: none; border: 1.5px solid var(--color-ink); border-radius: 4px; background: transparent; font: 500 1.6rem/1 var(--font-display); color: var(--color-ink); cursor: pointer; }
-  .step:hover { background: var(--color-ink); color: var(--color-paper); }
-  .step[hidden] { display: none; }
-  .inp { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 16px; border: 1.5px solid var(--color-ink); border-radius: 4px; background: #fff; }
-  .inp:focus-within { outline: 3px solid color-mix(in oklab, var(--color-orange) 50%, transparent); outline-offset: 1px; }
-  .inp input { flex: 1; min-width: 0; height: 64px; border: 0; background: transparent; font: 650 2.2rem/1 var(--font-display); letter-spacing: -0.03em; color: var(--color-ink); font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; outline: none; }
-  .inp input::-webkit-inner-spin-button, .inp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  .inp span { font: 600 1.6rem/1 var(--font-display); color: var(--color-muted); }
-  .plans { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
-  .pl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 4px; border: 1px solid var(--color-rule); background: #fff; }
-  .pl p { margin: 0; }
-  .pn { display: grid; gap: 2px; }
-  .pn b { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; }
-  .pn span { font-size: 0.875rem; color: var(--color-muted); }
-  .pn em { font-style: normal; font-size: 0.75rem; font-weight: 600; color: var(--color-orange-soft); }
-  .out { display: flex; align-items: center; gap: 10px; text-align: right; }
-  .out b { font-size: clamp(2.4rem, 2rem + 1.6vw, 3.4rem); font-weight: 650; line-height: 0.9; letter-spacing: -0.05em; color: var(--color-orange-ink); }
-  .out span { font-size: 0.75rem; line-height: 1.3; color: var(--color-muted); text-align: left; max-width: 13ch; }
-  .pl.feat { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
-  .pl.feat .pn span, .pl.feat .out span { color: var(--color-muted-ink); }
-  .pl.feat .out b { color: var(--color-orange-soft); }
-  .note { margin: 0; font-size: 0.875rem; color: var(--color-muted); max-width: 60ch; }
-  .cta { justify-self: start; }
-  @media (min-width: 1024px) {
-    .inner { grid-template-columns: 0.8fr 1.2fr; gap: 64px; align-items: start; }
-    .head { position: sticky; top: 48px; }
-    .box { padding: 32px; gap: 22px; }
-    .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .pl { grid-template-columns: 1fr; align-content: space-between; gap: 22px; padding: 18px; min-height: 190px; }
-    .out { text-align: left; }
+  .calc { padding-block: clamp(40px, 5vw, 88px) var(--section); background: var(--color-paper); }
+  .intro { display: grid; gap: 14px clamp(24px, 4vw, 72px); }
+  .intro h2 { max-width: 17ch; }
+  @media (min-width: 1000px) { .intro { grid-template-columns: 1fr auto; align-items: end; } .intro .lede { max-width: 27ch; padding-bottom: 0.35em; } }
+
+  /* the body */
+  .box { --lift: 26px; position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto; gap: clamp(12px, 1.2vw, 20px) clamp(18px, 2vw, 36px); margin-top: clamp(26px, 3.2vw, 52px); padding: clamp(14px, 1.3vw, 24px) clamp(14px, 1.7vw, 32px) clamp(20px, 2vw, 36px); color: #fff; }
+  .box::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--color-ink); border-radius: clamp(8px, 0.9vw, 16px); }
+  .box::before { content: ''; position: absolute; z-index: -2; inset: 0 0 calc(var(--lift) * -0.62) calc(var(--lift) * -1); background: var(--color-shade); border-radius: clamp(8px, 0.9vw, 16px); clip-path: polygon(calc(var(--lift) + 4px) 0, 100% 0, 100% calc(100% - var(--lift) * 0.62), calc(100% - var(--lift)) 100%, 0 100%, 0 calc(var(--lift) * 0.62 + 4px)); }
+  .brand { align-self: center; font-weight: 640; letter-spacing: -0.02em; font-size: 1.0625rem; }
+  .sun { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; justify-self: end; width: 132px; height: 26px; padding: 2px; background: #03121a; border-radius: 2px; }
+  .sun i { background: #15303d; } .sun i::before { content: ''; display: block; height: 100%; background: #21485a; clip-path: polygon(62% 0, 72% 0, 38% 100%, 28% 100%); }
+
+  /* the display */
+  .screen { grid-column: 1 / -1; display: grid; align-content: space-between; gap: clamp(12px, 1.4vw, 24px); min-width: 0; padding: clamp(14px, 1.5vw, 28px) clamp(14px, 1.7vw, 32px); background: #dde7e1; color: var(--color-ink); border-radius: 3px; box-shadow: inset -7px 5px 0 rgb(10 46 64 / 0.13); }
+  .give { display: flex; align-items: end; justify-content: space-between; gap: 8px 24px; }
+  .give label { padding-bottom: 0.4em; font-weight: 600; font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.5rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .amt { position: relative; display: flex; align-items: baseline; font-weight: 650; letter-spacing: -0.03em; font-size: clamp(4rem, 2rem + 7vw, 9.5rem); line-height: 1; margin-block: -0.07em; }
+  .amt input { position: relative; width: 5.3ch; height: 1em; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-variant-numeric: inherit; letter-spacing: inherit; line-height: 1; text-align: right; outline: none; caret-color: var(--color-orange); }
+  .amt:focus-within::after { content: ''; position: absolute; left: 0; right: 0; bottom: -0.02em; height: 4px; background: var(--color-orange); }
+  .ghost { position: absolute; right: calc(0.62em + 0.16em); top: 0; line-height: 1; opacity: 0.05; white-space: nowrap; pointer-events: none; }
+  .eur { width: 0.62em; margin-left: 0.16em; }
+  .outs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 36px); }
+  .out { min-width: 0; padding-top: 10px; border-top: 2px solid var(--color-ink); }
+  .pl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 1.0625rem; } .pl b { font-weight: 640; letter-spacing: -0.02em; }
+  .res { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-top: 6px; }
+  .res b { font-size: clamp(2.6rem, 1.4rem + 3.1vw, 5.25rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1; }
+  .out canvas { display: block; width: 100%; height: clamp(40px, 3.6vw, 62px); margin-top: 8px; }
+  .sum { font-size: clamp(1.0625rem, 0.95rem + 0.42vw, 1.375rem); line-height: 1.3; letter-spacing: -0.012em; } .sum b { font-weight: 640; }
+
+  /* the keys: they stand up from the body and go down when pressed */
+  .keys { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(46px, 7.4svh, 60px); gap: 12px; padding-left: 7px; }
+  .k { --l0: 7px; --lift: 7px; position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--color-ink); font: inherit; font-weight: 640; font-size: clamp(1.375rem, 1.1rem + 0.8vw, 2rem); letter-spacing: -0.02em; cursor: pointer; isolation: isolate; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transform: translate(calc(var(--lift) - var(--l0)), calc((var(--l0) - var(--lift)) * 0.62)); transition: --lift 300ms var(--ease-out-expo); }
+  .k::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 3px; background: #fff; transition: background-color 160ms linear; }
+  .k::before { content: ''; position: absolute; z-index: -2; inset: 0 0 calc(var(--lift) * -0.62) calc(var(--lift) * -1); border-radius: 3px; background: #03121a; clip-path: polygon(calc(var(--lift) + 1px) 0, 100% 0, 100% calc(100% - var(--lift) * 0.62), calc(100% - var(--lift)) 100%, 0 100%, 0 calc(var(--lift) * 0.62 + 1px)); }
+  .k:active, .k:global(.dn) { --lift: 1px; transition-duration: 70ms; }
+  .fn { color: #fff; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.375rem); } .fn::after { background: #1c526b; }
+  .eq { font-size: clamp(1.9rem, 1.5rem + 1vw, 2.75rem); color: var(--color-ink-deep); } .eq::after { background: var(--color-orange); }
+  @media (hover: hover) { .k:hover::after { background: #e8efeb; } .fn:hover::after { background: #246480; } .eq:hover::after { background: #ff8439; } }
+  .k:focus-visible { outline-color: var(--color-teal-glow); outline-offset: 2px; }
+  .kb :global(svg) { width: 1.5em; height: 1.5em; }
+  .kc { grid-area: 2 / 4; } .kb { grid-area: 3 / 4; } .eq { grid-area: 4 / 4 / 6 / 5; } .k00 { grid-column: span 2; }
+  :global(html:not(.js)) .keys, :global(html:not(.js)) .sun { display: none; } :global(html:not(.js)) .screen { grid-column: 1 / -1; }
+
+  .under { display: flex; flex-wrap: wrap; align-items: center; gap: 18px clamp(24px, 3vw, 48px); margin-top: calc(clamp(24px, 2.4vw, 40px) + 16px); }
+  .under .label { flex: 1 1 20rem; max-width: 60ch; }
+
+  @media (min-width: 1000px) {
+    .box { grid-template-columns: minmax(0, 1fr) clamp(330px, 26vw, 480px); }
+    .screen { grid-column: 1; } .keys { grid-column: 2; padding-left: 0; grid-auto-rows: 1fr; min-height: clamp(330px, 52svh, 500px); }
+  }
+  @media (max-width: 767px) {
+    .box { --lift: 12px; margin-left: 6px; row-gap: 10px; padding-top: 11px; }
+    .sun { width: 104px; height: 20px; }
+    .screen { gap: 10px; padding-block: 12px 12px; }
+    .give { display: grid; grid-template-columns: 1fr; gap: 4px; } .give label { padding: 0; font-size: 1.0625rem; } .amt { justify-self: end; font-size: clamp(min(4rem, 17.5vw), 2rem + 7vw, 9.5rem); }
+    .outs { grid-template-columns: 1fr; gap: 6px; }
+    .out { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding-top: 4px; }
+    .pl { justify-content: start; gap: 0 8px; }
+    @media (max-width: 429px) { :global(html:not([lang='sq'])) .pl { display: grid; font-size: 1rem; line-height: 1.2; } :global(html:not([lang='sq'])) .out { column-gap: 6px; } :global(html:not([lang='sq'])) .res span { font-size: 0.875rem; } } /* longer names: the price goes under all three, not under one */
+    .res { flex-wrap: nowrap; justify-content: end; margin: 0; gap: 7px; } .res b { font-size: 1.875rem; } .res span { font-size: 0.9375rem; } @media (min-width: 344px) { .res span { white-space: nowrap; } }
+    .out canvas { grid-column: 1 / -1; height: 17px; margin-top: 1px; }
+    .keys { gap: 9px; grid-auto-rows: clamp(44px, 6.1svh, 56px); margin-top: 3px; }
+    .sum { font-size: 1rem; }
+    .under .btn { width: calc(100% - 7px); margin-left: 7px; }
   }
 </style>

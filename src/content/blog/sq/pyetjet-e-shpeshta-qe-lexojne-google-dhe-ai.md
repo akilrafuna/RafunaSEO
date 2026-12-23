@@ -46,6 +46,6 @@ Mund t’i shënoni pyetjet me të dhëna të strukturuara, kur shihen në faqe.
 ## Shembull
 
 **Sa kushton një kontroll dentar?**
-Kontrolli bazë kushton 15 €. Nëse duhet radiografi, shtohen 10 €. Çmimin e trajtimit jua themi para se të fillojmë. (Shembull ilustrues.)
+Kontrolli bazë kushton 15 €. Nëse duhet radiografi, shtohen 10 €. Çmimin e trajtimit jua themi para se të fillojmë. (Shembull ilustrues.)
 
 Përgjigje e shkurtër, konkrete dhe e ndershme. Kjo është ajo që e bën klientin të telefonojë, dhe AI-në ta citojë.

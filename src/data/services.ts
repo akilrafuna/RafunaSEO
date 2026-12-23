@@ -37,9 +37,9 @@ export const services: Service[] = [
       de: 'Lokales SEO und Google-Unternehmensprofil im Kosovo',
     },
     description: {
-      sq: 'Bëjmë që biznesi juaj të dalë në Google Maps kur dikush afër jush kërkon atë që ofroni. Optimizim i Google Business Profile, nga 300 € në muaj.',
+      sq: 'Bëjmë që biznesi juaj të dalë në Google Maps kur dikush afër jush kërkon atë që ofroni. Optimizim i Google Business Profile, nga 300\u00a0€ në muaj.',
       en: 'We get your business onto Google Maps when people nearby search for what you offer. Google Business Profile optimisation in Kosovo, from €300 a month.',
-      de: 'Damit Kunden in der Nähe Ihr Unternehmen auf Google Maps finden. Optimierung des Google-Unternehmensprofils im Kosovo, ab 300 € im Monat.',
+      de: 'Damit Kunden in der Nähe Ihr Unternehmen auf Google Maps finden. Optimierung des Google-Unternehmensprofils im Kosovo, ab 300\u00a0€ im Monat.',
     },
     h1: {
       sq: 'SEO lokal dhe Google Business Profile në Kosovë',
@@ -89,7 +89,7 @@ export const services: Service[] = [
       sq: [
         { q: 'A garantoni vendin e parë në Google Maps?', a: 'Jo. Askush nuk mund ta garantojë me ndershmëri: sipas Google-it, rezultatet lokale varen kryesisht nga përputhja me kërkimin, largësia dhe popullariteti, e largësinë e klientit nga ju s’e kontrollon askush. Ne garantojmë punën: çka bëjmë, kur e bëjmë dhe raportin me pamje ekrani çdo muaj.', source: 'googleLocalRanking' },
         { q: 'A më duhet faqe interneti për të dalë në Google Maps?', a: 'Jo domosdoshmërisht, por ndihmon, sepse Google merr informacion për biznesin tuaj edhe nga faqja juaj dhe nga faqet që lidhen me ju. Nëse nuk keni faqe, mund ta ndërtojmë.' },
-        { q: 'Çka nëse nuk kam profil fare në Google?', a: 'E krijojmë dhe ju ndihmojmë me verifikimin nga Google. Kjo ka një pagesë të vetme prej 150 €.' },
+        { q: 'Çka nëse nuk kam profil fare në Google?', a: 'E krijojmë dhe ju ndihmojmë me verifikimin nga Google. Kjo ka një pagesë të vetme prej 150\u00a0€.' },
         { q: 'Punoni edhe me biznese jashtë Prishtinës?', a: 'Po, në gjithë Kosovën dhe me biznese të diasporës në Gjermani, Zvicër dhe Austri. Punojmë në shqip, anglisht dhe gjermanisht.' },
       ],
       en: [
@@ -101,7 +101,7 @@ export const services: Service[] = [
       de: [
         { q: 'Garantieren Sie Platz eins auf Google Maps?', a: 'Nein. Das kann niemand ehrlich garantieren: Laut Google hängen lokale Ergebnisse vor allem von Relevanz, Entfernung und Beliebtheit ab, und niemand kontrolliert, wie weit ein Kunde von Ihnen entfernt ist. Wir garantieren die Arbeit: was wir tun, wann wir es tun und jeden Monat einen Bericht mit Screenshots.', source: 'googleLocalRanking' },
         { q: 'Brauche ich eine Website, um auf Google Maps zu erscheinen?', a: 'Nicht unbedingt, aber sie hilft, weil Google auch über Ihre Website und über Seiten, die auf Sie verlinken, etwas über Ihr Unternehmen erfährt. Wenn Sie keine haben, können wir sie bauen.' },
-        { q: 'Was, wenn ich noch gar kein Google-Profil habe?', a: 'Wir legen es an und begleiten Sie bei der Verifizierung durch Google. Dafür fällt einmalig eine Gebühr von 150 € an.' },
+        { q: 'Was, wenn ich noch gar kein Google-Profil habe?', a: 'Wir legen es an und begleiten Sie bei der Verifizierung durch Google. Dafür fällt einmalig eine Gebühr von 150\u00a0€ an.' },
         { q: 'Arbeiten Sie auch mit Unternehmen außerhalb von Prishtina?', a: 'Ja, im ganzen Kosovo und mit Unternehmen der Diaspora in Deutschland, der Schweiz und Österreich. Wir arbeiten auf Albanisch, Englisch und Deutsch.' },
       ],
     },
@@ -122,9 +122,9 @@ export const services: Service[] = [
       de: 'Technisches SEO, On-Page und Off-Page im Kosovo',
     },
     description: {
-      sq: 'Rregullojmë faqen tuaj që Google ta lexojë dhe ta besojë: shpejtësia në telefon, titujt, schema dhe lidhjet lokale. Pjesë e planit Rritja, 600 € në muaj.',
+      sq: 'Rregullojmë faqen tuaj që Google ta lexojë dhe ta besojë: shpejtësia në telefon, titujt, schema dhe lidhjet lokale. Pjesë e planit Rritja, 600\u00a0€ në muaj.',
       en: 'We fix your website so Google can read it and trust it: mobile speed, titles, schema and local links. Part of the Growth plan, €600 a month.',
-      de: 'Wir machen Ihre Website für Google lesbar und vertrauenswürdig: Ladezeit, Titel, Schema und lokale Links. Teil des Plans Wachstum, 600 € im Monat.',
+      de: 'Wir machen Ihre Website für Google lesbar und vertrauenswürdig: Ladezeit, Titel, Schema und lokale Links. Teil des Plans Wachstum, 600\u00a0€ im Monat.',
     },
     h1: {
       sq: 'SEO teknik, on-page dhe off-page për biznese në Kosovë',
@@ -207,9 +207,9 @@ export const services: Service[] = [
       de: 'Optimierung für die KI-Suche im Kosovo',
     },
     description: {
-      sq: 'Ndihmojmë ChatGPT, Gemini, Perplexity dhe AI Overviews ta kuptojnë biznesin tuaj dhe ta përmendin. Pjesë e planit Kudo, 1.000 € në muaj.',
+      sq: 'Ndihmojmë ChatGPT, Gemini, Perplexity dhe AI Overviews ta kuptojnë biznesin tuaj dhe ta përmendin. Pjesë e planit Kudo, 1.000\u00a0€ në muaj.',
       en: 'We help ChatGPT, Gemini, Perplexity and Google AI Overviews understand your business and mention it. Part of the Everywhere plan, €1,000 a month.',
-      de: 'Damit ChatGPT, Gemini, Perplexity und Google AI Overviews Ihr Unternehmen verstehen und nennen. Teil des Plans Überall, 1.000 € im Monat.',
+      de: 'Damit ChatGPT, Gemini, Perplexity und Google AI Overviews Ihr Unternehmen verstehen und nennen. Teil des Plans Überall, 1.000\u00a0€ im Monat.',
     },
     h1: {
       sq: 'Optimizim për ChatGPT dhe kërkimin me AI, për biznese në Kosovë',
@@ -295,9 +295,9 @@ export const services: Service[] = [
       de: 'Google-Bewertungen und lokale Einträge im Kosovo',
     },
     description: {
-      sq: 'Një sistem i ndershëm për më shumë vlerësime në Google: kartela QR, mesazhe dhe përgjigje, plus listime të sakta në drejtori. Nga plani Rritja, 600 €.',
+      sq: 'Një sistem i ndershëm për më shumë vlerësime në Google: kartela QR, mesazhe dhe përgjigje, plus listime të sakta në drejtori. Nga plani Rritja, 600\u00a0€.',
       en: 'An honest system for more Google reviews: QR cards, messages and replies, plus accurate listings in directories. From the Growth plan, €600 a month.',
-      de: 'Ein ehrliches System für mehr Google-Bewertungen: QR-Karten, Nachrichten und Antworten, dazu korrekte Einträge. Ab Plan Wachstum, 600 € im Monat.',
+      de: 'Ein ehrliches System für mehr Google-Bewertungen: QR-Karten, Nachrichten und Antworten, dazu korrekte Einträge. Ab Plan Wachstum, 600\u00a0€ im Monat.',
     },
     h1: {
       sq: 'Vlerësime në Google dhe citime lokale për biznese në Kosovë',
@@ -378,9 +378,9 @@ export const services: Service[] = [
       de: 'Webdesign im Kosovo: Websites für lokale Unternehmen',
     },
     description: {
-      sq: 'Ndërtim web faqesh për biznese në Prishtinë dhe në gjithë Kosovën: të shpejta në telefon, në shqip, anglisht e gjermanisht, gati për Google dhe AI. Nga 500 €, një herë.',
-      en: 'Web design and website development for local businesses in Prishtina and across Kosovo: fast on phones, in Albanian, English and German, built for Google and AI. From €500, one-time.',
-      de: 'Webdesign für lokale Unternehmen in Prishtina und im ganzen Kosovo: schnell auf dem Handy, auf Albanisch, Englisch und Deutsch, für Google und KI gebaut. Ab 500 €, einmalig.',
+      sq: 'Ndërtim web faqesh për biznese në Prishtinë dhe në gjithë Kosovën: të shpejta në telefon, në tri gjuhë, gati për Google dhe AI. Nga 500\u00a0€, një herë.',
+      en: 'Web design and website development for local businesses in Prishtina and across Kosovo: fast on phones, in three languages. From €500, one-time.',
+      de: 'Webdesign für lokale Unternehmen in Prishtina und im ganzen Kosovo: schnell auf dem Handy, in drei Sprachen, für Google und KI. Ab 500\u00a0€, einmalig.',
     },
     h1: {
       sq: 'Web faqe për biznese lokale në Kosovë',
@@ -388,9 +388,9 @@ export const services: Service[] = [
       de: 'Webdesign für lokale Unternehmen im Kosovo',
     },
     answer: {
-      sq: 'Ndërtojmë web faqe (faqe interneti) të shpejta dhe të thjeshta për biznese lokale, të menduara për telefon dhe për Google qysh në ditën e parë: një faqe për çdo shërbim, schema, llms.txt dhe deri në tri gjuhë. Kjo faqe dhe rafunaconsulting.com janë punë jona. Çmimi nga 500 €, një herë.',
+      sq: 'Ndërtojmë web faqe (faqe interneti) të shpejta dhe të thjeshta për biznese lokale, të menduara për telefon dhe për Google qysh në ditën e parë: një faqe për çdo shërbim, schema, llms.txt dhe deri në tri gjuhë. Kjo faqe dhe rafunaconsulting.com janë punë jona. Çmimi nga 500\u00a0€, një herë.',
       en: 'We build fast, simple websites for local businesses, designed for phones and for Google from day one: a page for every service, schema, llms.txt and up to three languages. This site and rafunaconsulting.com are our work. From €500, one-time.',
-      de: 'Wir bauen schnelle, schlichte Websites für lokale Unternehmen, von Anfang an für das Handy und für Google gedacht: eine Seite pro Leistung, Schema, llms.txt und bis zu drei Sprachen. Diese Website und rafunaconsulting.com stammen von uns. Ab 500 €, einmalig.',
+      de: 'Wir bauen schnelle, schlichte Websites für lokale Unternehmen, von Anfang an für das Handy und für Google gedacht: eine Seite pro Leistung, Schema, llms.txt und bis zu drei Sprachen. Diese Website und rafunaconsulting.com stammen von uns. Ab 500\u00a0€, einmalig.',
     },
     includes: {
       sq: [

@@ -1,0 +1,26 @@
+// Fills the gaps between finished film frames (see between.js).
+//   node between.mjs w2 [widest gap]        every missing frame of a film -> out/w2-b/NNN.png  (t2 for phones)
+//   node between.mjs test w2 365 369 367    one frame from two others, compared with the real one -> out/x/test-*.png
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import * as esbuild from 'esbuild';
+const here = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(here, 'out'), rq = createRequire(path.join(here, '../package.json')), { chromium } = rq('playwright-core');
+let arg = process.argv.slice(2); const test = arg[0] === 'test'; if (test) arg = arg.slice(1); const film = arg[0], [variant, W, H] = film === 't2' ? ['tall', 1080, 2000] : ['wide', 1920, 960], pad = (i) => String(i).padStart(3, '0');
+const ts = fs.readFileSync(path.join(here, 'jobs', `ts-${film}.txt`), 'utf8').split(',').map(Number), src = path.join(OUT, film), dst = path.join(OUT, film + '-b'), list = path.join(dst, 'from.json');
+const js = (await esbuild.build({ entryPoints: [path.join(here, 'between.js')], bundle: true, format: 'esm', write: false, target: 'es2022', logLevel: 'error' })).outputFiles[0].text;
+const srv = http.createServer((q, r) => { if (q.url.startsWith('/a.js')) { r.setHeader('content-type', 'text/javascript'); return r.end(js); } if (q.url.startsWith('/f/')) return fs.createReadStream(path.join(src, path.basename(q.url))).on('error', () => { r.statusCode = 404; r.end(); }).pipe(r); r.setHeader('content-type', 'text/html'); r.end('<!doctype html><body><script type="module" src="/a.js"></script>'); }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }), p = await b.newPage(); p.setDefaultTimeout(0); p.on('pageerror', (e) => console.log('page error', String(e).slice(0, 400))); p.on('console', (m) => /error|warn/.test(m.type()) && console.log(m.text().slice(0, 700)));
+await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction('window.ready', null, { timeout: 60000 }); console.log(film, JSON.stringify(await p.evaluate((o) => window.init(o), { variant, W, H })));
+const one = async (i, a, c) => { const k = (n) => ({ id: pad(n), t: ts[n], url: `/f/${pad(n)}.png` }), r = await p.evaluate((o) => window.between(o), { t: ts[i], a: k(a), b: k(c) }); return { ms: r.ms, buf: Buffer.from(r.b64, 'base64') }; };
+
+if (test) {
+  const nm = path.join(here, '../node_modules/.pnpm'), sharp = createRequire(import.meta.url)(path.join(nm, fs.readdirSync(nm).find((d) => d.startsWith('sharp@')), 'node_modules/sharp')); fs.mkdirSync(path.join(OUT, 'x'), { recursive: true });
+  const raw = (x) => sharp(x).removeAlpha().raw().toBuffer(), psnr = (x, y) => { let s = 0; for (let i = 0; i < x.length; i++) s += (x[i] - y[i]) ** 2; return (10 * Math.log10(65025 / (s / x.length))).toFixed(1); };
+  for (let n = 1; n + 2 < arg.length; n += 3) { const [a, c, i] = arg.slice(n, n + 3).map(Number), r = await one(i, a, c), f = (k) => path.join(src, pad(k) + '.png'), [real, mine, A, C] = await Promise.all([raw(f(i)), raw(r.buf), raw(f(a)), raw(f(c))]); const mix = Buffer.alloc(real.length), diff = Buffer.alloc(real.length), k = (ts[i] - ts[a]) / (ts[c] - ts[a]); for (let q = 0; q < real.length; q++) { mix[q] = A[q] * (1 - k) + C[q] * k; diff[q] = Math.min(255, Math.abs(real[q] - mine[q]) * 6); }
+    console.log(`${film} ${i} from ${a} and ${c}: ${r.ms} ms, against the real frame ${psnr(real, mine)} dB (plain cross-fade ${psnr(real, mix)} dB)`); const o = { raw: { width: W, height: H, channels: 3 } }; await Promise.all([sharp(mine, o).png().toFile(path.join(OUT, `x/test-${i}-mine.png`)), sharp(mix, o).png().toFile(path.join(OUT, `x/test-${i}-fade.png`)), sharp(diff, o).png().toFile(path.join(OUT, `x/test-${i}-diff.png`))]); }
+} else {
+  fs.mkdirSync(dst, { recursive: true }); const from = fs.existsSync(list) ? JSON.parse(fs.readFileSync(list, 'utf8')) : {}, meta = JSON.parse(fs.readFileSync(path.join(src, 'meta.json'), 'utf8')), wide = +(arg[1] ?? 99);
+  const have = ts.map((t, i) => { const m = meta[pad(i)]; return !!m && JSON.parse(m.key)[2].t === t && fs.existsSync(path.join(src, pad(i) + '.png')); }); let n = 0, ms = 0; const t0 = Date.now();
+  for (let i = 1; i < ts.length - 1; i++) { if (have[i]) continue; let a = i, c = i; while (a > 0 && !have[a]) a--; while (c < ts.length - 1 && !have[c]) c++; if (!have[a] || !have[c] || c - a > wide) continue; const id = `${a}-${c}`; if (from[i] === id && fs.existsSync(path.join(dst, pad(i) + '.png'))) continue;
+    const r = await one(i, a, c); fs.writeFileSync(path.join(dst, pad(i) + '.png'), r.buf); from[i] = id; n++; ms += r.ms; if (n % 25 === 0) { fs.writeFileSync(list, JSON.stringify(from)); console.log(`${n} frames, ${Math.round(ms / n)} ms each, ${Math.round((Date.now() - t0) / 1000)} s`); } }
+  fs.writeFileSync(list, JSON.stringify(from)); console.log(`done: ${n} new, ${have.filter(Boolean).length} rendered, ${ts.filter((_, i) => have[i] || from[i]).length} of ${ts.length} there`);
+}
+await b.close(); srv.close(); process.exit(0);

@@ -1,0 +1,330 @@
+---
+// Three places customers search, each shown as what it is: a map, a results page, a chat. One customer's search field
+// travels through all three, and the visitor's own business (their name, their trade) climbs while the page scrolls.
+// The three drawings are illustrations: hidden from screen readers, with made-up competitors, finished by default and
+// set in motion by scripts/places.ts.
+import Icon from '../Icon.astro';
+import { day } from '../../data/day';
+import { scene, trades } from '../../data/search';
+import map from '../../data/map.json';
+import { pathFor } from '../../data/routes';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = day[lang].places, s = scene[lang], list = trades[lang], t = list[0], L = ['A', 'B', 'C', 'D'];
+const spots = [[1180, 850], [1500, 1052], [1425, 1190], [1290, 1135]];
+const words = [...s.first.trim().split(' '), '*', ...t.say.replace(/^:\s*/, '').split(' ')];
+---
+<section class="places" data-places aria-labelledby="places-h">
+  <div class="open night" data-head="ink">
+    <div class="wrap">
+      <h2 id="places-h" class="h-lg" data-rise>{c.h2}</h2>
+      <fieldset class="trades">
+        <legend>{s.pick}</legend>
+        <div>{list.map((x, i) => <label><input type="radio" name="trade" value={i} checked={i === 0} /><span>{x.chip}</span></label>)}</div>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="run" data-quiet-bar>
+    <div class="over" aria-hidden="true"><div class="field"><Icon name="search" /><span class="cut"><span class="tx"></span></span><span class="send"><Icon name="arrow" /></span></div></div>
+
+    <article class="sc a" data-head="paper"><div class="pane">
+      <div class="txt">
+        <h3>{c.maps.t}</h3>
+        <p>{c.maps.p}</p>
+        <ul class="jobs">{c.maps.jobs.map((j) => <li><Icon name="check" size={16} />{j}</li>)}</ul>
+        <a class="rule-link" href={pathFor('service:local', lang)}><span>{c.maps.more}</span><Icon name="arrow" /></a>
+      </div>
+      <div class="art">
+        <div class="geo" aria-hidden="true"><picture>
+          <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="/search/map-t.avif" /><source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/search/map-t.webp" /><source type="image/avif" srcset="/search/map.avif" />
+          <img src="/search/map.webp" width={map.wide.w} height={map.wide.h} alt="" loading="lazy" decoding="async" />
+        </picture></div>
+        <div class="fade" aria-hidden="true"></div>
+        <div class="pins" aria-hidden="true">
+          {spots.map(([x, y], i) => <div class="pin" data-x={x - map.you[0]} data-y={y - map.you[1]} style={`--dx:${x - map.you[0]}px;--dy:${y - map.you[1]}px`}><div class="pt"><svg viewBox="0 0 28 38" width="26"><path d="M14 38C7 27 1 21.500 1 14a13 13 0 0 1 26 0c0 7.500-6 13-13 24z" fill="#5d7a8a" /><circle cx="14" cy="14" r="5" fill="#fff" /></svg><b data-r={i}>{t.rival} {L[i]}</b></div></div>)}
+          <div class="pin me" data-x="0" data-y="0"><div class="pt"><svg viewBox="0 0 28 38" width="44"><path d="M14 38C7 27 1 21.500 1 14a13 13 0 0 1 26 0c0 7.500-6 13-13 24z" fill="#f07022" /><circle cx="14" cy="14" r="5" fill="#fff" /></svg><b data-name>{t.you}</b></div><p class="pay"><Icon name="phone" size={18} />{s.calling}</p></div>
+        </div>
+        <div class="panel" aria-hidden="true">
+          <div class="rowz">
+            <ol class="nums">{[1, 2, 3, 4, 5].map((n) => <li>{n}</li>)}</ol>
+            {L.map((l, i) => <div class="row" style={`--i:${i + 1}`}><div><b data-r={i}>{t.rival} {l}</b><span class="stars" style={`--r:${[80, 70, 60, 74][i]}%`}></span><span class="sub"><span data-t="cat">{t.cat}</span> · {s.open}</span></div><i class="ring"><Icon name="phone" size={19} /></i></div>)}
+            <div class="row you" style="--i:0"><div><b data-name>{t.you}</b><span class="stars" style="--r:100%"></span><span class="sub"><span data-t="cat">{t.cat}</span> · {s.open}</span></div><i class="ring"><Icon name="phone" size={19} /></i></div>
+          </div>
+        </div>
+        <div class="slot" aria-hidden="true"><p class="field"><Icon name="search" /><span data-t="maps">{t.maps}</span></p></div>
+        <svg class="cur" aria-hidden="true" viewBox="0 0 24 24" width="34"><path d="M4 2l15.500 9-6.700 1.700L9.500 19z" fill="#061d29" stroke="#fff" stroke-width="1.600" /></svg>
+        <p class="src">{s.note} {s.map} © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
+      </div>
+    </div></article>
+
+    <article class="sc b" data-head="paper"><div class="pane">
+      <div class="txt">
+        <h3>{c.search.t}</h3>
+        <p>{c.search.p}</p>
+        <ul class="jobs">{c.search.jobs.map((j) => <li><Icon name="check" size={16} />{j}</li>)}</ul>
+        <a class="rule-link" href={pathFor('service:technical', lang)}><span>{c.search.more}</span><Icon name="arrow" /></a>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="slot home"></div>
+        <ul class="sug">{[0, 1, 2].map((i) => <li><Icon name="search" size={18} /><span data-t={`more${i}`}>{t.more[i]}</span></li>)}</ul>
+        <div class="page">
+          <div class="slot"><p class="field"><Icon name="search" /><span data-t="find">{t.find}</span></p></div>
+          <p class="tabs">{s.tabs.map((x, i) => <span class:list={{ on: i === 0 }}>{x}</span>)}<small>{s.ill}</small></p>
+          <div class="rowz">
+            {L.map((l, i) => <div class="row" style={`--i:${i + 1}`}><p class="who"><i></i><span data-r={i}>{t.rival} {l}</span></p><b data-head-r={i}>{s.heads[i].replace('{r}', `${t.rival} ${l}`)}</b><p class="de">{s.lines[i]}</p></div>)}
+            <div class="row you" style="--i:0"><p class="who"><i></i><span data-name>{t.you}</span><span class="pa">› {s.page}</span></p><b data-t="title">{t.title}</b><p class="de" data-t="text">{t.text}</p><p class="links">{t.links.map((x, i) => <span data-t={`links${i}`}>{x}</span>)}</p></div>
+          </div>
+        </div>
+        <svg class="cur" viewBox="0 0 24 24" width="34"><path d="M4 2l15.500 9-6.700 1.700L9.500 19z" fill="#061d29" stroke="#fff" stroke-width="1.600" /></svg>
+        <p class="pay">{s.opened}</p>
+      </div>
+    </div></article>
+
+    <article class="sc c night" data-head="ink"><div class="pane">
+      <div class="txt">
+        <h3>{c.ai.t}</h3>
+        <p>{c.ai.p}</p>
+        <ul class="jobs">{c.ai.jobs.map((j) => <li><Icon name="check" size={16} />{j}</li>)}</ul>
+        <a class="rule-link" href={pathFor('service:ai', lang)}><span>{c.ai.more}</span><Icon name="arrow" /></a>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="chat">
+          <p class="ask-b" data-t="ask">{t.ask}</p>
+          <p class="dots"><i></i><i></i><i></i></p>
+          <p class="ans">{words.map((w) => (w === '*' ? <><span class="w"><b data-name>{t.you}</b>:</span>{' '}</> : <><span class="w">{w}</span>{' '}</>))}</p>
+          <p class="from">{s.from.map((x) => <span>{x}</span>)}<small>{s.ill}</small></p>
+        </div>
+        <div class="slot"><p class="field"><span class="ph">{s.prompt}</span><span class="send"><Icon name="arrow" /></span></p></div>
+      </div>
+    </div></article>
+    <div class="tail"></div>
+  </div>
+  <script type="application/json" data-search set:html={JSON.stringify({ list, first: s.first, heads: s.heads, prompt: s.prompt }).replace(/</g, '\\u003c')}></script>
+</section>
+
+<script>
+  import { pickTrade, startPlaces } from '../../scripts/places';
+  const root = document.querySelector<HTMLElement>('[data-places]');
+  if (root) { pickTrade(root); if (!document.documentElement.classList.contains('still')) startPlaces(root); }
+</script>
+
+<style>
+  .places { position: relative; background: var(--color-ink-deep); }
+  .night { color: var(--color-paper); }
+  .open { background: var(--color-ink-deep); padding-block: clamp(80px, 19svh, 210px) clamp(56px, 12svh, 130px); }
+  .open h2 { max-width: 13ch; }
+  .trades { margin: clamp(28px, 4.6vh, 52px) 0 0; padding: 0; border: 0; min-width: 0; }
+  .trades legend { padding: 0; margin-bottom: 14px; font-size: 1.125rem; font-weight: 540; color: var(--color-muted-ink); }
+  .trades div { display: flex; flex-wrap: wrap; gap: 10px; }
+  .trades label { position: relative; cursor: pointer; }
+  .trades input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .trades span { display: flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 2px; background: var(--color-ink-raised); font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.014em; transition: background-color 220ms var(--ease-out-quart), color 220ms var(--ease-out-quart); }
+  .trades input:checked + span { background: var(--color-orange); color: var(--color-ink-deep); }
+  .trades input:focus-visible + span { outline: 2.5px solid var(--color-teal-glow); outline-offset: 3px; }
+  @media (hover: hover) { .trades input:not(:checked):hover + span { background: #174a63; } }
+  :global(html:not(.js)) .trades { display: none; }
+
+  /* ---------- the stage ---------- */
+  .run { --hold: 85vh; --pw: clamp(330px, 25vw, 480px); --side: clamp(330px, 31vw, 640px); --gut: max(var(--gutter), env(safe-area-inset-left)); --panel: calc(var(--gut) + var(--pw) + 24px); --top: calc(var(--header-h) + 14px); --fh: 56px; position: relative; }
+  .sc { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; background: var(--color-paper); }
+  .b { background: #fff; } .c { background: var(--color-ink-deep); }
+  .sc:not(.c) { margin-bottom: var(--hold); }
+  .tail { height: var(--hold); }
+  .pane { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
+  .art { position: absolute; inset: 0; }
+  .over { display: none; }
+
+  .txt { position: absolute; z-index: 3; right: max(var(--gutter), env(safe-area-inset-right)); top: 50%; translate: 0 -50%; width: calc(var(--side) - var(--gutter) - 10px); display: grid; gap: clamp(12px, 2vh, 22px); justify-items: start; }
+  .txt h3 { font-size: clamp(2.1rem, 0.9rem + 2.6vw, 4.2rem); font-weight: 640; line-height: 0.98; letter-spacing: -0.04em; }
+  .txt > p { font-size: clamp(1.0625rem, 0.9rem + 0.45vw, 1.3125rem); line-height: 1.42; letter-spacing: -0.008em; }
+  .jobs { list-style: none; margin: 0; padding: 0; width: 100%; }
+  .jobs li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: center; padding: clamp(8px, 1.15vh, 12px) 0; border-top: 1px solid var(--color-rule); font-weight: 580; font-size: clamp(1rem, 0.86rem + 0.32vw, 1.1875rem); line-height: 1.25; letter-spacing: -0.012em; }
+  .night .jobs li { border-color: #24485b; }
+  .jobs :global(svg) { width: 24px; height: 24px; padding: 4px; background: var(--color-ink); color: #fff; stroke-width: 2.6; }
+  .night .jobs :global(svg) { background: var(--color-paper); color: var(--color-ink-deep); }
+  :global(.moves) .jobs li { transition: opacity 260ms linear; }
+  :global(.moves) .jobs :global(svg) { transition: background-color 200ms linear, box-shadow 200ms linear, color 120ms linear; }
+  :global(.moves) .jobs li:not(:global(.on)) :global(svg) { background: transparent; color: transparent; box-shadow: inset 0 0 0 1.5px var(--color-muted); }
+  :global(.moves) .jobs li:not(:global(.on)) { opacity: 0.62; }
+
+  /* ---------- the search field, the same one everywhere ---------- */
+  .slot { position: absolute; left: var(--gut); top: var(--top); width: var(--pw); height: var(--fh); }
+  .field { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; margin: 0; padding: 0 18px; border-radius: 60px; background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); font-weight: 580; font-size: clamp(1.0625rem, 0.95rem + 0.32vw, 1.25rem); letter-spacing: -0.014em; white-space: nowrap; }
+  .field > span:not(.send) { min-width: 0; overflow-x: clip; } /* the text is cut, not the round field: a round cutting edge is slow the first time */
+  .field > :global(svg) { width: 22px; height: 22px; flex: none; color: var(--color-muted); }
+  .send { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 -10px 0 auto; flex: none; border-radius: 40px; background: var(--color-orange); color: var(--color-ink-deep); }
+  .send :global(svg) { width: 20px; height: 20px; rotate: -90deg; }
+  .c .field, .field:global(.dark) { background: var(--color-ink-raised); color: var(--color-paper); box-shadow: inset 0 0 0 1.5px #31596d; }
+  .ph { color: var(--color-muted-ink); font-weight: 500; }
+  :global(.moves) .slot:not(:global(.own)) > .field { visibility: hidden; }
+  :global(.moves) .over { display: block; position: sticky; top: 0; z-index: 5; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; pointer-events: none; overflow: clip; }
+  .over .field { position: absolute; left: 0; top: 0; transition: background-color 260ms linear, color 260ms linear; will-change: transform; }
+  .over .field > :global(svg) { width: 1.1em; height: 1.1em; }
+  .over .send { position: absolute; right: 18px; opacity: 0; scale: 0.6; transition: opacity 220ms linear, scale 420ms var(--ease-out-expo); }
+  .over .dark .send { opacity: 1; scale: 1; }
+  .over .field > :global(svg) { transition: opacity 60ms linear, margin 300ms var(--ease-out-quart); }
+  .over .dark > :global(svg) { opacity: 0; margin-left: -34px; }
+  .cut { flex: 1; } .tx { display: inline-block; position: relative; }
+  .tx:global(.typing)::after { content: ''; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; translate: 0 0.18em; background: var(--color-orange); }
+  .tx:global(.empty) { color: var(--color-muted-ink); font-weight: 500; }
+
+  /* ---------- the climb, the same in the map's list and on the results page ---------- */
+  .rowz { position: absolute; }
+  .row { position: absolute; left: 0; right: 0; top: 0; transform: translateY(calc(var(--i) * var(--rh))); }
+  .row b { display: block; font-weight: 640; letter-spacing: -0.022em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .you { z-index: 2; color: var(--color-ink-deep); --lift: 9px; }
+  .you::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--color-orange); }
+  .you::before { content: ''; position: absolute; z-index: -2; inset: 0 0 calc(var(--lift) * -0.62) calc(var(--lift) * -1); background: var(--shade); clip-path: polygon(var(--lift) 0, 100% 0, 100% calc(100% - var(--lift) * 0.62), calc(100% - var(--lift)) 100%, 0 100%, 0 calc(var(--lift) * 0.62)); }
+  .pay { display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 11px 16px; background: var(--color-ink); color: #fff; font-weight: 620; font-size: 1.0625rem; letter-spacing: -0.014em; line-height: 1.1; white-space: nowrap; }
+  .pay :global(svg) { flex: none; max-width: none; }
+  .cur { display: none; overflow: visible; position: absolute; left: 0; top: 0; z-index: 6; }
+  :global(.moves) .cur { display: block; visibility: hidden; }
+
+  /* ---------- 1. the map ---------- */
+  .a .art { --cx: calc((var(--panel) + 100% - var(--side)) / 2 + 20px); --cy: 53%; }
+  .geo { position: absolute; left: calc(var(--cx) - 1351px); top: calc(var(--cy) - 966px); width: 2479px; height: 1653px; transform-origin: 1351px 966px; }
+  .geo :global(img) { width: 100%; height: 100%; max-width: none; }
+  .fade { position: absolute; inset: 0 0 0 auto; width: calc(var(--side) + 17vw); background: linear-gradient(90deg, rgb(238 242 239 / 0), var(--color-paper) 17vw); }
+  .pins { position: absolute; left: var(--cx); top: var(--cy); width: 0; height: 0; }
+  .pin { position: absolute; left: 0; top: 0; transform: translate(var(--dx, 0), var(--dy, 0)); }
+  .pt { position: absolute; left: 0; top: 0; }
+  .pt :global(svg) { position: absolute; max-width: none; transform: translate(-50%, -97%); transform-origin: 50% 100%; }
+  .pt b { position: absolute; left: 18px; top: -34px; font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em; line-height: 1.1; white-space: nowrap; color: #4a6573; paint-order: stroke; -webkit-text-stroke: 4px var(--color-paper); }
+  .me { z-index: 2; }
+  .me b { max-width: var(--room, 15em); overflow: hidden; text-overflow: ellipsis; padding: 3px; margin: -3px; left: 30px; top: -50px; font-weight: 680; font-size: 1.25rem; color: var(--color-orange-ink); -webkit-text-stroke-width: 5px; }
+  .me .pay { position: absolute; left: 0; bottom: 74px; translate: -50% 0; }
+  .me .pay::after { content: ''; position: absolute; left: 50%; top: 100%; width: 14px; height: 9px; margin-left: -7px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .panel { position: absolute; left: 0; top: 0; bottom: 0; width: var(--panel); background: #fff; --rh: clamp(76px, calc((100svh - var(--top) - var(--fh) - 40px) / 5), 120px); }
+  .a .rowz { left: var(--gut); top: calc(var(--top) + var(--fh) + 22px); width: var(--pw); height: calc(var(--rh) * 5); }
+  .nums { list-style: none; margin: 0; padding: 0; }
+  .nums li { height: calc(var(--rh) - 10px); margin-bottom: 10px; display: flex; align-items: center; font-weight: 640; font-size: 1.375rem; letter-spacing: -0.03em; color: var(--color-muted); }
+  .a .row { left: 34px; height: calc(var(--rh) - 10px); padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; background: #fff; box-shadow: inset 0 -1px 0 var(--color-rule); }
+  .a .you, .b .you { background: none; box-shadow: none; }
+  .a .row b { font-size: clamp(1.0625rem, 0.9rem + 0.42vw, 1.3125rem); }
+  /* a ready picture, not a mask over a gradient: that takes the graphics card a quarter of a second to prepare on somebody's first visit, in the middle of a scroll */
+  .stars, .stars::before { display: block; height: 16px; background: url('../../assets/search/stars.png') 0 0 / 85px 64px no-repeat; }
+  .stars { width: 85px; margin: 7px 0 5px; }
+  .stars::before { content: ''; width: var(--r); background-position: 0 -16px; }
+  .you .stars { background-position: 0 -32px; } .you .stars::before { background-position: 0 -48px; }
+  .sub { display: block; font-size: 0.9375rem; line-height: 1.2; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .you .sub { color: inherit; }
+  .ring { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 44px; box-shadow: inset 0 0 0 1.5px #b9c7cd; color: #6d8795; }
+  .you .ring { background: var(--color-ink-deep); color: #fff; box-shadow: none; }
+  .src { position: absolute; z-index: 2; left: calc(var(--panel) + 16px); bottom: 12px; margin: 0; font-size: 0.8125rem; line-height: 1.3; color: var(--color-muted); max-width: 46ch; padding: 3px 7px; background: rgb(238 242 239 / 0.88); }
+  .src a { color: inherit; }
+
+  /* ---------- 2. the results page ---------- */
+  .b .art { --bw: min(47vw, 760px); --rh: clamp(100px, calc((100svh - var(--top) - var(--fh) - 74px) / 5), 142px); }
+  .b .slot { width: var(--bw); }
+  .b .home { left: calc((100% - var(--side) - var(--bw)) / 2 + 10px); top: 27%; height: clamp(64px, 10svh, 92px); }
+  .page { position: absolute; inset: 0; }
+  .tabs { position: absolute; width: calc(var(--bw) - 18px); left: calc(var(--gut) + 18px); top: calc(var(--top) + var(--fh) + 12px); display: flex; gap: 26px; margin: 0; font-size: 1rem; color: var(--color-muted); }
+  .tabs .on { color: var(--color-ink); font-weight: 640; box-shadow: 0 7px 0 -4px var(--color-ink); }
+  .b .rowz { left: var(--gut); top: calc(var(--top) + var(--fh) + 58px); width: var(--bw); height: calc(var(--rh) * 5); }
+  .b .row { height: calc(var(--rh) - 14px); padding: 0 18px; display: grid; align-content: center; gap: 3px; background: #fff; }
+  .who { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 0.9375rem; line-height: 1.2; color: var(--color-ink); min-width: 0; }
+  .who > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who i { width: 20px; height: 20px; flex: none; border-radius: 20px; background: #c9d4d9; }
+  .you .who i { background: var(--color-ink-deep); }
+  .pa { color: var(--color-muted); } .you .pa { color: inherit; }
+  .b .row b { font-size: clamp(1.125rem, 0.9rem + 0.6vw, 1.5rem); font-weight: 560; color: var(--color-teal-ink); line-height: 1.22; }
+  .b .you b { color: inherit; font-weight: 680; }
+  .de { margin: 0; font-size: clamp(0.9375rem, 0.88rem + 0.16vw, 1.0625rem); line-height: 1.35; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .you .de { color: inherit; }
+  .links { position: absolute; left: 0; right: 0; top: 100%; display: flex; gap: 8px; margin: 0; padding: 10px 0 0 18px; color: var(--color-teal-ink); font-size: 1rem; font-weight: 560; }
+  .links span { padding: 7px 13px; box-shadow: inset 0 0 0 1.5px var(--color-rule); background: #fff; white-space: nowrap; }
+  .b .rowz > .row:not(.you) { translate: 0 50px; }
+  .sug { display: none; position: absolute; z-index: 4; left: calc((100% - var(--side) - var(--bw)) / 2 + 10px); top: calc(27% + clamp(64px, 10svh, 92px) + 14px); width: var(--bw); list-style: none; margin: 0; padding: 0; }
+  :global(.moves) .sug { display: block; }
+  .sug li { display: flex; align-items: center; gap: 18px; height: clamp(50px, 8svh, 74px); padding: 0 22px; border-bottom: 1px solid var(--color-rule); font-size: clamp(1.125rem, 0.85rem + 0.85vw, 1.75rem); letter-spacing: -0.02em; font-weight: 520; color: var(--color-ink); }
+  .sug :global(svg) { color: var(--color-muted); }
+  .b > .pane > .art > .pay { position: absolute; left: calc(var(--gut) + var(--bw) - 170px); top: calc(var(--top) + var(--fh) + 34px); z-index: 5; }
+
+  /* ---------- 3. the chat ---------- */
+  .c .art { --cw: min(100% - var(--side) - var(--gut) - 5vw, 1040px); }
+  .c .slot { top: auto; bottom: clamp(24px, 5vh, 52px); width: var(--cw); height: 64px; }
+  .chat { position: absolute; left: var(--gut); top: calc(var(--header-h) + clamp(16px, 5vh, 56px)); bottom: calc(clamp(24px, 5vh, 52px) + 64px + 22px); width: var(--cw); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(16px, 3vh, 34px); }
+  .ask-b { align-self: flex-end; margin: 0; max-width: 34ch; padding: 14px 20px; background: var(--color-ink-raised); border-radius: 2px; font-size: clamp(1.0625rem, 0.9rem + 0.45vw, 1.3125rem); font-weight: 540; line-height: 1.35; letter-spacing: -0.01em; }
+  .ans { margin: 0; font-size: clamp(1.45rem, min(0.7rem + 2.75vw, 7.4svh), 4.1rem); font-weight: 560; line-height: 1.16; letter-spacing: -0.032em; text-wrap: pretty; }
+  .ans b { font-weight: 660; background: var(--color-orange); color: var(--color-ink-deep); padding: 0 0.16em 0.04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .from { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .from span { padding: 8px 14px; box-shadow: inset 0 0 0 1.5px #31596d; font-size: 1rem; font-weight: 560; }
+  .from small, .tabs small { align-self: center; font-size: 0.875rem; color: var(--color-muted-ink); }
+  .from small { margin-left: 6px; }
+  .tabs small { margin-left: auto; color: var(--color-muted); }
+  .dots { display: none; gap: 7px; margin: 0; }
+  :global(.moves) .dots { display: flex; position: absolute; }
+  .dots i { width: 11px; height: 11px; border-radius: 11px; background: var(--color-muted-ink); }
+  :global(.moves) .w { opacity: 0; transition: opacity 150ms linear; }
+  :global(.moves) .w:global(.on) { opacity: 1; }
+
+  /* ---------- phones: words above, the drawing below ---------- */
+  @media (max-aspect-ratio: 1/1) {
+    .run { --hold: 80vh; --side: 0px; --gut: 14px; --pw: calc(100vw - 28px); --panel: 100%; --top: 8px; --fh: 50px; }
+    .pane { display: grid; grid-template-rows: auto minmax(0, 1fr); padding-top: calc(var(--header-h) - 6px); }
+    .txt { position: relative; right: auto; top: auto; translate: none; width: auto; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 0 var(--gutter) 10px; }
+    .txt h3 { font-size: clamp(1.9rem, 8.6vw, 3.4rem); align-self: center; }
+    .txt > p { grid-column: 1 / -1; font-size: 1.0625rem; line-height: 1.36; }
+    .txt .rule-link { grid-area: 1 / 2; width: 48px; height: 48px; justify-content: center; background: var(--color-ink); color: #fff; }
+    .night .rule-link { background: var(--color-paper); color: var(--color-ink-deep); }
+    .txt .rule-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .jobs { grid-column: 1 / -1; display: grid; }
+    .jobs li { grid-area: 1 / 1; padding: 0; border: 0; font-size: 1rem; }
+    :global(.moves) .jobs li, :global(.moves) .jobs li:not(:global(.on)) { opacity: 0; }
+    :global(.moves) .jobs li:global(.now) { opacity: 1; }
+    .art { position: relative; inset: auto; }
+
+    .a .art { --rh: clamp(62px, 8.2svh, 76px); --sheet: min(60%, calc(var(--rh) * 4.35 + 12px)); --cx: 34%; --cy: calc(100% - var(--sheet) - 44px); overflow: clip; }
+    .geo { left: calc(var(--cx) - 400px); top: calc(var(--cy) - 450px); width: 800px; height: 900px; transform-origin: 400px 450px; }
+    .fade { inset: 0 0 auto; width: auto; height: 26px; background: linear-gradient(var(--color-paper), rgb(238 242 239 / 0)); }
+    .panel { top: auto; width: auto; right: 0; height: var(--sheet); --rh: inherit; box-shadow: 0 -1.5px 0 var(--color-ink); }
+    .a .slot { left: 14px; }
+    .a .rowz { top: 10px; }
+    .nums li { font-size: 1.125rem; height: calc(var(--rh) - 6px); margin-bottom: 6px; }
+    .a .row { left: 24px; height: calc(var(--rh) - 6px); padding: 0 12px; }
+    .a .row b { font-size: 1.0625rem; }
+    .a .row > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+    .a .row b { flex: 1 0 100%; }
+    .stars { margin: 0 -6px 0 0; scale: 0.86; transform-origin: 0 50%; }
+    .sub { font-size: 0.875rem; flex: 1 1 0; }
+    .ring { width: 40px; height: 40px; }
+    .me b { font-size: 1.125rem; }
+    .me .pay { left: 27px; bottom: 21px; translate: none; padding: 10px 13px; font-size: 1rem; }
+    .me .pay::after { left: -8px; top: 50%; width: 9px; height: 14px; margin: -7px 0 0; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+    .src { left: 14px; bottom: calc(var(--sheet) + 6px); font-size: 0.6875rem; max-width: none; }
+
+    .b .art { --bw: calc(100vw - 28px); --rh: clamp(92px, 12.4svh, 116px); }
+    .b .home { left: 14px; top: 15%; height: 54px; }
+    .sug { left: 14px; top: calc(15% + 62px); }
+    .sug li { padding: 0 18px; gap: 14px; font-size: 1.125rem; height: 50px; }
+    .tabs { left: 18px; width: calc(100vw - 36px); gap: 20px; font-size: 0.9375rem; }
+    .tabs small, .from small { font-size: 0.8125rem; }
+    .b .rowz { top: calc(var(--top) + var(--fh) + 50px); }
+    .b .row { padding: 0 14px; height: calc(var(--rh) - 10px); }
+    .b .row b { font-size: 1.125rem; }
+    .links { display: none; }
+    .b .rowz > .row:not(.you) { translate: none; }
+    .b > .pane > .art > .pay { left: auto; right: 14px; top: calc(var(--top) + var(--fh) + 50px + var(--rh)); }
+
+    .c .art { --cw: calc(100vw - 2 * var(--gutter)); --gut: var(--gutter); }
+    .c .slot { left: 14px; width: calc(100vw - 28px); bottom: 14px; height: 54px; }
+    .chat { top: 6px; bottom: 84px; gap: 14px; }
+    .ask-b { padding: 11px 15px; font-size: 1rem; }
+    .ans { font-size: clamp(1.35rem, min(7.9vw, 4.05svh), 3.4rem); line-height: 1.16; }
+    .from span { padding: 6px 11px; font-size: 0.9375rem; }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-height: 620px) { .txt > p { display: none; } }
+  @media (min-aspect-ratio: 1/1) and (max-height: 540px) { .me .pay { translate: -68% 0; } .me .pay::after { left: 68%; } .jobs, .links, .me b { display: none; } .run { --top: 10px; --fh: 44px; --pw: 38vw; --side: 34vw; } .txt h3 { font-size: 1.75rem; } .txt > p { font-size: 1rem; } .txt .rule-link { font-size: 0.9375rem; } .panel { --rh: 82px; } .b .art { --rh: 96px; } .src { font-size: 0.6875rem; } .ans { font-size: 1.5rem; } .c .slot { height: 48px; } .chat { top: 14px; bottom: 80px; gap: 10px; } .ask-b { padding: 9px 14px; font-size: 1rem; } }
+
+  /* finished pictures one below the other: no scripts, or reduced motion */
+  :global(html:not(.js)) .sc, :global(html.still) .sc { position: relative; height: 100svh; min-height: 640px; margin-bottom: 0; }
+  :global(html:not(.js)) .pane, :global(html.still) .pane { height: 100%; }
+  :global(html:not(.js)) .tail, :global(html.still) .tail { display: none; }
+  @media (max-aspect-ratio: 1/1) {
+    :global(html:not(.js)) .sc, :global(html.still) .sc { height: calc(100svh + 84px); }
+    :global(html:not(.js)) .jobs li, :global(html.still) .jobs li { grid-area: auto; padding: 3px 0; }
+    :global(html:not(.js)) .me b, :global(html.still) .me b { display: none; }
+  }
+</style>

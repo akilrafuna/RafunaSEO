@@ -9,7 +9,7 @@ export type PageId = string; // 'home' | 'service:local' | ...
 type Def = { id: PageId; type: PageType; path: Record<Lang, string>; updated: string; serviceId?: Service['id'] };
 
 const base: Def[] = [
-  { id: 'home', type: 'home', path: { sq: '/', en: '/en/', de: '/de/' }, updated: '2026-11-29' },
+  { id: 'home', type: 'home', path: { sq: '/', en: '/en/', de: '/de/' }, updated: '2026-12-23' },
   { id: 'services', type: 'services', path: { sq: '/sherbimet/', en: '/en/services/', de: '/de/leistungen/' }, updated: '2026-11-02' },
   ...services.map((s): Def => ({
     id: `service:${s.id}`,

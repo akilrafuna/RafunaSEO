@@ -1,0 +1,8 @@
+{
+  "name": "rafuna-maketa",
+  "private": true,
+  "type": "module",
+  "description": "Renders the model city of the site: every picture and film frame in public/film and public/maketa.",
+  "scripts": { "render": "node queue.mjs" },
+  "dependencies": { "esbuild": "*", "three": "0.175.0", "three-mesh-bvh": "0.9.0" }
+}

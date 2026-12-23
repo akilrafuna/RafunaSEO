@@ -46,12 +46,12 @@ Höhere Pläne ergänzen Arbeit an der Website, eine Bewertungsstrategie, lokale
 
 Damit Sie einen echten Vergleichspunkt haben, die Preise von Rafuna SEO im November 2026:
 
-- **Basis, 300 € im Monat**: Google-Profil korrigiert und aktiv gehalten, Beiträge, einheitliche Kontaktdaten an den wichtigsten Stellen, Monatsbericht.
-- **Wachstum, 600 € im Monat**: alles aus Basis, dazu Leistungsseiten, eine Bewertungsstrategie mit QR-Karte und lokale Einträge.
-- **Überall, 1.000 € im Monat**: dazu Optimierung für ChatGPT, Gemini und Perplexity mit einem monatlichen Test, was diese über Sie sagen.
+- **Basis, 300 € im Monat**: Google-Profil korrigiert und aktiv gehalten, Beiträge, einheitliche Kontaktdaten an den wichtigsten Stellen, Monatsbericht.
+- **Wachstum, 600 € im Monat**: alles aus Basis, dazu Leistungsseiten, eine Bewertungsstrategie mit QR-Karte und lokale Einträge.
+- **Überall, 1.000 € im Monat**: dazu Optimierung für ChatGPT, Gemini und Perplexity mit einem monatlichen Test, was diese über Sie sagen.
 - **Atelier**: auf Anfrage, für mehrere Standorte oder sehr starke Konkurrenz.
 
-Mindestlaufzeit 3 Monate, danach monatlich. Ohne Google-Profil kostet die Erstellung und Bestätigung einmalig 150 €. Websites ab 500 €, einmalig. Details auf unserer [Preisseite](/de/preise/).
+Mindestlaufzeit 3 Monate, danach monatlich. Ohne Google-Profil kostet die Erstellung und Bestätigung einmalig 150 €. Websites ab 500 €, einmalig. Details auf unserer [Preisseite](/de/preise/).
 
 ## Angebote, die keine echte Arbeit abdecken
 

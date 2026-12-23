@@ -1,13 +1,10 @@
-// Site-wide motion, one small module on every page. Everything here is an enhancement: the page is complete
-// and visible without it, and under prefers-reduced-motion only the header behaviour and the stacked-panel
-// scale (which follows the scroll position and moves nothing on its own) stay on.
-//  - [data-rise]   headings rise word by word from a mask when they first come into view
-//  - [data-play]   gets .play once it is in view (illustrations, lists that arrive as lists)
-//  - [data-stack]  sticky panels: a panel recedes a little as the next one slides over it
-//  - header        hides while scrolling down, returns on scroll up, stays out of the pinned climb
-//  - [data-marquee] the city marquee speeds up with the scroll and runs backwards when you scroll up
+// Site-wide motion, one small module on every page. Everything here is an enhancement: the page is complete and
+// visible without it, and with reduced motion only the header behaviour stays on.
+//  - [data-rise]   headings come up word by word when they first come into view
+//  - [data-in]     gets .in once it is in view (things that arrive once: figures, rows, captions)
+//  - header        hides while scrolling down, returns on scroll up; takes the tone of the section under it
 
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = document.documentElement.classList.contains('still');
 
 function rise() {
   const els = [...document.querySelectorAll<HTMLElement>('[data-rise]')];
@@ -57,111 +54,32 @@ function rise() {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 }
 
-function play() {
-  const els = [...document.querySelectorAll<HTMLElement>('[data-play]')];
-  if (!els.length) return;
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const el = e.target as HTMLElement;
-    el.classList.add('play');
-    io.unobserve(el);
-    // once the arrival is over, drop the stagger delays so hover states answer at once
-    setTimeout(() => el.classList.add('played'), 2600);
-  }), { threshold: 0, rootMargin: '0px 0px 8% 0px' });
-  els.forEach((el) => {
-    // anything already on screen when the script runs plays at once (never left invisible)
-    const r = el.getBoundingClientRect();
-    if (r.top < innerHeight && r.bottom > 0) { el.classList.add('will-play'); requestAnimationFrame(() => el.classList.add('play')); setTimeout(() => el.classList.add('played'), 2600); return; }
-    el.classList.add('will-play');
-    io.observe(el);
-  });
-}
 
-function stack() {
-  const groups = [...document.querySelectorAll<HTMLElement>('[data-stack]')];
-  if (!groups.length) return;
-  const items = groups.map((g) => [...g.querySelectorAll<HTMLElement>('[data-stack-item]')]);
-  let ticking = false;
-  const frame = () => {
-    ticking = false;
-    items.forEach((list) => list.forEach((el, i) => {
-      const next = list[i + 1];
-      if (!next) return;
-      const a = el.getBoundingClientRect(), b = next.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, 1 - (b.top - a.top) / Math.max(1, a.height)));
-      el.style.setProperty('--cover', p.toFixed(3));
-    }));
-  };
-  const on = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
-  addEventListener('scroll', on, { passive: true });
-  addEventListener('resize', on, { passive: true });
-  frame();
+function arrive() {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-in]')]; if (!els.length) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+  els.forEach((el) => { el.classList.add('will-in'); io.observe(el); });
 }
 
 function header() {
-  const head = document.querySelector<HTMLElement>('.site-header');
-  if (!head) return;
-  const quiet = [...document.querySelectorAll<HTMLElement>('[data-quiet-head]')];
-  // sections that say what colour passes under the header: data-head="ink" turns it ink, "paper" back to paper
-  const fields = [...document.querySelectorAll<HTMLElement>('[data-head]')];
-  const root = document.documentElement;
+  const head = document.querySelector<HTMLElement>('.site-header'); if (!head) return;
+  // sections say what passes under the header: data-head="ink" is night, "paper" is day; data-clear keeps it see-through
+  const fields = [...document.querySelectorAll<HTMLElement>('[data-head]')], root = document.documentElement;
   let lastY = scrollY, ticking = false;
   const frame = () => {
-    ticking = false;
-    const y = scrollY, h = head.offsetHeight;
+    ticking = false; const y = scrollY, h = head.offsetHeight;
     if (document.querySelector('dialog[open]')) return;
-    // the last field in page order that covers the header's middle wins (the sheets that slide over a pinned
-    // field come later in the page, so they win over the field they cover)
-    let ink = false;
-    fields.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.top <= h / 2 && r.bottom > h / 2) ink = el.dataset.head === 'ink';
-    });
-    root.classList.toggle('head-ink', ink);
-    // the climb only needs the header out of the way where its card sticks to the top (phones, short screens);
-    // the pinned statement needs it out of the way everywhere
-    const climbQuiet = innerWidth < 1024 || innerHeight < 760;
-    const inQuiet = quiet.some((el) => {
-      if (el.dataset.quietHead === 'climb' && !climbQuiet) return false;
-      const r = el.getBoundingClientRect();
-      return r.top < h && r.bottom > h;
-    });
-    const down = y > lastY + 2, up = y < lastY - 2;
-    if (y <= h) root.classList.remove('head-hidden');
-    else if (inQuiet || down) root.classList.add('head-hidden');
-    else if (up) root.classList.remove('head-hidden');
-    root.classList.toggle('head-scrolled', y > h);
+    let tone = '', clear = false; // the last section in page order that covers the header's middle wins
+    fields.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top <= h / 2 && r.bottom > h / 2) { tone = el.dataset.head!; clear = 'clear' in el.dataset; } });
+    root.classList.toggle('head-ink', tone === 'ink'); root.classList.toggle('head-orange', tone === 'orange' && clear); root.classList.toggle('head-solid', !clear && y > 8);
+    if (y <= h) root.classList.remove('head-hidden'); else if (y > lastY + 2) root.classList.add('head-hidden'); else if (y < lastY - 2) root.classList.remove('head-hidden');
     lastY = y;
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-  // keyboard users: anything focused inside the header brings it back
-  head.addEventListener('focusin', () => root.classList.remove('head-hidden'));
+  new MutationObserver(frame).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-head'] }); // the film changes from day to night under the header
+  head.addEventListener('focusin', () => root.classList.remove('head-hidden')); // keyboard: anything focused in the header brings it back
   frame();
 }
 
-function marquee() {
-  const tracks = [...document.querySelectorAll<HTMLElement>('[data-marquee]')];
-  if (!tracks.length) return;
-  let lastY = scrollY, rate = 1, raf = 0, visible = false;
-  const anims = () => tracks.flatMap((t) => t.getAnimations());
-  const io = new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); });
-  tracks.forEach((t) => io.observe(t));
-  const tick = () => {
-    const dy = scrollY - lastY;
-    lastY = scrollY;
-    const target = Math.max(-8, Math.min(8, 1 + dy * 0.35));
-    rate += (target - rate) * 0.12;
-    if (Math.abs(rate - 1) < 0.01 && Math.abs(dy) < 1) rate = 1;
-    anims().forEach((a) => { a.playbackRate = rate; });
-    raf = rate === 1 ? 0 : requestAnimationFrame(tick);
-  };
-  addEventListener('scroll', () => { if (visible && !raf) { lastY = scrollY - 1; raf = requestAnimationFrame(tick); } }, { passive: true });
-}
-
 header();
-stack();
-if (!still) {
-  rise();
-  play();
-  marquee();
-}
+if (!still) { rise(); arrive(); }

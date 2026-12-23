@@ -1,0 +1,52 @@
+---
+// The first three months as the road of our logo: the visitor's pin travels along it past the four steps.
+import Mark from '../Mark.astro';
+import { day } from '../../data/day';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = day[lang].start;
+---
+<section class="start" data-way data-head="paper" aria-labelledby="start-h">
+  <div class="wrap"><h2 id="start-h" class="h-lg" data-rise>{c.h2}</h2></div>
+  <div class="way wrap">
+    <svg aria-hidden="true"><path class="road" /><path class="gone" /><path class="dash" /></svg>
+    <div class="me" aria-hidden="true"><Mark size={104} color="var(--color-orange)" /></div>
+    <ol>{c.steps.map(([w, t, p]) => <li><h3><span>{w}</span> {t}</h3><p>{p}</p></li>)}</ol>
+  </div>
+</section>
+
+<script>
+  import { startWay } from '../../scripts/way';
+  const el = document.querySelector<HTMLElement>('[data-way]');
+  if (el) startWay(el);
+</script>
+
+<style>
+  .start { background: var(--color-paper); padding-top: var(--section); overflow: clip; }
+  .way { position: relative; margin-top: clamp(24px, 3vw, 48px); }
+  svg, .me { display: none; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px clamp(24px, 3vw, 56px); }
+  @media (min-width: 900px) { ol { grid-template-columns: repeat(4, 1fr); } }
+  h3 { font-size: clamp(1.375rem, 1.05rem + 0.85vw, 2rem); letter-spacing: -0.032em; line-height: 1.1; }
+  h3 span { display: block; margin-bottom: 4px; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.012em; color: var(--color-orange-ink); }
+  li p { margin-top: 10px; max-width: 34ch; color: var(--color-muted); }
+
+  .drawn svg { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .drawn path { fill: none; stroke-linecap: butt; }
+  .road { stroke: var(--color-ink); stroke-width: var(--rw); }
+  .gone { stroke: var(--color-orange); stroke-width: var(--rw); }
+  .dash { stroke: #fff; stroke-width: calc(var(--rw) * 0.075); stroke-dasharray: 16 15; }
+  .drawn .me { display: block; position: absolute; left: 0; top: 0; will-change: transform; }
+  .me :global(svg) { display: block; position: static; width: var(--mw); height: auto; translate: -50% -100%; }
+  .me :global(path) { stroke: var(--color-paper); stroke-width: 15px; paint-order: stroke; stroke-linejoin: round; } .me :global(svg) { overflow: visible; } /* a rim of paper, so the pin never melts into the road */
+  .drawn { --rw: 46px; --mw: 86px; }
+  .drawn ol { padding-top: clamp(300px, 25vw, 470px); }
+  .drawn li { transition: opacity 420ms linear; }
+  .drawn li:not(:global(.on)) { opacity: 0.38; }
+  @media (max-width: 899px) {
+    .drawn { --rw: 22px; --mw: 46px; }
+    .road, .gone { stroke-linecap: round; }
+    .drawn ol { padding: 76px 0 0 88px; gap: 56px; }
+  }
+</style>

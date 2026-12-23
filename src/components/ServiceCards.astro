@@ -1,6 +1,5 @@
 ---
-// The five services as cards: name, one line on what it is, the starting price and a link.
-// The whole card is the link target (stretched link on the heading).
+// The five services, one line each: name, what it is, the starting price.
 import Icon from './Icon.astro';
 import { services } from '../data/services';
 import { story } from '../data/story';
@@ -12,50 +11,26 @@ const { lang, level = 'h3' } = Astro.props;
 const c = story[lang].services;
 const H = level;
 ---
-<ul class="svc" data-play>
+<ul class="rows svc">
   {services.map((s) => (
-    <li class:list={['card', { once: s.price.oneTime }]}>
-      <H class="t"><a href={pathFor(`service:${s.id}`, lang)}>{s.name[lang]}</a></H>
-      <p class="d">{s.short[lang]}</p>
-      <p class="p"><span>{c.from}</span> <b class="num">{money(s.price.from, lang)}</b> <span>{s.price.oneTime ? c.once : c.month}</span></p>
-      <span class="go" aria-hidden="true">{c.more}<Icon name="arrow" size={18} /></span>
+    <li>
+      <a href={pathFor(`service:${s.id}`, lang)}>
+        <H class="t">{s.name[lang]}</H>
+        <p class="d">{s.short[lang]}</p>
+        <p class="p"><span>{c.from}</span> <b class="num">{money(s.price.from, lang)}</b> <span>{s.price.oneTime ? c.once : c.month}</span></p>
+        <Icon name="arrow" size={26} />
+      </a>
     </li>
   ))}
 </ul>
 <style>
-  .svc { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-  .card {
-    position: relative; display: flex; flex-direction: column; min-height: 220px; padding: 22px 22px 20px;
-    border: 1px solid var(--color-rule); border-radius: 4px; background: var(--color-paper-hi);
-    transition: border-color 200ms, transform 200ms var(--ease-out-quart);
-    isolation: isolate;
-  }
-  .card:hover { border-color: var(--color-ink); }
-  /* hover: the card fills with ink from the bottom, text turns light */
-  .card::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: 4px; background: var(--color-ink); clip-path: inset(100% 0 0 0); transition: clip-path 520ms var(--ease-out-expo); }
-  .t, .d, .p, .p b, .go { transition: color 260ms var(--ease-out-quart), border-color 260ms; }
-  @media (hover: hover) {
-    .card:hover::before { clip-path: inset(0 0 0 0); }
-    .card:hover .t, .card:hover .p b, .card:hover .go { color: var(--color-paper); }
-    .card:hover .d, .card:hover .p { color: var(--color-muted-ink); }
-    .card:hover .go { border-top-color: var(--color-ink-raised); }
-  }
-  .will-play > .card { opacity: 0; transform: translateY(28px); }
-  .play > .card { opacity: 1; transform: none; transition: opacity 500ms, transform 900ms var(--ease-out-expo), border-color 200ms; }
-  .play:not(.played) > .card:nth-child(2) { transition-delay: 70ms; } .play:not(.played) > .card:nth-child(3) { transition-delay: 140ms; }
-  .play:not(.played) > .card:nth-child(4) { transition-delay: 210ms; } .play:not(.played) > .card:nth-child(5) { transition-delay: 280ms; }
-  .card:has(a:focus-visible) { outline: 2px solid var(--color-teal-ink); outline-offset: 3px; }
-  .t { font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.025em; max-width: 18ch; }
-  .t a { text-decoration: none; }
-  .t a::after { content: ''; position: absolute; inset: 0; }
-  .t a:focus-visible { outline: none; }
-  .d { margin-top: 10px; font-size: 0.9875rem; line-height: 1.45; color: var(--color-muted); }
-  .p { margin-top: auto; padding-top: 18px; font-size: 0.875rem; color: var(--color-muted); }
+  .d { color: var(--color-muted); font-size: 1.0625rem; line-height: 1.45; max-width: 46ch; }
+  .p { color: var(--color-muted); }
   .p b { font-weight: 650; font-size: 1.5rem; letter-spacing: -0.035em; color: var(--color-ink); }
-  .go { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-rule); font-size: 0.9375rem; font-weight: 600; color: var(--color-ink); }
-  .go :global(svg) { transition: transform 240ms var(--ease-out-expo); }
-  .card:hover .go :global(svg) { transform: translateX(4px); }
-  .card.once { background: var(--color-paper-2); }
-  @media (min-width: 700px) { .svc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1180px) { .svc { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; } .card { min-height: 280px; } }
+  .svc :global(svg) { display: none; }
+  @media (min-width: 1000px) {
+    .svc a { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 15rem 26px; align-items: baseline; }
+    .svc :global(svg) { display: block; align-self: center; transition: transform 420ms var(--ease-out-expo); }
+    .svc a:hover :global(svg) { transform: translateX(8px); }
+  }
 </style>

@@ -4,12 +4,10 @@
     ".astro/types.d.ts",
     "**/*"
   ],
-  "exclude": [
-    "dist",
+  "exclude": ["dist",
     "_research",
     "brand",
-    "node_modules"
-  ],
+    "node_modules", "film"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",

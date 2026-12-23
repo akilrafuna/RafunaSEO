@@ -5,12 +5,12 @@ import { site, areaServed, type Lang } from '../data/site';
 import { services } from '../data/services';
 import { plans, terms } from '../data/plans';
 import { meta } from '../data/copy';
-import { story } from '../data/story';
+import { day } from '../data/day';
 import { pathFor } from '../data/routes';
 import { absolute } from './seo';
 import { blogPath, type Post } from './blog';
 
-const updated = '2026-11-15';
+const updated = '2026-12-22';
 const link = (id: string, lang: Lang = 'en') => absolute(pathFor(id, lang));
 
 export function aiTxt(): string {
@@ -61,9 +61,9 @@ Website: ${site.url}/
 Languages: Albanian (default), English, German
 
 ## One-line description
-- sq: ${story.sq.hero.a} ${story.sq.hero.b} ${story.sq.hero.sub}.
-- en: ${story.en.hero.a} ${story.en.hero.b} ${story.en.hero.sub}.
-- de: ${story.de.hero.a} ${story.de.hero.b} ${story.de.hero.sub}.
+- sq: ${day.sq.hero.a} ${day.sq.hero.b} ${day.sq.hero.lede}
+- en: ${day.en.hero.a} ${day.en.hero.b} ${day.en.hero.lede}
+- de: ${day.de.hero.a} ${day.de.hero.b} ${day.de.hero.lede}
 
 ## Description
 ${meta.home.en.answer}
@@ -85,6 +85,7 @@ Calm, factual and short. Albanian first, addressing the owner as "ju". Plain wor
 
 ## Visual identity
 Logo: a map pin cut by a winding street, in signal orange.
+Pictures: a white architect's model of a city in which only the customer's building is orange.
 Colours: ink #0A2E40, paper #EEF2EF, teal #1596BB, orange #F07022 (shared with Rafuna Consulting, our sister brand).
 Typeface: Archivo.
 Logo files: ${site.url}/brand/rafuna-seo-symbol.svg

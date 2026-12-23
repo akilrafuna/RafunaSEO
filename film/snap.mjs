@@ -1,0 +1,10 @@
+// Quick looks while the model is being worked on: node snap.mjs jobs.json   [{name, init, frames: [{n, ...}]}]  -> out/x/<name>-<n>.png
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import * as esbuild from 'esbuild';
+const here = path.dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(path.join(here, '../package.json'))('playwright-core'), X = path.join(here, 'out/x'); fs.mkdirSync(X, { recursive: true });
+const js = (await esbuild.build({ entryPoints: [path.join(here, 'trace.js')], bundle: true, format: 'esm', write: false, target: 'es2022', logLevel: 'error' })).outputFiles[0].text;
+const srv = http.createServer((q, r) => { const a = q.url.startsWith('/a.js'); r.setHeader('content-type', a ? 'text/javascript' : 'text/html'); r.end(a ? js : '<!doctype html><body><script type="module" src="/a.js"></script>'); }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--mute-audio'] });
+for (const j of JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))) { const p = await b.newPage(); p.setDefaultTimeout(0); p.on('pageerror', (e) => console.log('page error', String(e).slice(0, 900))); p.on('console', (m) => { if (m.type() === 'error') console.log(m.text().slice(0, 1500)); });
+  await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction('window.ready'); const t0 = Date.now(), i = await p.evaluate((o) => window.init(o), j.init); console.log(j.name, 'init', Date.now() - t0, 'ms', i.tris, 'triangles', i.gl);
+  for (const { n, ...f } of j.frames) { const r = await p.evaluate((a) => window.frame(a), { rest: 1, back: 0.1, tiles: 1, ...j.frame, ...f }); fs.writeFileSync(path.join(X, `${j.name}-${n}.png`), Buffer.from(r.b64, 'base64')); console.log(`${j.name}-${n}`, r.ms, 'ms'); } await p.close(); }
+await b.close(); srv.close(); process.exit(0);

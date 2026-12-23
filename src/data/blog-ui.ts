@@ -20,9 +20,6 @@ export const blogUi = {
     related: 'Lexoni edhe',
     otherLangs: 'Ky artikull në gjuhë tjetër',
     author: 'Akil Rafuna është themeluesi i Rafuna SEO. Punon me biznese në Kosovë dhe në diasporë që të gjenden në Google Maps, në Google dhe në përgjigjet e AI-së.',
-    ctaH: 'Doni ta dini ku qëndron biznesi juaj?',
-    ctaText: 'Na shkruani emrin e biznesit dhe qytetin. Ju tregojmë ku dilni në Google dhe çka ju mungon, falas.',
-    ctaCheck: 'Kontroll falas',
     topicTitle: (name: string) => `${name}: artikuj për biznese në Kosovë`,
   },
   en: {
@@ -44,9 +41,6 @@ export const blogUi = {
     related: 'Read next',
     otherLangs: 'This article in another language',
     author: 'Akil Rafuna is the founder of Rafuna SEO. He works with businesses in Kosovo and the diaspora to get them found on Google Maps, Google Search and in AI answers.',
-    ctaH: 'Want to know where your business stands?',
-    ctaText: 'Send us your business name and city. We show you where you appear on Google and what is missing, for free.',
-    ctaCheck: 'Free check',
     topicTitle: (name: string) => `${name}: articles for businesses in Kosovo`,
   },
   de: {
@@ -68,9 +62,6 @@ export const blogUi = {
     related: 'Weiterlesen',
     otherLangs: 'Dieser Artikel in einer anderen Sprache',
     author: 'Akil Rafuna ist der Gründer von Rafuna SEO. Er arbeitet mit Unternehmen im Kosovo und in der Diaspora daran, dass sie auf Google Maps, in der Google-Suche und in KI-Antworten gefunden werden.',
-    ctaH: 'Wissen Sie, wo Ihr Unternehmen steht?',
-    ctaText: 'Schicken Sie uns Namen und Ort Ihres Unternehmens. Wir zeigen Ihnen kostenlos, wo Sie bei Google erscheinen und was fehlt.',
-    ctaCheck: 'Kostenloser Check',
     topicTitle: (name: string) => `${name}: Artikel für Unternehmen im Kosovo`,
   },
 } satisfies Record<Lang, unknown>;

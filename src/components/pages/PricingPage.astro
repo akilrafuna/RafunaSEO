@@ -3,11 +3,12 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../PageHead.astro';
 import PlanTable from '../PlanTable.astro';
 import Faq from '../Faq.astro';
-import Icon from '../Icon.astro';
+import End from '../home/End.astro';
+import { plans } from '../../data/plans';
 import { meta } from '../../data/copy';
 import { pricingFaq } from '../../data/pages-content';
 import { pathFor, pageById } from '../../data/routes';
-import { waLink, type Lang } from '../../data/site';
+import type { Lang } from '../../data/site';
 import { t } from '../../data/ui';
 import { siteNodes, webPageNode, breadcrumbNode, faqNode, absolute, ids } from '../../lib/seo';
 interface Props { lang: Lang }
@@ -16,28 +17,19 @@ const m = meta.pricing[lang];
 const ui = t(lang);
 const path = pathFor('pricing', lang);
 const url = absolute(path);
-const og = `/og/pricing-${lang}.png`;
+const og = `/og/pricing-${lang}.jpg`;
 const updated = pageById('pricing').updated;
 const crumbs = [{ name: ui.home, path: pathFor('home', lang) }, { name: ui.nav.pricing, path }];
 const nodes = [...siteNodes(lang, { catalog: true }), webPageNode({ pageId: 'pricing', type: 'pricing', lang, title: m.title, description: m.description, updated, ogImage: og, crumbs: true, mainEntity: ids.offers }), breadcrumbNode(url, crumbs), faqNode(url, pricingFaq[lang])];
 ---
 <Base lang={lang} pageId="pricing" title={m.title} description={m.description} ogImage={og} ogAlt={m.h1} nodes={nodes}>
   <PageHead lang={lang} crumbs={crumbs} h1={m.h1} answer={m.answer} updated={updated} />
+  <PlanTable lang={lang} />
   <div class="wrap">
-    <div class="table"><PlanTable lang={lang} full caption={m.h1} level="h2" /></div>
-    <div class="acts">
-      <a class="btn btn-ink" href={waLink(lang)}><Icon name="chat" />{ui.whatsapp}</a>
-      <a class="rule-link" href={pathFor('check', lang)}><span>{ui.check}</span><Icon name="arrow" /></a>
-    </div>
-    <section class="faq" aria-labelledby="faq-h">
+    <section class="blk" aria-labelledby="faq-h">
       <h2 id="faq-h">{ui.faq}</h2>
       <Faq lang={lang} items={pricingFaq[lang]} />
     </section>
   </div>
+  <End lang={lang} />
 </Base>
-<style>
-  .table { margin-top: 40px; }
-  .acts { display: grid; gap: 12px; margin-top: 28px; max-width: 480px; }
-  .faq { margin-top: 64px; border-top: 1.5px solid var(--color-ink); padding-top: 14px; }
-  .faq h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); margin-bottom: 14px; }
-</style>

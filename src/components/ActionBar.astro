@@ -35,10 +35,9 @@ const ui = t(lang);
 <style>
   .action-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px;
-    padding: 8px var(--gutter) max(8px, env(safe-area-inset-bottom));
-    background: color-mix(in oklch, var(--color-paper) 95%, transparent);
-    border-top: 1px solid var(--color-rule);
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px;
+    padding: 10px var(--gutter) max(14px, env(safe-area-inset-bottom)) calc(var(--gutter) + 6px);
+    background: var(--color-paper);
     transform: translateY(105%);
     visibility: hidden;
     transition: transform 320ms var(--ease-out-expo), visibility 0s linear 320ms;

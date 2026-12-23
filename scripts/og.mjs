@@ -1,89 +1,51 @@
-// Renders one 1200x630 Open Graph PNG per og:image path found in the built site (run against `astro preview`).
-// Each page already declares its og:image path; this script draws that file from the page's own H1.
-// To include every scheduled article, build with BLOG_NOW set past the last publish date first.
-// Usage: node scripts/og.mjs [baseUrl=http://127.0.0.1:4322] [--only=blog]
+// Draws the 1200x630 share image (WhatsApp, Instagram, Facebook) of every page: its title beside its own drawing, on the
+// homepage the first frame of the film. Pages without a drawing (articles, blog lists, prices) stand on the orange street map.
+// Reads dist/, writes public/og/*.jpg and dist/og/*.jpg. To include every scheduled article, build with BLOG_NOW set
+// past the last publish date first. Usage: node scripts/og.mjs [--only=home] [--dist=folder]   (part of a file name; another build)
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { serve, pool } from './serve.mjs';
 
-const base = process.argv.find((a) => a.startsWith('http')) || 'http://127.0.0.1:4322';
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
-const outDirs = ['public', 'dist'];
-
+const DIST = process.argv.find((a) => a.startsWith('--dist='))?.slice(7) ?? 'dist', { base, close } = await serve(DIST);
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
-const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace('https://rafunaseo.com', base));
-
-const browser = await chromium.launch({ channel: 'chrome' });
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-
-// Borrow the font faces and the mark from the built home page.
-await page.goto(`${base}/`, { waitUntil: 'networkidle' });
-const kit = await page.evaluate(() => ({
-  fonts: [...document.querySelectorAll('style')].map((s) => s.textContent).filter((t) => t.includes('@font-face') || t.includes('--font-display')).join('\n'),
-  mark: document.querySelector('.lockup svg')?.outerHTML ?? '',
-}));
-
-const copy = {
-  sq: { tag: 'Agjenci SEO lokale në Kosovë', you: 'Biznesi juaj', q: 'dentist në Prishtinë', others: ['Klinika A', 'Klinika B', 'Klinika C'], blog: 'Blog' },
-  en: { tag: 'Local SEO agency in Kosovo', you: 'Your business', q: 'dentist in Prishtina', others: ['Clinic A', 'Clinic B', 'Clinic C'], blog: 'Blog' },
-  de: { tag: 'Agentur für lokales SEO im Kosovo', you: 'Ihr Unternehmen', q: 'Zahnarzt Prishtina', others: ['Praxis A', 'Praxis B', 'Praxis C'], blog: 'Blog' },
-};
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-
-const seen = new Set();
-let n = 0;
-for (const url of urls) {
-  const html = await (await fetch(url)).text();
-  const og = html.match(/property="og:image" content="([^"]+)"/)?.[1];
-  if (!og || seen.has(og)) continue;
-  seen.add(og);
-  const rel = new URL(og).pathname;
-  if (only === 'blog' && !rel.includes('/og/blog')) continue;
-  const lang = html.match(/<html lang="([a-z]+)"/)?.[1] ?? 'sq';
-  const c = copy[lang] ?? copy.sq;
-  const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')
-    .replace(/<span class="sub[^"]*"[^>]*>[\s\S]*?<\/span>/, '')
-    .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const isPost = rel.includes('/og/blog/');
-  const topic = isPost ? (html.match(/<nav class="crumbs"[\s\S]*?<\/nav>/)?.[0].match(/<a [^>]*>([^<]+)<\/a>/g)?.at(-1)?.replace(/<[^>]+>/g, '') ?? '') : '';
-  const size = h1.length > 78 ? 50 : h1.length > 56 ? 58 : h1.length > 34 ? 68 : 80;
-  const rows = [c.you, ...c.others].map((name, i) => `<div class="row${i === 0 ? ' you' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(name)}</span></div>`).join('');
-  const doc = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><base href="${base}/"><style>${kit.fonts}</style>
-  <style>
-    html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#EEF2EF;color:#0A2E40;font-family:var(--font-display),Arial,sans-serif}
-    .og{width:1200px;height:630px;display:grid;grid-template-columns:744px 456px}
-    .l{padding:52px 48px 46px 60px;display:flex;flex-direction:column}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:28px;letter-spacing:-0.025em}
-    .brand span span{font-weight:450;color:#4A6573}
-    .brand svg{height:38px;width:auto}
-    .brand svg path{fill:#F07022}
-    .kick{margin-top:auto;font-size:20px;font-weight:550;color:#A64A0E}
-    h1{margin:14px 0 0;font-size:${size}px;line-height:1.0;font-weight:620;letter-spacing:-0.035em;text-wrap:balance}
-    .foot{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1.5px solid #0A2E40;font-size:19px;font-weight:550}
-    .foot span:last-child{color:#4A6573;font-weight:500}
-    .r{background:#0A2E40;display:grid;place-items:center}
-    .card{width:356px;background:#F7F9F7;border-radius:14px;padding:12px 12px 16px;box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
-    .q{height:44px;border-radius:999px;background:#EEF2EF;display:flex;align-items:center;padding:0 16px;font-size:17px;font-weight:500;color:#0A2E40}
-    .row{display:flex;align-items:center;gap:12px;height:52px;margin-top:8px;padding:0 14px;border-radius:8px;border:1.5px solid transparent;font-size:19px;font-weight:600}
-    .row .n{width:16px;color:#4A6573;font-size:16px}
-    .row.you{background:#FCE3D2;border-color:#F07022}
-    .row.you .n{color:#A64A0E}
-  </style></head><body>
-  <div class="og"><div class="l">
-    <div class="brand">${kit.mark}<span>Rafuna <span>SEO</span></span></div>
-    ${isPost && topic ? `<div class="kick">${esc(c.blog)} · ${esc(topic)}</div>` : '<div class="kick" style="visibility:hidden">.</div>'}
-    <h1>${esc(h1)}</h1>
-    <div class="foot"><span>rafunaseo.com</span><span>${esc(c.tag)}</span></div>
-  </div><div class="r"><div class="card"><div class="q">${esc(c.q)}</div>${rows}</div></div></div></body></html>`;
-  await page.setContent(doc, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  const buf = await page.screenshot({ type: 'png' });
-  for (const d of outDirs) {
-    const f = path.join(d, rel);
-    fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, buf);
-  }
-  n++;
-}
-await browser.close();
-console.log(`${n} OG images written to public/og and dist/og`);
+const local = (u) => u.replace(/^https?:\/\/[^/]+/, base), urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => local(m[1]));
+const MAP = { sq: '/kontakt/', en: '/en/contact/', de: '/de/kontakt/' };
+const text = (s) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const CSS = `
+  * { transition: none !important }
+  html { scrollbar-width: none }
+  .site-header { position: absolute !important; translate: none !important; background: none !important }
+  .desk-nav, .site-header .right, .skip, .action-bar, .crumbs, .un, .lede, .film form, .film .ask-hint, .haze, .spot b, astro-dev-toolbar { display: none !important }
+  .site-header .bar { height: 104px !important; padding: 0 56px !important }
+  .site-header .lockup { zoom: 1.5 }
+  .film .stage, .film { height: 630px !important } .film .lay { left: 56px !important; bottom: 44px !important } .film h1 { font-size: 92px !important }
+  .page-head { height: 630px !important; min-height: 0 !important; padding: 0 !important; display: grid !important; grid-template: 1fr / minmax(0, 1fr) !important }
+  .page-head .ti { align-self: end; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 0 50px 56px !important }
+  .page-head h1 { font-size: var(--og, 70px) !important; line-height: 0.99 !important; max-width: none !important }
+  .page-head.has { grid-template-columns: minmax(0, 1fr) 560px !important; column-gap: 36px !important }
+  .page-head.has .art { grid-area: 1 / 2 !important; height: 630px !important; margin: 0 !important }
+  .page-head.map { --x: 985px !important; --y: 418px !important; --mw: 168px !important } .page-head.map .ti { max-width: 800px !important }`;
+const jobs = new Map();
+await pool(urls, 8, async (url) => {
+  const html = await (await fetch(url)).text(), og = html.match(/property="og:image" content="([^"]+)"/)?.[1]; if (!og) return;
+  const rel = decodeURI(new URL(og).pathname).replace(/^.*(?=\/og\/)/, ''); if ((jobs.has(rel) && !/class="film/.test(html)) || (only && !rel.includes(only))) return; // the privacy page shares the homepage's picture
+  const lang = html.match(/<html[^>]* lang="([a-z]+)"/)?.[1] ?? 'sq', scene = /class="(?:page-head[^"]* (?:has|map)\b|film)/.test(html);
+  jobs.set(rel, { url: scene ? url : base + MAP[lang], h1: scene ? null : text(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '') });
+});
+const browser = await chromium.launch({ channel: 'chrome' }), N = 4, pages = await Promise.all([...Array(N)].map(async () => { const p = await (await browser.newContext({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' })).newPage(); return { p, at: '' }; }));
+// pages that share a backdrop go one after another, so it is loaded once
+const list = [...jobs].sort((a, b) => a[1].url.localeCompare(b[1].url)); let n = 0, big = 0;
+await pool(list, N, async ([rel, j], k) => {
+  const s = pages[k]; if (s.at !== j.url) { await s.p.goto(j.url, { waitUntil: 'networkidle' }); await s.p.addStyleTag({ content: CSS }); s.at = j.url; }
+  await s.p.evaluate(async ({ h1 }) => {
+    const h = document.querySelector('h1'); if (h1) h.textContent = h1; const len = h.textContent.length;
+    if (!document.querySelector('.film')) { const box = document.querySelector('.page-head .ti'); let px = document.querySelector('.page-head.map') ? 92 : 78; h.style.textWrap = 'balance'; h.style.overflowWrap = 'normal'; h.style.hyphens = 'manual'; do { document.documentElement.style.setProperty('--og', `${px -= 2}px`); } while (px > 40 && (h.offsetHeight > (len > 60 ? 400 : 340) || h.scrollWidth > box.clientWidth - 53)); }
+    await document.fonts.ready; await Promise.all([...document.querySelectorAll('.page-head img, .film .poster img')].map((i) => i.decode().catch(() => {}))); dispatchEvent(new Event('resize')); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }, j);
+  const buf = await s.p.screenshot({ type: 'jpeg', quality: 84 }); big = Math.max(big, buf.length);
+  for (const d of ['public', DIST]) { const f = path.join(d, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); } n++;
+});
+await browser.close(); close();
+console.log(`${n} share images, largest ${Math.round(big / 1024)} KB`);

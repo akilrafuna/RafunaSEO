@@ -1,100 +1,62 @@
 ---
-// The plans as cards: name, monthly price, what it is for, what is included, and a WhatsApp action
-// that asks about that plan. Prices stay machine-readable through the OfferCatalog in the JSON-LD.
-// `full` lists every inclusion (pricing page); otherwise the first four and a link to the rest.
+// The plans of the pricing page. On wide screens the three monthly plans are columns standing right under their
+// buildings in the page's picture; the terms and the plan on quote stand under the title.
 import Icon from './Icon.astro';
 import { plans, terms } from '../data/plans';
 import { story } from '../data/story';
+import { day } from '../data/day';
 import { money } from '../lib/format';
 import { waLink, type Lang } from '../data/site';
-import { pathFor } from '../data/routes';
-interface Props { lang: Lang; full?: boolean; caption: string; hideCaption?: boolean; level?: 'h2' | 'h3' }
-const { lang, full = false, caption, hideCaption = false, level = 'h3' } = Astro.props;
-const H = level;
-const c = story[lang].pricing;
-const ask: Record<Lang, (n: string) => string> = {
-  sq: (n) => `Përshëndetje Rafuna SEO, dua të di më shumë për planin ${n}.`,
-  en: (n) => `Hello Rafuna SEO, I would like to know more about the ${n} plan.`,
-  de: (n) => `Hallo Rafuna SEO, ich möchte mehr über den Plan ${n} erfahren.`,
-};
-const moreLabel: Record<Lang, (n: number) => string> = {
-  sq: (n) => `edhe ${n} të tjera`,
-  en: (n) => `and ${n} more`,
-  de: (n) => `und ${n} weitere`,
-};
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = story[lang].pricing, f = day[lang].floors;
+const plain = (p: string) => f.ask.replace('{p}', p).replace(/\s[^.]*\{n\}\.$/, '');
+const quote = plans.find((p) => p.price === null)!;
 ---
 <div class="plans">
-  <p class:list={['cap', { sr: hideCaption }]}>{caption}</p>
-  <div class="grid" data-play>
-    {plans.map((p) => {
-      const inc = full ? p.includes[lang] : p.includes[lang].slice(0, 4);
-      const rest = p.includes[lang].length - inc.length;
-      return (
-        <article class:list={['plan', { feat: p.featured }]} aria-labelledby={`plan-${p.id}`}>
-          <H class="pn" id={`plan-${p.id}`}>{p.name[lang]}</H>
-          {p.featured && <p class="rec">{c.rec}</p>}
-          <p class="price">
-            {p.price ? <><b class="num">{money(p.price, lang)}</b><span>{c.month}</span></> : <b class="quote">{c.quote}</b>}
-          </p>
-          <p class="sum">{p.summary[lang]}</p>
-          <ul class="inc">
-            {inc.map((i) => <li><span class="tick"><Icon name="check" size={13} /></span>{i}</li>)}
-          </ul>
-          {rest > 0 && <a class="more" href={pathFor('pricing', lang)}>{moreLabel[lang](rest)}</a>}
-          <a class:list={['btn', { 'btn-go': p.featured }]} href={waLink(lang, ask[lang](p.name[lang]))}><Icon name="chat" />{c.choose}</a>
-        </article>
-      );
-    })}
-  </div>
-  <ul class="terms">
-    <li>{terms.text.minimum[lang]}</li>
-    <li>{terms.text.setup[lang]} <b class="num">{money(terms.setupFee, lang)}</b>, {terms.text.oneTime[lang]}.</li>
-    <li>{terms.text.website[lang]} <b class="num">{money(terms.websiteFrom, lang)}</b>, {terms.text.oneTime[lang]}.</li>
-  </ul>
+  {plans.filter((p) => p.price !== null).map((p) => (
+    <article class="plan" aria-labelledby={`plan-${p.id}`}>
+      <h2 id={`plan-${p.id}`}>{p.name[lang]}{p.featured && <span class="rec">{c.rec}</span>}</h2>
+      <p class="price"><b class="num">{money(p.price!, lang)}</b> <span>{c.month}</span></p>
+      <p class="sum">{p.summary[lang]}</p>
+      <p class="go"><a class:list={['btn', p.featured ? 'btn-go' : 'btn-ink']} data-ask={f.ask.replace('{p}', p.name[lang])} href={waLink(lang, plain(p.name[lang]))}><Icon name="chat" />{f.take.replace('{p}', p.name[lang])}</a></p>
+      <ul>{p.includes[lang].map((i) => <li>{i}</li>)}</ul>
+    </article>
+  ))}
+  <aside class="quote" aria-labelledby="plan-quote">
+    <h2 id="plan-quote">{quote.name[lang]}, {c.quote.toLowerCase()}</h2>
+    <p class="sum">{quote.summary[lang]}</p>
+    <ul>{quote.includes[lang].map((i) => <li>{i}</li>)}</ul>
+    <a class="rule-link" data-ask={f.ask.replace('{p}', quote.name[lang])} href={waLink(lang, plain(quote.name[lang]))}><Icon name="chat" />{c.choose}</a>
+    <ul class="terms">
+      <li>{terms.text.minimum[lang]}</li>
+      <li>{terms.text.setup[lang]} <b class="num">{money(terms.setupFee, lang)}</b>, {terms.text.oneTime[lang]}.</li>
+      <li>{terms.text.website[lang]} <b class="num">{money(terms.websiteFrom, lang)}</b>, {terms.text.oneTime[lang]}.</li>
+    </ul>
+  </aside>
 </div>
 <style>
-  .cap { margin-bottom: 14px; font-size: 0.875rem; color: var(--color-muted); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-  .plan {
-    display: flex; flex-direction: column; padding: 24px 22px 22px;
-    border: 1px solid var(--color-rule); border-radius: 4px; background: var(--color-paper-hi);
+  .plans { margin-top: clamp(40px, 4.6vw, 88px); display: grid; gap: 56px; padding: 40px max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
+  .plan { border-top: 3px solid var(--color-ink); padding-top: 14px; }
+  .quote { border-top: 1px solid var(--color-rule); padding-top: 14px; }
+  h2 { font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2.125rem); letter-spacing: -0.032em; line-height: 1.1; }
+  .quote h2 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); }
+  .rec { display: block; margin-top: 4px; font-size: 1rem; font-weight: 580; letter-spacing: -0.012em; color: var(--color-orange-ink); }
+  .price { margin-top: 10px; color: var(--color-muted); }
+  .price b { font-weight: 650; font-size: clamp(3rem, 2rem + 2.2vw, 4.5rem); line-height: 1; letter-spacing: -0.05em; color: var(--color-ink); }
+  .sum { margin-top: 12px; font-size: 1.125rem; line-height: 1.4; max-width: 40ch; }
+  .go { margin: 20px 0 22px 7px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 11px 0; border-top: 1px solid var(--color-rule); line-height: 1.42; }
+  .quote ul { margin-top: 14px; }
+  .terms { color: var(--color-muted); } .terms b { color: var(--color-ink); }
+  .quote .terms { margin-top: 28px; }
+  @media (min-width: 1000px) {
+    .plans { grid-template-columns: 28.7vw repeat(3, minmax(0, 1fr)); gap: 0; padding: 0 var(--gutter) 0 0; }
+    .plan { margin-right: clamp(18px, 2.2vw, 44px); }
+    .plan:first-child { grid-column: 2; }
+    .quote { grid-column: 1; grid-row: 1; margin: 0 clamp(28px, 3.4vw, 64px) 0 max(var(--gutter), env(safe-area-inset-left)); }
+    .price b { font-size: clamp(2.6rem, 1rem + 2.8vw, 4.5rem); }
+    .go .btn { font-size: 1rem; padding-inline: 1.1rem; }
   }
-  .pn { font-size: 1.625rem; line-height: 1.1; letter-spacing: -0.03em; }
-  .rec { margin-top: 4px; font-size: 0.875rem; font-weight: 600; color: var(--color-orange-ink); }
-  .price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; margin-top: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--color-rule); }
-  .price b { font-weight: 650; font-size: 2.75rem; line-height: 1; letter-spacing: -0.045em; }
-  .price .quote { font-size: 1.75rem; letter-spacing: -0.03em; }
-  .price span { font-size: 0.9375rem; color: var(--color-muted); white-space: nowrap; }
-  .sum { margin-top: 16px; font-size: 1rem; line-height: 1.45; color: var(--color-ink); }
-  .inc { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 9px; }
-  .inc li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 0.9375rem; line-height: 1.4; color: var(--color-muted); }
-  .tick { display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--color-paper-2); color: var(--color-ink); }
-  .more { margin-top: 10px; padding-left: 30px; font-size: 0.875rem; font-weight: 550; color: var(--color-teal-ink); }
-  .plan .btn { margin-top: auto; width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding: 10px 14px; font-size: 0.9375rem; }
-  .plan .inc + .btn, .plan .more + .btn { margin-top: 22px; }
-  .plan .btn { position: relative; }
-
-  .plan.feat { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
-  .feat .rec { color: var(--color-orange-soft); }
-  .feat .price { border-bottom-color: var(--color-ink-raised); }
-  .feat .price span, .feat .inc li { color: var(--color-muted-ink); }
-  .feat .sum { color: var(--color-paper); }
-  .feat .tick { background: var(--color-orange); color: var(--color-ink-deep); }
-  .feat .more { color: var(--color-teal-glow); }
-
-  .terms { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; font-size: 0.9375rem; color: var(--color-muted); max-width: 72ch; }
-  .terms b { color: var(--color-ink); font-weight: 650; }
-
-  @media (min-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1180px) {
-    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-    .plan.feat { margin-top: -12px; padding-top: 36px; }
-  }
-  /* the cards arrive as a list once the grid is in view (scripts/motion.ts) */
-  .will-play > :global(*) { opacity: 0; transform: translateY(28px); }
-  .play > :global(*) { opacity: 1; transform: none; transition: opacity 500ms, transform 900ms var(--ease-out-expo); }
-  .play:not(.played) > :global(:nth-child(2)) { transition-delay: 90ms; }
-  .play:not(.played) > :global(:nth-child(3)) { transition-delay: 180ms; }
-  .play:not(.played) > :global(:nth-child(4)) { transition-delay: 270ms; }
 </style>

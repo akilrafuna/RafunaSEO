@@ -7,15 +7,15 @@ related_targets: ["src/pages/en/index.astro","src/pages/de/index.astro"]
 
 ## Scope
 
-Home page of rafunaseo.com in sq (root), en and de; its world also governs every other page (services, pricing, case study, guide, blog index and articles, about, contact, free check). Visitor mode: Persuade (blog articles: Read, same world).
+Home page of rafunaseo.com in sq (root), en and de. Its world also governs every other page. Visitor mode: Persuade (blog articles: Read, same world).
 
 ## Audience, job, action
 
-A Kosovo business owner arriving from a WhatsApp or Instagram link on a mid-range Android phone, often outdoors. Job: understand in one minute that ranking higher on Google brings more clients, and that this firm does it. Action: message on WhatsApp (primary), call, or request the free local SEO check. Proof: the site itself, the Rafuna Consulting build (disclosed as the founder's father's firm), the process, articles. No invented numbers; illustrations are labelled "ilustrim".
+A Kosovo business owner arriving from a WhatsApp or Instagram link on a mid-range Android phone, often in the in-app browser. Job: understand in one minute that a higher place on Google brings more clients, and that this firm does the work. Action: type the business name and open WhatsApp (primary), or call. Proof: the site itself, the sites we built, and the Rafuna Consulting result (disclosed as the founder's father's firm).
 
 ## Chosen direction and memorable moment
 
-User-pinned on 2026-11-15 after rejecting the cadastral "Kopja e Planit" build: the "Ngjitja" (climb) animation picked from five live prototypes; Rafuna Consulting's palette with a freer twist; normal (non-expanded) type; scroll grammar from noho.ink, butter.video, realevate.agency/bythesea and cominvi.com.mx. Memorable moment: the climb, a pinned search result list where "Biznesi juaj" rises from #7 to #1 step by step as you scroll while a clients counter rises, then the #1 row grows to fill the screen and becomes the next section. Logo: concept C "Rruga".
+v4, December 2026. The user kept three things from v3 (logo, Archivo, colours) and left the rest open: "go all out", current, high-budget, and no AI look. Direction: "The Maketa", one day in a white model city where only your building is orange. Memorable moment: you type your business name and it is painted on the roof of the orange building, which then grows floor by floor as you scroll.
 
 ## Unresolved
 
@@ -23,14 +23,12 @@ Opening hours; founding year; VAT status; dated proof of Rafuna Consulting ranki
 
 ## Direction contract
 
-THESIS: Ranking is a position you can watch change: the page is one search result list, and scrolling it moves your business to the top while customers follow. It refuses the agency default of a split hero with a dashboard mockup, icon-card rows, stat counters and gradient glow.
+THESIS: Being found is a height you can see. The page is a city model, and scrolling raises your building above the others.
 
-OWN-WORLD: Rafuna Consulting's family palette: pale paper ground (#EEF2EF), petrol ink text and ink fields (#0A2E40, #061D29), teal for search UI and links (#1596BB / #0B6380), signal orange only for "you" and for action (#F07022 with ink-deep text), an apricot highlighter tint for marked words, and one full orange field at the close. One face, Archivo at normal width, large and tight for statements, tabular numerals for ranks and counts. Square-ish 4px corners, 1px ink rules, no shadows except the lifted result card, no icons in tiles.
+OWN-WORLD: White card buildings, one orange one, hard sunlight from the upper right, petrol night. One typeface. See DESIGN.md.
 
-STORY: Customers pick from the first names Google shows; we move you into those names on Maps, Search and AI answers, step by step, with proof you can check; message us on WhatsApp.
+STORY: Morning: your building is one of many. Noon: we raise it. Night: people search on Maps, Search and AI, and your light is on. Then what it costs, when it pays off, what it did for one firm, what we have built, how it starts, and the same question again.
 
-FIRST VIEWPORT: 390x844: header 56px (lockup left, SQ/EN/DE and menu right). H1 at ~44px, left-aligned, two lines: "Më lart në Google. Më shumë klientë." One sentence below (17px). WhatsApp (orange fill, ink text, 52px) beside "Kontroll falas" (ink outline). Below, the search card starts: query bar "dentist në Prishtinë" and the first result rows with "Biznesi juaj" visible at #7 in an orange outline, its top third peeking above the fold so the scroll is invited. Desktop 1440: H1 at ~88px across the left 7 columns, the search card on the right 5 columns already showing all seven rows.
+FIRST VIEWPORT: The square from above, your roof with your name on it, two lines ("Më lart në Google. Më shumë klientë."), one field, one button.
 
-FORM: user-pinned direction (no roll; a pinned direction beats the roll); signature interaction = scroll-stepped climb (sticky stage, 4 steps, each step names the work that moved the rank), followed by a clip-path expansion of the #1 row to a full-bleed ink field holding a scroll-revealed statement; close = drenched orange field with a slow city-name marquee. Raises taken from the inspo: Butter's word-by-word statement reveal; Cominvi's list that highlights while pinned; Realevate's frame growing to full bleed as the section transition; Noho's calm, generous rows and inline glyphs inside statement text.
-
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: tested on desktop, tablet, phone (upright and sideways), with reduced motion, without JavaScript.

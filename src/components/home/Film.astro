@@ -1,0 +1,128 @@
+---
+// The first screen and the move that follows it. The headline and the name field lie on the square of a pre-rendered
+// white model city; the canvas is multiplied over them, so the model's own shadows fall across live text.
+import { day } from '../../data/day';
+import { reels, poster } from '../../data/film';
+import AskForm from '../AskForm.astro';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = day[lang];
+const src = (v: 'wide' | 'tall') => `/${poster(v)}`, old = (v: 'wide' | 'tall') => src(v).replace('.avif', '.webp'); // webp: browsers without avif
+---
+<section class="film" data-film data-head="paper" data-clear data-quiet-bar aria-labelledby="h1">
+  <div class="stage">
+    <div class="ground">
+      <div class="lay">
+        <h1 id="h1"><span>{c.hero.a}</span> <span>{c.hero.b}</span></h1>
+        <p class="lede">{c.hero.lede}</p>
+        <AskForm lang={lang} demo />
+      </div>
+    </div>
+    <picture class="poster">
+      <source media="(max-aspect-ratio: 0.9999/1)" type="image/avif" srcset={src('tall')} width={reels.tall.w} height={reels.tall.h} />
+      <source media="(max-aspect-ratio: 0.9999/1)" type="image/webp" srcset={old('tall')} width={reels.tall.w} height={reels.tall.h} />
+      <source type="image/avif" srcset={src('wide')} />
+      <img src={old('wide')} width={reels.wide.w} height={reels.wide.h} alt="" fetchpriority="high" decoding="async" />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+    <div class="haze" aria-hidden="true"></div>
+    <div class="nm nm-roof" aria-hidden="true"><b data-name data-w="850" data-h="360">{c.hero.you}</b></div>
+    <div class="nm nm-sign" aria-hidden="true"><b data-name data-w="960" data-h="225">{c.hero.you}</b></div>
+    <div class="caps" aria-hidden="true">
+      <p class="cap cap-1"><span class="ln"><span>{c.film.one[0]}</span></span> <span class="ln"><span><i class="q">{c.film.one[1]}</i></span></span> <span class="ln"><span>{c.film.one[2]}</span></span></p>
+      <p class="cap cap-2"><span class="ln l"><span>{c.film.two[0]}</span></span> <span class="ln r"><span>{c.film.two[1].split('|').map((s, i) => <>{i > 0 && <> <br class="w" /></>}{s}</>)}</span></span></p>
+      <p class="cap cap-3"><span class="ln"><span>{c.film.three[0]}</span></span> <span class="ln"><span>{c.film.three[1]}</span></span></p>
+    </div>
+    <p class="sr">{[...c.film.one, ...c.film.two, ...c.film.three].join(' ').replace('|', ' ')}</p>
+  </div>
+</section>
+
+<script>
+  import { startFilm, stillFilm } from '../../scripts/film';
+  import { get, standIn } from '../../scripts/name';
+  const root = document.querySelector<HTMLElement>('[data-film]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (root) (still ? stillFilm : startFilm)(root);
+
+  // the field and the roof show what they do: a stand-in name is written on both until the visitor types
+  const input = root?.querySelector<HTMLInputElement>('[data-demo]');
+  if (input && !still) {
+    const label = input.placeholder, names: string[] = JSON.parse(input.dataset.demo!); let i = names.length - 1, stop = false, timer = 0;
+    const wait = (ms: number) => new Promise<void>((r) => { timer = window.setTimeout(r, ms); });
+    const write = async (s: string) => { const now = names[i]; for (let k = now.length; k > 0 && !stop; k--) { standIn(now.slice(0, k)); await wait(22); } i = names.indexOf(s); for (let k = 1; k <= s.length && !stop; k++) { standIn(s.slice(0, k)); await wait(46); } };
+    const run = async () => { await wait(2200); for (const n of names) { if (stop || get()) return; await write(n); await wait(1700); } };
+    const end = () => { stop = true; clearTimeout(timer); standIn(names[names.length - 1]); };
+    input.addEventListener('focus', () => { end(); input.placeholder = label; }, { once: true });
+    addEventListener('load', run, { once: true });
+    addEventListener('scroll', () => { if (scrollY > innerHeight * 0.9 && !stop) end(); }, { passive: true });
+  }
+</script>
+
+<style>
+  .film { position: relative; height: 560vh; height: 560lvh; background: var(--color-paper); }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; isolation: isolate; background: #fff; }
+  .poster img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; pointer-events: none; }
+  .poster { display: contents; }
+  canvas { visibility: hidden; }
+  .film:global(.live) canvas { visibility: visible; }
+  .film:global(.live) .poster img { visibility: hidden; }
+
+  .haze { position: absolute; inset: 0 0 auto; height: calc(var(--header-h) * 1.9); background: linear-gradient(rgb(238 242 239 / 0.86) 20%, rgb(238 242 239 / 0)); pointer-events: none; will-change: opacity; }
+
+  /* the headline lies on the square: the picture's shadows fall over it. The text is multiplied onto the picture and not the
+     other way round, so that this costs nothing once the text is gone */
+  .ground { position: absolute; z-index: 1; inset: 0; transform-origin: 0 0; mix-blend-mode: multiply; }
+  .ground :global(.btn-go) { background: #ff7724; } .ground :global(.btn-go:hover) { background: #ff8034; } /* the paper under it takes 6 % away: this comes out as the brand's orange */
+  .lay { position: absolute; left: max(var(--gutter), env(safe-area-inset-left)); bottom: calc(100vh - 100svh + clamp(20px, 5.6svh, 64px)); isolation: isolate; }
+  h1 { font-size: clamp(2.2rem, min(11.2vw, 7.6svh), 4.4rem); font-weight: 650; line-height: 0.96; letter-spacing: -0.042em; }
+  h1 span { display: block; }
+  .lede { margin-top: 14px; font-size: 1.0625rem; line-height: 1.4; color: var(--color-ink); max-width: 34ch; }
+
+  .nm { visibility: hidden; position: absolute; left: 0; top: 0; transform-origin: 0 0; display: grid; place-items: center; color: var(--color-ink-deep); pointer-events: none; }
+  .nm-roof { width: 850px; height: 360px; }
+  /* a few pictures long, right after loading: everything that comes later is painted once, too faint to see (film.ts). Only a
+     sliver of each line: the browser would otherwise take it for the page's main content, arriving late */
+  .film:global(.warm) .nm-sign, .film:global(.warm) .cap { visibility: visible !important; opacity: 0.005 !important; }
+  .film:global(.warm) .ln > span { transform: none !important; } .film:global(.warm) .ln { clip-path: inset(0 calc(100% - 10px) 0 0); } .film:global(.warm) .nm-sign { clip-path: inset(0 48% 0 48%); }
+  .nm-sign { width: 960px; height: 225px; }
+  .nm b { font-weight: 650; line-height: 0.98; letter-spacing: -0.032em; text-align: center; white-space: nowrap; }
+  .nm b :global(span) { display: block; }
+
+  .cap { position: absolute; visibility: hidden; margin: 0; font-weight: 640; letter-spacing: -0.036em; line-height: 1.02; transform: translateY(calc((0.5 - var(--k, 0)) * 9svh)); }
+  .ln { display: block; overflow: clip; overflow-clip-margin: 0.08em; padding-block: 0.06em 0.14em; margin-block: -0.06em -0.14em; }
+  .ln > span { display: block; transform: translateY(calc((1 - var(--in, 0)) * 118% - var(--out, 0) * 122%)); }
+  .ln:nth-child(2) > span { transform: translateY(calc((1 - min(1, var(--in, 0) * 1.18)) * 150% - var(--out, 0) * 122%)); }
+  .w { display: none; }
+  .q { font-style: normal; display: inline-block; padding: 0.04em 0.34em 0.1em; margin-block: 0.1em; background: #fff; box-shadow: 0 0 0 1.5px var(--color-ink); border-radius: 2em; white-space: nowrap; }
+  .cap-1 { left: max(var(--gutter), env(safe-area-inset-left)); right: var(--gutter); bottom: 9svh; font-size: clamp(1.9rem, min(8.4vw, 5svh), 3.4rem); max-width: 17ch; }
+  .cap-2 { left: max(var(--gutter), env(safe-area-inset-left)); top: 9svh; font-size: clamp(2.6rem, min(13vw, 6.6svh), 5.4rem); line-height: 0.96; letter-spacing: -0.045em; }
+  .cap-3 { left: max(var(--gutter), env(safe-area-inset-left)); right: var(--gutter); top: 15svh; font-size: clamp(2rem, min(9.6vw, 6svh), 4rem); color: var(--color-paper); }
+  .cap-3 .ln:nth-child(2) { color: var(--color-orange-soft); }
+
+  @media (min-aspect-ratio: 1/1) {
+    h1 { font-size: clamp(2.4rem, min(6.2vw, 11.8svh), 6.6rem); }
+    .lede { margin-top: clamp(10px, 2.2svh, 22px); font-size: clamp(1rem, 0.85rem + 0.42vw, 1.3125rem); max-width: 44ch; }
+    .cap-1 { font-size: clamp(1.8rem, min(3.7vw, 7.2svh), 4.1rem); max-width: 17ch; bottom: 8svh; }
+    .cap-2 { inset: 0; font-size: var(--fs, 6vw); transform: none; }
+    .w { display: inline; }
+    .cap-2 .ln { position: absolute; top: 17svh; width: max-content; }
+    .cap-2 .l { right: calc(var(--l, 50%) + 0.24em); }
+    .cap-2 .r { left: calc(var(--r, 70%) + 0.24em); }
+    .cap-2:global(.one) .ln { left: max(var(--gutter), env(safe-area-inset-left)); right: auto; top: 13svh; } .cap-2:global(.one) .r { top: calc(13svh + 1em); }
+    .cap-3 { font-size: clamp(2.2rem, min(4.9vw, 9.4svh), 5.4rem); top: 24svh; max-width: 11ch; }
+  }
+
+  @media (min-aspect-ratio: 1/1) and (max-height: 520px) { .ground { mix-blend-mode: normal; } .ground :global(.btn-go) { background: var(--color-orange); } .lede, .lay :global(.ask-hint) { display: none; } .lay :global(.ask) { margin-top: 12px; } }
+
+  /* typing while the keyboard squeezes the screen (in-app browsers): the headline makes room, so the name is seen landing on the roof */
+  @media (max-width: 599px) and (max-height: 520px) { .lay:focus-within h1, .lay:focus-within .lede, .lay:focus-within :global(.ask-hint) { display: none; } }
+
+  /* no scroll film without scripts, with reduced motion, or when the frames cannot be shown: one still screen, then the page */
+  .film:global(.flat) { height: 100vh; height: 100svh; }
+  .film:global(.flat) .stage { height: 100%; }
+  .film:global(.flat) .lay { bottom: clamp(20px, 5.6svh, 64px); }
+  :global(html:not(.js)) .film, :global(html.still) .film { height: 100vh; height: 100svh; }
+  :global(html:not(.js)) .stage, :global(html.still) .stage { height: 100%; }
+  :global(html:not(.js)) .lay, :global(html.still) .lay { bottom: clamp(20px, 5.6svh, 64px); }
+</style>
