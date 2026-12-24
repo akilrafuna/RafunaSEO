@@ -3,6 +3,7 @@
 // scrolling, and with reduced motion nothing is smoothed at all.
 // A track is a tall element; its progress is handed to a callback once per frame, only while it is near the screen.
 import type Lenis from 'lenis';
+import { ready } from './loader';
 export type Mode = 'pin' | 'pass'; // pin: 0 when its top reaches the top, 1 when its bottom reaches the bottom. pass: 0 on entering, 1 on leaving
 type Track = { el: HTMLElement; mode: Mode; fn: (p: number, el: HTMLElement) => void; top: number; h: number; last: number };
 const tracks: Track[] = [];
@@ -29,9 +30,9 @@ if ('ResizeObserver' in window) new ResizeObserver(again).observe(document.body)
 
 /** Smooth scrolling for mouse and trackpad. */
 export async function smooth() {
-  if (!matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+  if (document.documentElement.classList.contains('still') || !matchMedia('(pointer: fine)').matches) return;
   const { default: L } = await import('lenis'); lenis = new L({ lerp: 0.1, smoothWheel: true, syncTouch: false, anchors: true });
-  lenis.on('scroll', frame);
+  lenis.on('scroll', frame); lenis.stop(); ready.then(() => lenis!.start()); // nothing moves behind the loading screen
   const loop = (t: number) => { lenis!.raf(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   const dlg = document.getElementById('menu'); // the open menu scrolls by itself
   if (dlg) new MutationObserver(() => (dlg.hasAttribute('open') ? lenis!.stop() : lenis!.start())).observe(dlg, { attributes: true, attributeFilter: ['open'] });

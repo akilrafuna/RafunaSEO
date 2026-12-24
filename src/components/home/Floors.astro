@@ -136,7 +136,7 @@ const plain = (plan: string) => ask(plan).replace(/\s[^.]*\{n\}\.$/, '');
   .live .lines li:last-child:global(.now) b { color: var(--color-orange); }
   .live .lines li:nth-child(1) b { grid-row: 1; } .live .lines li:nth-child(2) b { grid-row: 2; } .live .lines li:nth-child(3) b { grid-row: 3; } .live .lines li:nth-child(4) b { grid-row: 4; }
   .live .lines li:nth-child(1) span { grid-row: 2; } .live .lines li:nth-child(2) span { grid-row: 3; } .live .lines li:nth-child(3) span { grid-row: 4; } /* each explanation stands under its own line, where the next line will come */
-  .live .lines b :global(i) { display: block; font-style: normal; transform: translate3d(0, calc((1 - var(--in, 1)) * 118%), 0); }
+  .live .lines b :global(i) { display: block; font-style: normal; transform: translate3d(0, calc((1 - var(--in, 1)) * 118%), 0); transition: transform 620ms var(--ease-out-expo); }
   .live .lines span { grid-area: 5 / 1; margin-top: clamp(8px, 1.7svh, 18px); opacity: 0; transition: opacity 140ms linear; }
   .live .lines li:global(.now) span { opacity: 1; transition: opacity 260ms linear 160ms; }
 
@@ -155,6 +155,7 @@ const plain = (plan: string) => ask(plan).replace(/\s[^.]*\{n\}\.$/, '');
   }
 
   /* reduced motion: the finished tower with all four lines, then the cards */
+  :global(html.still) .live .lines b, :global(html.still) .live .lines b :global(i), :global(html.still) .live .lines span { transition: none !important; }
   :global(html.still) .live .stick { position: static; min-height: 0; }
   :global(html.still) .live .tail { display: none; }
   :global(html.still) .live .scene { position: relative; }

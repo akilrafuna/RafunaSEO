@@ -39,11 +39,11 @@ const src = (v: 'wide' | 'tall') => `/${poster(v)}`, old = (v: 'wide' | 'tall') 
 </section>
 
 <script>
-  import { startFilm, stillFilm } from '../../scripts/film';
+  import { ready } from '../../scripts/loader';
   import { get, standIn } from '../../scripts/name';
   const root = document.querySelector<HTMLElement>('[data-film]');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (root) (still ? stillFilm : startFilm)(root);
+  const still = document.documentElement.classList.contains('still');
+  if (root) { if (still) import('../../scripts/film-still').then((m) => m.stillFilm(root)); else import('../../scripts/film').then((m) => m.startFilm(root)); }
 
   // the field and the roof show what they do: a stand-in name is written on both until the visitor types
   const input = root?.querySelector<HTMLInputElement>('[data-demo]');
@@ -54,7 +54,7 @@ const src = (v: 'wide' | 'tall') => `/${poster(v)}`, old = (v: 'wide' | 'tall') 
     const run = async () => { await wait(2200); for (const n of names) { if (stop || get()) return; await write(n); await wait(1700); } };
     const end = () => { stop = true; clearTimeout(timer); standIn(names[names.length - 1]); };
     input.addEventListener('focus', () => { end(); input.placeholder = label; }, { once: true });
-    addEventListener('load', run, { once: true });
+    ready.then(run);
     addEventListener('scroll', () => { if (scrollY > innerHeight * 0.9 && !stop) end(); }, { passive: true });
   }
 </script>
@@ -84,15 +84,17 @@ const src = (v: 'wide' | 'tall') => `/${poster(v)}`, old = (v: 'wide' | 'tall') 
   /* a few pictures long, right after loading: everything that comes later is painted once, too faint to see (film.ts). Only a
      sliver of each line: the browser would otherwise take it for the page's main content, arriving late */
   .film:global(.warm) .nm-sign, .film:global(.warm) .cap { visibility: visible !important; opacity: 0.005 !important; }
-  .film:global(.warm) .ln > span { transform: none !important; } .film:global(.warm) .ln { clip-path: inset(0 calc(100% - 10px) 0 0); } .film:global(.warm) .nm-sign { clip-path: inset(0 48% 0 48%); }
+  .film:global(.warm) .ln > span { transform: none !important; transition: none !important; } .film:global(.warm) .ln { clip-path: inset(0 calc(100% - 10px) 0 0); } .film:global(.warm) .nm-sign { clip-path: inset(0 48% 0 48%); }
   .nm-sign { width: 960px; height: 225px; }
   .nm b { font-weight: 650; line-height: 0.98; letter-spacing: -0.032em; text-align: center; white-space: nowrap; }
   .nm b :global(span) { display: block; }
 
   .cap { position: absolute; visibility: hidden; margin: 0; font-weight: 640; letter-spacing: -0.036em; line-height: 1.02; transform: translateY(calc((0.5 - var(--k, 0)) * 9svh)); }
   .ln { display: block; overflow: clip; overflow-clip-margin: 0.08em; padding-block: 0.06em 0.14em; margin-block: -0.06em -0.14em; }
-  .ln > span { display: block; transform: translateY(calc((1 - var(--in, 0)) * 118% - var(--out, 0) * 122%)); }
-  .ln:nth-child(2) > span { transform: translateY(calc((1 - min(1, var(--in, 0) * 1.18)) * 150% - var(--out, 0) * 122%)); }
+  .ln > span { display: block; transform: translateY(118%); }
+  .cap:global(.on) { visibility: visible; } .cap:global(.on) .ln > span { transform: none; } .cap:global(.past) .ln > span { transform: translateY(-122%); }
+  .cap:global(.seen) { transition: visibility 0s linear 560ms; } .cap:global(.seen.on) { transition: none; }
+  .cap:global(.seen) .ln > span { transition: transform 560ms var(--ease-out-quart); } .cap:global(.seen.on) .ln > span { transition: transform 760ms var(--ease-out-expo); } .cap:global(.seen.on) .ln:nth-child(2) > span { transition-delay: 70ms; } .cap:global(.seen.on) .ln:nth-child(3) > span { transition-delay: 140ms; }
   .w { display: none; }
   .q { font-style: normal; display: inline-block; padding: 0.04em 0.34em 0.1em; margin-block: 0.1em; background: #fff; box-shadow: 0 0 0 1.5px var(--color-ink); border-radius: 2em; white-space: nowrap; }
   .cap-1 { left: max(var(--gutter), env(safe-area-inset-left)); right: var(--gutter); bottom: 9svh; font-size: clamp(1.9rem, min(8.4vw, 5svh), 3.4rem); max-width: 17ch; }

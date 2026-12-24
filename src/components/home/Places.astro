@@ -105,9 +105,9 @@ const words = [...s.first.trim().split(' '), '*', ...t.say.replace(/^:\s*/, '').
 </section>
 
 <script>
-  import { pickTrade, startPlaces } from '../../scripts/places';
+  import { pickTrade } from '../../scripts/places';
   const root = document.querySelector<HTMLElement>('[data-places]');
-  if (root) { pickTrade(root); if (!document.documentElement.classList.contains('still')) startPlaces(root); }
+  if (root) { pickTrade(root); if (!document.documentElement.classList.contains('still')) import('../../scripts/places-scroll').then((m) => m.startPlaces(root)); }
 </script>
 
 <style>
@@ -188,7 +188,7 @@ const words = [...s.first.trim().split(' '), '*', ...t.say.replace(/^:\s*/, '').
   .geo :global(img) { width: 100%; height: 100%; max-width: none; }
   .fade { position: absolute; inset: 0 0 0 auto; width: calc(var(--side) + 17vw); background: linear-gradient(90deg, rgb(238 242 239 / 0), var(--color-paper) 17vw); }
   .pins { position: absolute; left: var(--cx); top: var(--cy); width: 0; height: 0; }
-  .pin { position: absolute; left: 0; top: 0; transform: translate(var(--dx, 0), var(--dy, 0)); }
+  .pin { position: absolute; left: 0; top: 0; transform: translate(calc(var(--dx, 0px) * var(--z, 1)), calc(var(--dy, 0px) * var(--z, 1))); }
   .pt { position: absolute; left: 0; top: 0; }
   .pt :global(svg) { position: absolute; max-width: none; transform: translate(-50%, -97%); transform-origin: 50% 100%; }
   .pt b { position: absolute; left: 18px; top: -34px; font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em; line-height: 1.1; white-space: nowrap; color: #4a6573; paint-order: stroke; -webkit-text-stroke: 4px var(--color-paper); }
@@ -326,5 +326,30 @@ const words = [...s.first.trim().split(' '), '*', ...t.say.replace(/^:\s*/, '').
     :global(html:not(.js)) .sc, :global(html.still) .sc { height: calc(100svh + 84px); }
     :global(html:not(.js)) .jobs li, :global(html.still) .jobs li { grid-area: auto; padding: 3px 0; }
     :global(html:not(.js)) .me b, :global(html.still) .me b { display: none; }
+    :global(html:not(.js)) .a, :global(html.still) .a { height: calc(100svh + 144px); min-height: 760px; }
+    :global(html:not(.js)) .a .art, :global(html.still) .a .art { --sheet: calc(var(--rh) * 5 + 14px); }
+    :global(html:not(.js)) .b > .pane > .art > .pay, :global(html.still) .b > .pane > .art > .pay { display: none; }
+    :global(html:not(.js)) .b, :global(html.still) .b { height: auto; min-height: 0; }
+    :global(html:not(.js)) .b .pane, :global(html.still) .b .pane { position: relative; height: auto; }
+    :global(html:not(.js)) .b .art, :global(html.still) .b .art { height: calc(var(--top) + var(--fh) + 50px + var(--rh) * 5 + 26px); }
+    /* the answer is as high as its words */
+    :global(html:not(.js)) .c, :global(html.still) .c { height: auto; min-height: 0; }
+    :global(html:not(.js)) .c .pane, :global(html.still) .c .pane { position: relative; height: auto; padding-bottom: 32px; }
+    :global(html:not(.js)) .c .art, :global(html.still) .c .art { display: grid; gap: 26px; padding: 22px var(--gutter) 0; }
+    :global(html:not(.js)) .c .chat, :global(html.still) .c .chat { position: static; width: auto; gap: 18px; }
+    :global(html:not(.js)) .c .slot, :global(html.still) .c .slot { position: static; width: auto; margin-inline: -6px; }
+  }
+  /* wider than a phone, upright: the map has to reach both sides */
+  @media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+    :global(html:not(.js)) .a .art, :global(html.still) .a .art { --z: 1.8; }
+    :global(html:not(.js)) .geo, :global(html.still) .geo { transform: scale(1.8); }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-width: 400px) { :global(html.still) .me .pay { padding: 9px 10px; gap: 7px; font-size: 0.875rem; } }
+  @media (min-aspect-ratio: 1/1) {
+    :global(html:not(.js)) .pin:nth-child(2), :global(html.still) .pin:nth-child(2) { display: none; /* it would stand in the words */ }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-height: 540px) {
+    :global(html:not(.js)) .b > .pane > .art > .pay, :global(html.still) .b > .pane > .art > .pay { display: none; }
+    :global(html:not(.js)) .c, :global(html.still) .c { height: 440px; min-height: 0; }
   }
 </style>

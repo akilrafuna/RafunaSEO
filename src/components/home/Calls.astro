@@ -18,7 +18,7 @@ const lit = [...on].sort((a, b) => a - b), old = new Set([52, 187, 318].map((t) 
 let at = 0; const months = LEN.map((n, i) => { const a = at; at += n; return { name: c.months[i], pad: (a + FIRST) % 7, days: Array.from({ length: n }, (_, k) => ({ n: k + 1, on: on.has(a + k), old: old.has(a + k) })) }; });
 ---
 <section class="calls on-ink" data-calls data-head="ink" aria-labelledby="calls-h">
-  <div class="wrap"><h2 id="calls-h" class="h-xl" data-rise>{c.h2}</h2></div>
+  <div class="wrap"><h2 id="calls-h" class="h-xl" data-rise>{c.h2.replace('2–3', '2\u2060–\u20603') /* never broken at the dash */}</h2></div>
   <div class="run" data-run data-quiet-bar>
     <div class="pin wrap" role="img" aria-label={c.alt}>
       <div class="bar" aria-hidden="true">

@@ -1,0 +1,24 @@
+---
+// The loading screen: our logo, filling with orange as the page arrives (scripts/loader.ts). Home page only: the inner
+// pages are there at once. Not shown without scripts, nor when somebody comes back to the home page during a visit.
+import Mark from './Mark.astro';
+---
+<div id="load" aria-hidden="true">
+  <div class="logo">
+    <div class="pin"><Mark size={132} color="var(--color-shade)" /><div class="full"><Mark size={132} color="var(--color-orange)" /></div></div>
+    <p translate="no">Rafuna <span>SEO</span></p>
+  </div>
+</div>
+<style>
+  #load { display: none; }
+  :global(html.loading) #load, :global(html.opening) #load { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: var(--color-paper); }
+  .logo { display: grid; justify-items: center; gap: 20px; }
+  .pin { position: relative; }
+  .full { position: absolute; inset: 0; clip-path: inset(calc((1 - var(--p, 0)) * 100%) 0 0 0); transition: clip-path 420ms var(--ease-out-quart); }
+  p { font-weight: 650; font-size: 1.75rem; letter-spacing: -0.032em; line-height: 1; color: var(--color-ink); } p span { font-weight: 450; }
+  :global(html.opening) #load { pointer-events: none; transform: translateY(-100%); transition: transform 720ms var(--ease-in-out); }
+  :global(html.opening.still) #load { transform: none; opacity: 0; transition: opacity 220ms linear; }
+</style>
+<style is:global>
+  html.loading { overflow: hidden; scrollbar-gutter: stable; }
+</style>

@@ -1,24 +1,19 @@
 // The film: a sticky canvas that plays the pre-rendered move of the model with the visitor's scroll.
-// - the poster is a normal <img> and becomes the film's first frame, so there is no loader and no visible switch
+// - the poster is a normal <img> and becomes the film's first frame, so there is no visible switch
 // - scripts/reel.ts keeps the frames around the visitor unpacked; one step is about two pixels on the screen, and
 //   between two frames the picture is a blend of both, so the move has no steps the eye could find
-// - on a slow line a small copy of the whole film (one picture) stands in until the frames are there, and every text
-//   goes by the picture that is on the screen, never by the scroll alone: text and picture cannot come apart
+// - the loading screen (scripts/loader.ts) covers the time the frames need to arrive. Whoever is let in before the last
+//   one is there sees the nearest sharp frame, never a small copy blown up, and every text goes by the picture that is on
+//   the screen, never by the scroll alone: text and picture cannot come apart
 // - live HTML (headline on the square, name on the roof and on the sign) is pinned to the drawn picture with the same
 //   camera maths that rendered it
 import { cameraAt, cover, groundPlane, lay, project, riseAt, roofPlane, roofY, sat, signPlane, ss, ME, type Plane, type Variant, type Fit } from '../lib/maketa';
 import { reels } from '../data/film';
 import { track } from './scroll';
+import { filmAt } from './loader';
 import { canPlay, stills, video, type Source } from './reel';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-
-/** Reduced motion: no film, only the name laid on the roof of the still picture. */
-export function stillFilm(root: HTMLElement) {
-  const stage = root.querySelector<HTMLElement>('.stage')!, roof = root.querySelector<HTMLElement>('.nm-roof')!;
-  const put = () => { const W = stage.clientWidth, H = stage.clientHeight, v: Variant = W / H >= 1 ? 'wide' : 'tall', a = reels[v].w / reels[v].h; roof.style.transform = lay(cameraAt(0, v, a), roofPlane(riseAt(0)), 850, 360, cover(W, H, a, 0.5, 0)); roof.style.visibility = 'visible'; };
-  addEventListener('resize', put, { passive: true }); put();
-}
 
 export function startFilm(root: HTMLElement) {
   const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
@@ -30,24 +25,20 @@ export function startFilm(root: HTMLElement) {
   const ctx = cv.getContext('2d', { alpha: false })!; cv.width = reel.w; cv.height = reel.h;
 
   // ---------- the frames ----------
-  let src: Source | undefined, round = 0, begun = false, away = false;
+  let src: Source | undefined, round = 0, away = false;
   let want = 0, place = 0, dir = 1, pace = 0, seen = 0, shown = '', live = false, W = 0, H = 0, fit: Fit = { x: 0, y: 0, w: 1, h: 1 }, t = 0;
   async function open(plain = false) {
     const mine = ++round, play = !plain && (await canPlay(reel)); if (mine !== round) return;
     const none = () => { if (mine === round && !live) root.classList.add('flat'); }; // this browser cannot read the frames: a still page instead of a pinned one
-    src = play ? video(reel, { base, got: paint, dead: () => { if (mine === round) open(true); } }) : stills(reel, { base, got: paint, dead: none });
-    src.aim(want, 0); if (begun) load();
+    src = play ? video(reel, { base, got: paint, dead: () => { if (mine === round) open(true); }, part: (p) => { arrived(p); } }) : stills(reel, { base, got: paint, dead: () => { none(); filmAt(1); }, part: (p) => { arrived(p); } });
+    src.aim(want, 0); src.load();
     if (want < 1) { try { await first.decode(); const b = await createImageBitmap(first); if (mine === round && src && !src.maps.has(0) && b.width === reel.w) { src.maps.set(0, b); paint(); } else b.close(); } catch { /* the first frame comes with the film */ } }
   }
-  const begin = () => { if (begun) return; begun = true; load(); };
-  // the small copy goes first and has the line to itself, but nothing waits for it longer than a second
-  let net: ImageBitmap | undefined, sheet: Blob | undefined;
-  const spread = async () => { const r = reel, s = sheet; if (net || !s) return; const b = await createImageBitmap(s); if (r === reel && !net && !away) { net = b; paint(); } else b.close(); };
-  async function load() {
-    const mine = round, r = reel;
-    if (!sheet) await Promise.race([new Promise((ok) => setTimeout(ok, 1000)), fetch(`${base}${r.dir}net.avif`).then((x) => (x.ok ? x.blob() : Promise.reject(x.status))).then((b) => { if (r === reel) { sheet = b; return spread(); } }).catch(() => { /* then without it */ })]);
-    if (mine === round) src?.load();
-  }
+  // enough has arrived that the rest comes faster than anybody scrolls (the packs load in the visitor's direction): get the letters ready while the loading screen still covers them, fetch the pictures further
+  // down, and open the page
+  const ENOUGH = 0.6; let told = false;
+  const arrived = (p: number) => { if (p < ENOUGH) filmAt((p / ENOUGH) * 0.98); else whole(); };
+  const whole = () => { if (told) return; told = true; warm().then(() => filmAt(1)); document.querySelectorAll<HTMLImageElement>('.tower img, .geo img').forEach((i) => { i.loading = 'eager'; }); };
 
   // ---------- drawing and pinning ----------
   const glue = (el: HTMLElement, p: Plane, w: number, h: number, cam: ReturnType<typeof cameraAt>) => { el.style.transform = lay(cam, p, w, h, fit); };
@@ -67,11 +58,6 @@ export function startFilm(root: HTMLElement) {
     // the two unpacked frames around the wanted place; while they are still on their way, the last one passed
     let a = -1, b = -1, k = 0; for (const i of maps.keys()) { if (i <= want && i > a) a = i; if (i >= want && (b < 0 || i < b)) b = i; }
     if (a < 0) a = b; if (b < 0) b = a;
-    // not even loaded yet: the small copy, until a real frame of this place is unpacked
-    if (net && (a < 0 ? want >= 1 : Math.min(Math.abs(want - a), Math.abs(b - want)) > 8) && (shown[0] === 'n' || !src.here(want))) {
-      const [every, cols, w, h] = reel.net, j = Math.round(want / every), id = `n${j}`; if (id === shown) return; shown = id;
-      ctx.globalAlpha = 1; ctx.drawImage(net, (j % cols) * w, Math.floor(j / cols) * h, w, h, 0, 0, reel.w, reel.h); set(ts[Math.min(last, j * every)]); return;
-    }
     if (a < 0) return;
     if (b - a > step) { const back = want - a, on = b - want, pick = Math.abs(pace) < 0.004 ? (back < on ? a : b) : dir > 0 ? (back < 40 || back < on ? a : b) : on < 40 || on < back ? b : a; a = b = pick; } else if (a !== b) { k = (timeOf(want) - ts[a]) / (ts[b] - ts[a]); if (step > 6) k = k < 0.5 ? 0 : 1; } // pictures far apart are not mixed: the tower would stand there twice
     if (k < 0.02) { b = a; k = 0; } else if (k > 0.98) { a = b; k = 0; }
@@ -84,10 +70,11 @@ export function startFilm(root: HTMLElement) {
   let rest = 0, raf = 0;
   const settle = () => { const s = src?.step ?? 1, to = Math.min(last, Math.round(want / s) * s), d = to - want; if (Math.abs(d) < 0.01) { want = to; src?.aim(want, 0); paint(); raf = 0; return; } want += d * 0.18; paint(); raf = requestAnimationFrame(settle); };
 
-  // ---------- captions: each has a clean part of the picture to itself, and rises through it with the scroll ----------
-  const SPAN = [[0.2, 0.26, 0.335, 0.39], [0.43, 0.56, 0.67, 0.73], [0.84, 0.93, 2, 3]]; // in from, in by, out from, out by
+  // ---------- captions: each has a clean part of the picture to itself and drifts through it with the scroll. Coming and
+  // going they finish by themselves (CSS): whoever stops scrolling halfway never sits in front of half a letter ----------
+  const SPAN = [[0.22, 0.355], [0.475, 0.69], [0.87, 2]]; // from, to
   function captions(p: number) {
-    caps.forEach((c, i) => { const [a, b, d, e] = SPAN[i]; c.style.visibility = p > a && p < e ? 'visible' : 'hidden'; if (p <= a || p >= e) return; c.style.setProperty('--in', ss(a, b, p).toFixed(3)); c.style.setProperty('--out', ss(d, e, p).toFixed(3)); c.style.setProperty('--k', sat((p - a) / (Math.min(e, 1) - a)).toFixed(3)); });
+    caps.forEach((c, i) => { const [a, b] = SPAN[i], on = p >= a && p < b; if (on !== c.classList.contains('on')) { c.classList.toggle('on', on); if (on) c.classList.add('seen'); } c.classList.toggle('past', p >= b); c.style.setProperty('--k', sat((p - a) / (Math.min(b, 1) - a)).toFixed(3)); });
   }
   function size() {
     W = stage.clientWidth; H = stage.clientHeight; fit = cover(W, H, aspect, 0.5, 0);
@@ -102,7 +89,7 @@ export function startFilm(root: HTMLElement) {
   // the phone was turned: the same film in its other shape. Not while typing, when the keyboard only squeezes the screen
   function turn() {
     if (shape() === variant || document.activeElement instanceof HTMLInputElement) return; const at = timeOf(want);
-    variant = shape(); reel = reels[variant]; aspect = reel.w / reel.h; last = reel.n - 1; ts = reel.ts; src?.close(); src = undefined; net?.close(); net = sheet = undefined; shown = '';
+    variant = shape(); reel = reels[variant]; aspect = reel.w / reel.h; last = reel.n - 1; ts = reel.ts; src?.close(); src = undefined; shown = '';
     live = false; root.classList.remove('live'); duo.style.removeProperty('--fs'); cv.width = reel.w; cv.height = reel.h; want = posOf(at); open();
   }
   addEventListener('resize', () => { turn(); size(); }, { passive: true }); size(); document.fonts?.ready.then(size); open();
@@ -115,9 +102,6 @@ export function startFilm(root: HTMLElement) {
   });
   // the first time large, turned text is painted the browser has to get ready for it, and the film would stand still for a
   // moment. So it is painted once while nothing moves yet
-  const warm = () => { if (want > 0.5) return; let n = 5; const go = () => { root.classList.toggle('warm', --n > 0); if (n > 0) requestAnimationFrame(go); }; go(); };
-  const loaded = () => { begin(); setTimeout(warm, 500); };
-  if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
-  addEventListener('scroll', begin, { once: true, passive: true });
-  new IntersectionObserver((es) => { away = !es[es.length - 1].isIntersecting; src?.sleep(away); if (away) { net?.close(); net = undefined; } else spread(); }, { rootMargin: '80% 0px' }).observe(root);
+  function warm() { return new Promise<void>((ok) => { if (want > 0.5) { ok(); return; } let n = 5; const go = () => { root.classList.toggle('warm', --n > 0); if (n > 0) requestAnimationFrame(go); else ok(); }; go(); }); }
+  new IntersectionObserver((es) => { away = !es[es.length - 1].isIntersecting; src?.sleep(away); if (away) filmAt(1); }, { rootMargin: '80% 0px' }).observe(root);
 }

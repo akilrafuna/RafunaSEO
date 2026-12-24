@@ -16,7 +16,9 @@ const ui = t(lang);
   const bar = document.querySelector<HTMLElement>('[data-action-bar]');
   if (bar && matchMedia('(max-width: 1023px)').matches) {
     const links = bar.querySelectorAll<HTMLAnchorElement>('a');
+    let is = false;
     const set = (on: boolean) => {
+      if (on === is) return; is = on; // this runs on every scroll event
       bar.classList.toggle('on', on);
       bar.setAttribute('aria-hidden', on ? 'false' : 'true');
       links.forEach((a) => (on ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));

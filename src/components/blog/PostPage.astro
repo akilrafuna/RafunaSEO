@@ -131,7 +131,7 @@ const toc = headings.filter((h) => h.depth === 2);
   .main, .toc { min-width: 0; }
   .toc { padding: 16px 18px; background: var(--color-paper-2); }
   .toc-h { font-weight: 640; }
-  .toc ol { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.9375rem; }
+  .toc ol { list-style: decimal; margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.9375rem; }
   .toc a { color: var(--color-ink); text-decoration-color: var(--color-rule); }
   .toc li::marker { color: var(--color-muted); font-variant-numeric: tabular-nums; }
   .prose :global(h2) { scroll-margin-top: 24px; }
@@ -142,7 +142,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
   .block { margin-top: 56px; }
   .bh { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); margin-bottom: 18px; }
-  .src { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; font-size: 0.9375rem; }
+  .src { list-style: decimal; margin: 0; padding-left: 1.2em; display: grid; gap: 8px; font-size: 0.9375rem; }
   .src a { color: var(--color-teal-ink); }
   .author { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--color-ink); max-width: var(--measure); }
   .author p { font-size: 0.9875rem; color: var(--color-muted); }

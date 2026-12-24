@@ -28,7 +28,7 @@ const nodes = [
   faqNode(url, homeFaq[lang]),
 ];
 ---
-<Base lang={lang} pageId="home" title={m.title} description={m.description} ogImage={og} ogAlt={`${m.h1} ${m.h1Sub}`} nodes={nodes} full hero={{ wide: `/${poster('wide')}`, tall: `/${poster('tall')}` }}>
+<Base lang={lang} pageId="home" title={m.title} description={m.description} ogImage={og} ogAlt={`${m.h1} ${m.h1Sub}`} nodes={nodes} full loader hero={{ wide: `/${poster('wide')}`, tall: `/${poster('tall')}` }}>
   <Film lang={lang} />
   <Places lang={lang} />
   <Floors lang={lang} />

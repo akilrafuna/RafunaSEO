@@ -59,13 +59,14 @@ export function startFloors(root: HTMLElement) {
     const a = 10.4, b = 8, sq = [[-a, -b], [a, -b], [a, b], [-a, b]], pts = [...sq, ...sq.map(([x, z]) => [x * 0.96 + SUN[0] * h, z * 0.96 + SUN[1] * h])].map(([x, z]) => [X0 + X([x, 0, z]) * ppm, Y0 + Y([x, 0, z]) * ppm]); poly.setAttribute('points', hull(pts).map((q2) => q2.map((v) => v.toFixed(1)).join(',')).join(' '));
     // what it is for: the line of the stretch of floors that is going up, and "they call you" when the roof is on
     const at = [FROM - 0.06, FROM + ends[1] * STEP, FROM + ends[2] * STEP, ROOF + 0.02]; let now = 0; at.forEach((v, i) => { if (t >= v) now = i; });
-    lines.forEach((l, i) => { l.classList.toggle('now', still || i === now); (l.firstElementChild as HTMLElement).style.setProperty('--in', still ? '1' : out(part(t, at[i], at[i] + 0.15)).toFixed(3)); });
+    lines.forEach((l, i) => { l.classList.toggle('now', still || i === now); (l.firstElementChild as HTMLElement).style.setProperty('--in', still || t >= at[i] + 0.02 ? '1' : '0'); });
     if (still) return; const go = both(part(t, OPEN, OPEN + 0.4)); say.style.setProperty('--up', `${(-go * H * 0.62 + (tall ? 0 : (0.5 - part(t, FROM, OPEN)) * 0.06 * H)).toFixed(1)}px`); show(say, 1 - part(t, OPEN + (tall ? 0 : 0.12), OPEN + (tall ? 0.13 : 0.34)));
     // the cards come up under the floors that are on their way to them
     fade(head, part(t, OPEN + 0.3, OPEN + 0.44)); head.style.transform = `translate3d(0,${((1 - out(part(t, OPEN + 0.28, OPEN + 0.52))) * 44).toFixed(1)}px,0)`; fade(rest, part(t, flight(0) + TIME - 0.08, flight(0) + TIME + 0.04));
     cards.forEach((c, i) => { const k = part(t, OPEN + 0.2 + i * 0.05, OPEN + 0.52 + i * 0.05); fade(c, part(k, 0, 0.5)); c.style.transform = k < 1 ? `translate3d(0,${((1 - out(k)) * 0.16 * H).toFixed(1)}px,0)` : ''; });
   }
-  let t = still ? STAND : -1; const redo = () => { if (!roomy() || !scene.clientHeight) return; size(); draw(t); }; redo(); new ResizeObserver(redo).observe(stick); addEventListener('resize', redo, { passive: true }); document.fonts?.ready.then(redo);
+  let t = still ? STAND : -1; const redo = () => { if (!roomy() || !scene.clientHeight) return; size(); draw(t); }; redo(); let wide = innerWidth; new ResizeObserver(redo).observe(stick); addEventListener('resize', () => { if (still && wide === innerWidth) return; wide = innerWidth; redo(); }, { passive: true }); // on a phone the address bar sliding away is a resize too, in the middle of a scroll
+  document.fonts?.ready.then(redo);
   // someone tabs into the cards: go to where they stand finished (two frames later, when the browser has made its own jump)
   q('.deal').addEventListener('focusin', (e) => {
     const to = e.target as Element; if (still || !root.classList.contains('live') || !to.matches(':focus-visible')) return;

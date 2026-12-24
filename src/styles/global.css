@@ -225,13 +225,19 @@
 }
 
 /* page to page: the next page is raised over the last one, like a floor. The header stays where it is. */
-@view-transition { navigation: auto; }
+/* phones change pages plainly */
+@media (pointer: fine) and (min-width: 821px) { @view-transition { navigation: auto; } }
 .site-header { view-transition-name: head; }
 ::view-transition-group(root) { animation-duration: 640ms; }
 ::view-transition-old(root) { animation: vt-out 640ms var(--ease-in-out) both; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: vt-in 640ms var(--ease-in-out) both; mix-blend-mode: normal; }
 @keyframes vt-out { to { transform: translateY(-12vh); } }
 @keyframes vt-in { from { clip-path: inset(100% 0 0 0); transform: translateY(6vh); } to { clip-path: inset(0); } }
+
+/* the still version of the site (phones, tablets, small windows): nothing opens or slides with an animation either */
+html.still .menu[open] { animation: none; }
+html.still .site-header { transition: none; }
+html.still details::details-content { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
